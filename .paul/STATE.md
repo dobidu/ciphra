@@ -5,17 +5,17 @@
 ## Posição no loop
 - Milestone: **M1** · Fase: **02-tinta** (3 de 3 no M1) · Planos: 02-01 (Chave, ImageTable, Colunas, BancoOsc, Positivo; AC-T1, T3) → 02-02 (ρ em C++, AC-T2, fases de Schroeder, revisão RT da fase, gate M1)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
-- Loop 02-01: `PLAN ✓ (revisado 2026-11-05; o plano original de 4 tarefas, commit 8891630, foi dividido em 02-01 e 02-02) → APPLY ○ → UNIFY ○`
+- Loop 02-01: `PLAN ✓ (revisado 2026-11-05; o plano original de 4 tarefas, commit 8891630, foi dividido em 02-01 e 02-02) → APPLY ✓ → UNIFY ○` (APPLY-LOG em `phases/02-tinta/02-01-APPLY-LOG.md`)
 - Progresso: M1 [██████░░░░] 67% (fases 00 e 01 completas; fase 02 a planejar)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. Faltam AC-T1–T3 e a revisão RT da TINTA.
-- Próxima ação única: `/paul:apply .paul/phases/02-tinta/02-01-PLAN.md`
+- Próxima ação única: `/paul:unify .paul/phases/02-tinta/02-01-PLAN.md`
 
 ## Git
 - Último commit da fase: `c46b4c5` feat(01-queda) em `main` (fast-forward de `paul/01-02`). Branches `paul/01-01` e `paul/01-02` mantidos no remoto.
 - Fase anterior: `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/02-tinta/02-01-PLAN.md`.
+- Retomar por: `phases/02-tinta/02-01-APPLY-LOG.md`.
 
 ## Métricas
 | Plano | Duração | Tarefas |
@@ -62,6 +62,8 @@ Nenhum.
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
 | Nota MIDI dos golpes de gatilho Transporte (`NOTA_TRANSPORTE = 36` provisória) e BPM sem host (120) — lacunas da SPEC §3.5 | 05 |
 | RT-05 (note-ons > 64/bloco sem contador), RT-06 (setParametros/ligarMoldes só no audio thread/prepare), RT-02 no adaptador | 05 |
+| RT-07 (setColunasPorS/setGanho da TINTA no audio thread), RT-08 (troca de CHAVE: fade de 50 ms e salto de fase) | 05 |
+| Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
 | Molde Caos precisa vir ordenado por t da FUNDIÇÃO (senão agendarMolde vira O(K²)) | 04 |
 
 ## Issues adiadas
