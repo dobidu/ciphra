@@ -1,0 +1,48 @@
+# PROJECT — CIPHRA
+
+**Tipo.** Software (plugin de áudio C++20/JUCE 9.0.5; VST3, AU, CLAP condicionado, Standalone).
+**Dono.** Carlos Eduardo Batista (CI/UFPB, LAViD). **Criado em.** 2026-11-04.
+**Documentos normativos.** `docs/VOCABULARIO.md` (congelado) · `docs/SPEC.md` · `docs/PARAMS.md` · `docs/ACCEPTANCE.md` · `docs/DECISIONS.md` · `docs/FONTES.md`. UI/UX: `docs/ui/README.md` (proposta Claude Design, snapshot em `docs/ui/canvas/`).
+
+## Problema
+Rolos de "drill" costumam ser programados nota a nota e soam como metralhadora quando vêm de subdivisão de grade. Imagens em espectrograma são um truque conhecido, mas aparecem para qualquer um que abra um analisador. Não há ferramenta que una as duas coisas numa obra: ritmo com gravidade **e** uma camada visual que só existe para quem usa a chave certa.
+
+## Visão
+Um instrumento em que um corpo que quica gera os rolos (QUEDA), o som desses golpes (GOLPE) é o portador, e uma imagem é escrita nas faixas estreitas desse portador (TINTA), legível só com a CHAVE (N1 = 16384 a 48 kHz). A imagem também é a mesa em que o corpo quica (MESA) e o rolo é o pincel que a pinta (PINCEL).
+
+## Usuários
+Carlos (dobidu) em produção e live; produtores de IDM/eletrônica experimental; uso didático no LAViD (incerteza tempo-frequência tornada audível e visível).
+
+## Requisitos
+| ID | Requisito | Critério |
+|---|---|---|
+| R1 | Rolos por física com superfície Plana (forma fechada) e Caos (eventos), duração L sincronizada ao host | AC-Q1, AC-Q5 |
+| R2 | Agendamento sample-accurate, independente de tamanho de bloco, com inversão e quantização morfável | AC-Q2–Q4, AC-Q7 |
+| R3 | MIDI out dos golpes e voz interna com variação contínua por golpe | AC-Q8, AC-RT1 |
+| R4 | Escrita da imagem nos modos Positivo, Entalhe, Substituição, com CHAVE validada | AC-T1–T4 |
+| R5 | MESA (imagem → piso e restituição) e PINCEL (rolo → tinta) | AC-Q6, AC-T4 |
+| R6 | LUPA: revelação na UI com N selecionável e exportação PNG; UI conforme `docs/ui/` (E1–E7) | manual (fase 05) |
+| R7 | Real-time safety completa no caminho de áudio | AC-RT1–RT4 |
+| R8 | Validadores de formato e estado versionado | AC-F1, AC-F2 |
+| R9 | Desempenho de pior caso dentro do orçamento | AC-P1 |
+| R10 | GRAVURA offline (CLI) para maximizar legibilidade e ocultação | AC-T7 (M4) |
+
+## Restrições
+- Toda regra de `CLAUDE.md` §Regras inegociáveis (fontes, RT safety, vocabulário).
+- JUCE 9.0.5 fixado; C++20; CMake + CPM; Catch2.
+- Núcleo DSP sem JUCE (`src/core/`); adaptador fino (`src/plugin/`).
+- Sem alocação, lock, I/O ou exceção no audio thread (base 20).
+- Licença: GPLv3 proposta (ADR-001); toda dependência nova passa por verificação de licença registrada em `docs/FONTES.md`.
+
+## Fora do escopo da v1
+Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo no VÉU; GRAVURA dentro do plugin; webcam ao vivo como fonte de imagem; eixo de frequência logarítmico na CHAVE; AAX.
+
+## Riscos
+| Risco | Prob. | Impacto | Mitigação |
+|---|---|---|---|
+| Tinta audível no modo padrão | média | alto | AC-E1 no gate M2; ajustar B, R, banda; Entalhe como fallback |
+| Legibilidade insuficiente sob portador denso | alta | médio | c menor; LUPA com normalização por fileira; GRAVURA (M4) |
+| clap-juce-extensions incompatível com JUCE 9 | média | baixo | CLAP sai da v1 (ADR-012) |
+| Precisão dos BP de alto Q (Q ≈ 930) | média | médio | double; teste de estabilidade sob modulação de B; AC-RT4 |
+| Codecs com perdas apagam a tinta | média | médio | medir (AC-T6); documentar FLAC como meio canônico |
+| Transporte de hosts com PPQ/tempo ausente | baixa | médio | contador interno; AC-Q7 em ≥ 3 hosts |
