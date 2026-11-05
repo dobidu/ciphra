@@ -11,7 +11,7 @@ endif()
 juce_add_plugin(CIPHRA
     PRODUCT_NAME "${CIPHRA_PRODUCT_NAME}"
     COMPANY_NAME "LAViD"
-    PLUGIN_MANUFACTURER_CODE Lavd   # [pendente] códigos definitivos com o ADR-002 (nome)
+    PLUGIN_MANUFACTURER_CODE Lavd   # ADR-002 aceita: códigos fixos, não mudar após release
     PLUGIN_CODE Cphr
     IS_SYNTH TRUE
     NEEDS_MIDI_INPUT TRUE

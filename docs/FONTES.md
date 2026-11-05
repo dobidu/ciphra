@@ -23,6 +23,13 @@
 - **F16.** free-audio, `clap-juce-extensions`, branch `main`, commit `7adee3a1bd4684d4caa5601100e364abccff4b4d` (2026-10-06). O README ainda diz "JUCE6, 7 and 8" e se baseia em CLAP 1.0; `LICENSE.md` é MIT (Paul Walker, 2019–2020). A tag `0.26.0` é de 2022 (acompanha a versão do CLAP), não é release recente. `aberta`. Verificado em 2026-11-05.
 - **F17.** free-audio, `clap-validator` release 0.4.1 (2026-07-22), arquivo `clap-validator-0.4.1-127-g152b982-ubuntu-22.04.zip`, SHA-256 `49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90`. Baixado; **não executado** nesta sessão (permissão de executar binário baixado negada; ver S1). `aberta`. Verificado em 2026-11-05.
 
+- **F18.** Busca de nome para a ADR-002, 2026-11-05:
+  - **KVR Audio** (`kvraudio.com/plugins/search?q=ciphra`): "Nothing found matching your search criteria!".
+  - **Winget** (`wingetgui.com/apps/Ciphra-Ciphra`): "Ciphra" 0.1.1 é um app desktop de documentos e notas com criptografia zero-knowledge (Tauri/Convex), MIT, repositório `github.com/miangee21/Ciphra`. Sem relação com áudio.
+  - **Nomes próximos**, vistos em resultados de busca e não abertos: AudioCipher (plugin MIDI), FXpansion Cypher2.
+  - **Marca US CIPHRAX 99158204:** a página `markinton.com` não carregou (falha de DNS). O status "abandonada em fev. 2026" vem só do snippet: **não verificado**.
+  - **Não consultados:** USPTO, EUIPO, INPI-BR. Isto **não** é parecer jurídico. `aberta`.
+
 ## Spikes da fase 00 (plano 00-02), verificados em 2026-11-05 no fonte do JUCE 9.0.5 (F12)
 
 - **S1. CLAP com JUCE 9.0.5:** `[medido]` compila e linka no Linux (gcc 13.3). O spike `spikes/clap/` usa o processor do esqueleto, `clap_juce_extensions_plugin(... CLAP_FEATURES instrument drum-machine)` e F16, e gera `CIPHRA spike.clap` com exit 0 e 48/48 passos. O wrapper tem guardas até `JUCE_VERSION >= 0x08000B` (`src/wrapper/clap-juce-wrapper.cpp:23`) e nenhum ramo específico para JUCE 9.

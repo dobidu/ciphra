@@ -17,11 +17,19 @@
 | 00-01 | ~1h10 | 3/3 (2 com preocupações) |
 
 ## Decisões acumuladas
-Ver `docs/DECISIONS.md`. Aceitas: 004, 005, 006, 008, 009, 010, 011, 013, 014.
+Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014.
+
+| Decisão | Fase | Impacto |
+|---|---|---|
+| 2026-11-05: ADR-001 GPLv3 (LICENSE com o texto oficial) | 00-02 | Fontes e dependências precisam ser compatíveis com a GPLv3 |
+| 2026-11-05: ADR-002 nome CIPHRA, códigos Lavd/Cphr | 00-02 | Busca formal de marca antes do release público |
+| 2026-11-05: ADR-003 dois alvos (CIPHRA + CIPHRA-Q) | 00-02 | 2º `juce_add_plugin` com `IS_MIDI_EFFECT` na fase 01/05 |
+| 2026-11-05: ADR-012 CLAP condicionado ao clap-validator na fase 06 | 00-02 | CLAP entra no build na fase 05 |
 
 ## Decisões pendentes (Carlos)
 - Direção de UI padrão: A (Caderno) / B (Fósforo) / ambas como tema — `docs/ui/README.md`.
-- ADR-001 licença GPLv3 · ADR-002 nome · ADR-003 dois alvos · ADR-007 objetivo da GRAVURA · ADR-012 CLAP condicionado.
+- ADR-007 objetivo da GRAVURA.
+- Busca formal de marca CIPHRA (USPTO/EUIPO/INPI) antes do release público.
 
 ## Bloqueios
 Nenhum.
@@ -48,4 +56,3 @@ Nenhum.
 | AC-2 "sem perda" × triplo buffer "o mais novo vence" (possível ADR de spec) | 00-01 C2 | S | Gate M1 |
 | Contagem de alocações em builds com sanitizer | 00-01 C1 | S | Fase 06 |
 | `TriploBuffer::prepare`/`escrita` como contrato (RT-02, RT-03) | 00-01 revisão RT | S | Fase 01 |
-| Códigos `Lavd`/`Cphr` provisórios | 00-01 | S | ADR-002 |
