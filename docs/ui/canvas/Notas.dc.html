@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CIPHRA — notas de interação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1200px; height: 1080px; box-sizing: border-box; padding: 40px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; background: #F8F5EC; color: #23221E; font-family: 'IBM Plex Sans Condensed', sans-serif">
+
+  <div style="display: flex; flex-direction: column; gap: 28px">
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font: 600 20px/1.2 'IBM Plex Sans Condensed', sans-serif">Gestos</h2>
+      <sc-for list="{{gestos}}" as="g" hint-placeholder-count="9">
+        <div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid #C9C1AA">
+          <span style="font: 600 13px/1.35 'IBM Plex Sans Condensed', sans-serif">{{g.a}}</span>
+          <span style="font: 400 13px/1.4 'IBM Plex Sans Condensed', sans-serif; color: #3A3832">{{g.b}}</span>
+        </div>
+      </sc-for>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font: 600 20px/1.2 'IBM Plex Sans Condensed', sans-serif">Teclado e acessibilidade</h2>
+      <ul style="margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font: 400 13px/1.4 'IBM Plex Sans Condensed', sans-serif; color: #3A3832">
+        <li>Ordem de Tab: cabeçalho → QUEDA → GOLPE → Rolo → LUPA → TINTA. Setas ±1 passo, Page ±10, Home/End = limites.</li>
+        <li>Nenhuma função primária depende de atalho: o host pode capturar o teclado. Tudo tem botão.</li>
+        <li>Cada controle expõe nome, valor com unidade e faixa ao leitor de tela (juce::AccessibilityHandler).</li>
+        <li>Estados nunca só por cor: seleção = preenchimento + peso; alerta = ⚠ + tracejado; desabilitado = tracejado + texto.</li>
+      </ul>
+    </section>
+  </div>
+
+  <div style="display: flex; flex-direction: column; gap: 28px">
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font: 600 20px/1.2 'IBM Plex Sans Condensed', sans-serif">Estados vazios e de exceção</h2>
+      <sc-for list="{{estados}}" as="g" hint-placeholder-count="6">
+        <div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid #C9C1AA">
+          <span style="font: 600 13px/1.35 'IBM Plex Sans Condensed', sans-serif">{{g.a}}</span>
+          <span style="font: 400 13px/1.4 'IBM Plex Sans Condensed', sans-serif; color: #3A3832">{{g.b}}</span>
+        </div>
+      </sc-for>
+    </section>
+    <section style="display: flex; flex-direction: column; gap: 10px">
+      <h2 style="margin: 0; font: 600 20px/1.2 'IBM Plex Sans Condensed', sans-serif">Controles além do kit JUCE</h2>
+      <sc-for list="{{novos}}" as="g" hint-placeholder-count="4">
+        <div style="display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid #C9C1AA">
+          <span style="font: 600 13px/1.35 'IBM Plex Sans Condensed', sans-serif">{{g.a}}</span>
+          <span style="font: 400 13px/1.4 'IBM Plex Sans Condensed', sans-serif; color: #3A3832">{{g.b}}</span>
+        </div>
+      </sc-for>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":1080}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      gestos: [
+        { a: 'Clique num N da LUPA', b: 'Troca seca de resolução (1024, 4096, 16384, 32768). O quadro novo entra na repintura seguinte; não há morph. Os medidores atualizam junto.' },
+        { a: 'Clique no indicador CHAVE', b: 'Atalho do gesto inteiro: LUPA vai para N1 e liga Enquadrar. Segundo clique volta a 1024. É o "girar o foco" em um toque.' },
+        { a: 'Roda sobre a LUPA', b: 'Percorre os N como o foco de um microscópio, com detente em cada valor. Shift + roda ajusta o Piso.' },
+        { a: '↕ Enquadrar', b: 'Só com N ≥ N1. Eixo vertical = banda da TINTA ±100 Hz; eixo de tempo = duração da imagem. Desligado, volta a 0–12 kHz × 2 s.' },
+        { a: 'Knob', b: 'Arrasto vertical; Shift = fino; duplo clique = padrão; clique no valor abre campo numérico com unidade.' },
+        { a: 'Clique num golpe', b: 'Na trajetória ou na linha do tempo, destaca a faixa correspondente na LUPA (eixo compartilhado) e mostra velocity e instante.' },
+        { a: 'Superfície → Caos', b: 'O chão da trajetória vira o perfil da imagem; Deriva, Relevo da mesa e Mesa → restituição ocupam o lugar do aviso. A miniatura da TINTA ganha o mesmo perfil.' },
+        { a: 'Soltar arquivo', b: 'Imagem na TINTA, amostra no GOLPE. Clique na zona abre o seletor: soltar nunca é o único caminho (ver E4).' },
+        { a: 'Menu → Exportar revelação', b: 'PNG da LUPA na CHAVE, enquadrada, com o Piso e a normalização da vista atual, em 2× a resolução da tela.' }
+      ],
+      estados: [
+        { a: 'Sem imagem', b: 'TINTA vira zona de soltar; a faixa tracejada some da LUPA; Legibilidade mostra "—". QUEDA e GOLPE funcionam normalmente; Caos fica desabilitado com "precisa de imagem".' },
+        { a: 'Sem amostra', b: 'GOLPE diz "só MIDI out". Sem portador, a LUPA mostra "sem áudio" e a TINTA espera. Na prática é o CIPHRA-Q dentro do CIPHRA.' },
+        { a: 'Transporte parado', b: 'Gatilho em Nota segue funcionando: cada nota solta o corpo. Gatilho em Transporte espera o play. A LUPA congela no último quadro e diz isso; a trajetória fica esmaecida até o próximo gatilho.' },
+        { a: 'CHAVE inviável', b: 'Cabeçalho e botão da LUPA tracejados com ⚠; TINTA suspensa com a correção em um clique (N1 = 16384). Nada fica mudo sem explicação.' },
+        { a: 'CPU alta', b: 'A LUPA baixa de 60 para 10 quadros/s (4 em N = 32768) e avisa no próprio painel; o áudio nunca é afetado. Golpes que a fila descartar simplesmente não aparecem; a UI não trava.' },
+        { a: '4 rolos simultâneos', b: 'Quadrados no título ROLO. O rolo atual é cheio; os anteriores ficam como marcas vazadas e somem em 2 s. A LUPA mostra todos, porque é o som.' }
+      ],
+      novos: [
+        { a: 'LUPA (espectrograma)', b: 'Component próprio: imagem rasterizada da FFT feita na thread da UI, desenhada com drawImage. Sem shader.' },
+        { a: 'Trajetória + linha do tempo', b: 'Component próprio com Path e elipses; repinta só a região suja a cada golpe recebido da fila.' },
+        { a: '↕ Enquadrar', b: 'É um ToggleButton comum; o que é novo é o comportamento: muda os eixos da LUPA. Justifica-se porque, sem ele, a imagem ocupa 12 px na CHAVE.' },
+        { a: 'Indicador CHAVE / δ', b: 'TextButton com desenho próprio (LookAndFeel) para os três estados: viável, ativo, inviável.' }
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

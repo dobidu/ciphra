@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CIPHRA — sequência da revelação</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Caveat:wght@500;600&amp;family=Archivo+Narrow:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 2440px; height: 470px; box-sizing: border-box; padding: 32px; display: flex; gap: 24px; {{rootVars}}; background-color: var(--bg); background-image: var(--bgimg); background-size: var(--bgsize); color: var(--ink); font-family: var(--fLabel)">
+  <div style="width: 456px; display: flex; flex-direction: column; gap: 12px">
+    <div style="height: 58px; display: flex; flex-direction: column; gap: 6px">
+      <div style="font: 600 15px/1 var(--fTitle); color: var(--title)">1 · N = 1024 — o rolo</div>
+      <div style="font: 400 13px/1.35 var(--fLabel); color: var(--ink2)">Golpes como faixas verticais. A TINTA está na faixa tracejada, mas não se lê. Ocultação em destaque: ρ 0,03.</div>
+    </div>
+    <dc-import name="Lupa" tema="{{tema}}" quadro="1" hint-size="456px,340px"></dc-import>
+  </div>
+  <div style="width: 456px; display: flex; flex-direction: column; gap: 12px">
+    <div style="height: 58px; display: flex; flex-direction: column; gap: 6px">
+      <div style="font: 600 15px/1 var(--fTitle); color: var(--title)">2 · N = 4096 — o rolo borra</div>
+      <div style="font: 400 13px/1.35 var(--fLabel); color: var(--ink2)">Troca seca de N, sem morph: o novo quadro substitui o anterior em 1 repintura. A faixa da TINTA ganha uma névoa; Legibilidade sobe para 0,11.</div>
+    </div>
+    <dc-import name="Lupa" tema="{{tema}}" quadro="2" hint-size="456px,340px"></dc-import>
+  </div>
+  <div style="width: 456px; display: flex; flex-direction: column; gap: 12px">
+    <div style="height: 58px; display: flex; flex-direction: column; gap: 6px">
+      <div style="font: 600 15px/1 var(--fTitle); color: var(--accText)">3 · N = 16384 — a CHAVE</div>
+      <div style="font: 400 13px/1.35 var(--fLabel); color: var(--ink2)">As linhas se separam, mas a faixa ocupa 12 px da tela. A LUPA oferece Enquadrar: o único controle novo, e o que completa o gesto.</div>
+    </div>
+    <dc-import name="Lupa" tema="{{tema}}" quadro="3" hint-size="456px,340px"></dc-import>
+  </div>
+  <div style="width: 456px; display: flex; flex-direction: column; gap: 12px">
+    <div style="height: 58px; display: flex; flex-direction: column; gap: 6px">
+      <div style="font: 600 15px/1 var(--fTitle); color: var(--accText)">4 · Enquadrada — o rosto, fraco</div>
+      <div style="font: 400 13px/1.35 var(--fLabel); color: var(--ink2)">Eixo vira 2900–3850 Hz × 32 s. O rosto aparece sob o ruído, como deve. Legibilidade 0,64 atinge a marca da CHAVE.</div>
+    </div>
+    <dc-import name="Lupa" tema="{{tema}}" quadro="4" hint-size="456px,340px"></dc-import>
+  </div>
+  <div style="width: 456px; display: flex; flex-direction: column; gap: 12px">
+    <div style="height: 58px; display: flex; flex-direction: column; gap: 6px">
+      <div style="font: 600 15px/1 var(--fTitle); color: var(--accText)">5 · Piso −60 dB + Normalizar por fileira</div>
+      <div style="font: 400 13px/1.35 var(--fLabel); color: var(--ink2)">Só a vista muda: o ρ continua 0,64. É este o quadro que Exportar revelação (PNG) grava.</div>
+    </div>
+    <dc-import name="Lupa" tema="{{tema}}" quadro="5" hint-size="456px,340px"></dc-import>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["A","B"],"default":"A","section":"Direção"},"$preview":{"width":2440,"height":470}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tema = this.props.tema ?? 'A';
+    const A = {
+      '--bg': '#ECE7D8', '--ink': '#23221E', '--ink2': '#57524A', '--title': '#23221E', '--accText': '#1B4D8F',
+      '--fLabel': "'IBM Plex Sans Condensed', sans-serif", '--fTitle': "'IBM Plex Sans Condensed', sans-serif",
+      '--bgimg': 'linear-gradient(rgba(110,96,60,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(110,96,60,.13) 1px, transparent 1px)', '--bgsize': '8px 8px'
+    };
+    const B = {
+      '--bg': '#070A09', '--ink': '#D4EADC', '--ink2': '#8DAA9A', '--title': '#D4EADC', '--accText': '#5BF59A',
+      '--fLabel': "'Archivo Narrow', sans-serif", '--fTitle': "'JetBrains Mono', monospace",
+      '--bgimg': 'repeating-linear-gradient(0deg, rgba(91,245,154,.025) 0 1px, transparent 1px 3px)', '--bgsize': 'auto'
+    };
+    const v = tema === 'B' ? B : A;
+    return { tema, rootVars: Object.keys(v).map((k) => k + ': ' + v[k]).join('; ') };
+  }
+}
+</script>
+</body>
+</html>

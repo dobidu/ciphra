@@ -1,0 +1,17 @@
+# reference/ — oráculos Python do CIPHRA
+
+Implementações de referência em double (NumPy/SciPy) que (a) validaram a viabilidade do conceito antes de qualquer C++ e (b) geram os golden files (fase 00, `gen_golden.py`). **Não editar sem plano PAUL**; mudança de matemática aqui é mudança de SPEC.
+
+| Script | O que faz | Saída |
+|---|---|---|
+| `viabilidade.py` | janela de δ para (fs, N1, N2) — SPEC §4.2 | tabela no terminal |
+| `queda_ref.py` | molde Plano (forma fechada), molde Caos (eventos, custo fixo), agendamento, velocity — SPEC §3 | `out/queda_ref.json` |
+| `tinta_ref.py` | modo Positivo, portador de rolos, métricas ρ₁/ρ₂, teste com MP3/AAC (ffmpeg) — SPEC §4.4–4.5 | `out/metricas.json`, `out/tinta_demo.wav`, `out/chave_vs_comum.png` |
+| `gravura_ref.py` | modos Entalhe e Substituição com banco de BP — SPEC §4.4 | `out/metricas_gravura.json`, `out/entalhe_*` |
+| `varredura_ref.py` | efeito da taxa de colunas no modo Substituição | `out/metricas_varredura.json`, `out/substituicao_*` |
+
+Requisitos: Python ≥ 3.10, numpy, scipy, matplotlib, ffmpeg (libmp3lame, aac). Tempo: `tinta_ref.py` ~1 min; `gravura_ref.py` e `varredura_ref.py` alguns minutos num núcleo.
+
+Como ver a imagem nos WAVs: abra `out/substituicao_demo.wav` num analisador com janela Hann de **16384** pontos e zoom em 2900–3850 Hz; depois troque para 1024. Ajuste o contraste (piso do dB) — a imagem é fraca de propósito.
+
+Imagem de teste: `tinta_ref.rosto()` é procedural (anel, olhos, sorriso), não é foto de ninguém (ADR-013).

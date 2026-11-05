@@ -1,0 +1,38 @@
+{
+  "fs": 48000,
+  "N1": 16384,
+  "N2": 1024,
+  "delta_Hz": 11.71875,
+  "banda_Hz": [
+    3000.0,
+    3738.28125
+  ],
+  "duracao_s": 16.0,
+  "casos": {
+    "SMR-24dB": {
+      "rho_chave_N1": 0.058,
+      "rho_comum_N2": 0.126
+    },
+    "SMR-12dB": {
+      "rho_chave_N1": 0.284,
+      "rho_comum_N2": 0.324
+    },
+    "SMR+0dB": {
+      "rho_chave_N1": 0.868,
+      "rho_comum_N2": 0.664
+    },
+    "tinta_sozinha": {
+      "rho_chave_N1": 0.994,
+      "rho_comum_N2": 0.783
+    },
+    "SMR-12dB_mp3_320": {
+      "rho_chave_N1": 0.284
+    },
+    "SMR-12dB_mp3_128": {
+      "rho_chave_N1": 0.276
+    },
+    "SMR-12dB_aac_128": {
+      "rho_chave_N1": 0.276
+    }
+  }
+}

@@ -1,0 +1,29 @@
+{"v":3,"createdOnFiles":{"v":1,"at":"2026-11-04T12:00:00Z"},"title":"CIPHRA — UI/UX","launch":{"view":"canvas"},"pages":[],"boards":{
+"Main.dc.html":{"x":0,"y":0,"w":960,"h":600,"title":"E1 · A — Caderno de laboratório"},
+"Fosforo.dc.html":{"x":1040,"y":0,"w":960,"h":600,"title":"E1 · B — Fósforo"},
+"Revelacao.dc.html":{"x":0,"y":1000,"w":2440,"h":470,"title":"E2 · Revelação — A"},
+"RevelacaoB.dc.html":{"x":0,"y":1590,"w":2440,"h":470,"title":"E2 · Revelação — B"},
+"Lupa.dc.html":{"x":2520,"y":1000,"w":456,"h":340,"title":"Componente LUPA (fonte da E2)"},
+"CaosA.dc.html":{"x":0,"y":2420,"w":960,"h":600,"title":"E3 · Caos — A"},
+"CaosB.dc.html":{"x":1040,"y":2420,"w":960,"h":600,"title":"E3 · Caos — B"},
+"Cargas.dc.html":{"x":0,"y":3380,"w":1400,"h":760,"title":"E4 · Cargas de imagem e amostra — A"},
+"CargasB.dc.html":{"x":1480,"y":3380,"w":1400,"h":760,"title":"E4 · Cargas de imagem e amostra — B"},
+"Componentes.dc.html":{"x":0,"y":4500,"w":1200,"h":760,"title":"E5 · Folha de componentes — A"},
+"ComponentesB.dc.html":{"x":1280,"y":4500,"w":1200,"h":760,"title":"E5 · Folha de componentes — B"},
+"Q.dc.html":{"x":0,"y":5620,"w":600,"h":360,"title":"E6 · CIPHRA-Q — A"},
+"QB.dc.html":{"x":680,"y":5620,"w":600,"h":360,"title":"E6 · CIPHRA-Q — B"},
+"EstadoParado.dc.html":{"x":0,"y":6340,"w":960,"h":600,"title":"Estado · transporte parado"},
+"EstadoInviavel.dc.html":{"x":1040,"y":6340,"w":960,"h":600,"title":"Estado · CHAVE inviável"},
+"EstadoCPU.dc.html":{"x":2080,"y":6340,"w":960,"h":600,"title":"Estado · CPU alta"},
+"Notas.dc.html":{"x":0,"y":7300,"w":1200,"h":1080,"title":"E7 · Notas de interação"}
+},"order":["Main.dc.html","Fosforo.dc.html","Revelacao.dc.html","RevelacaoB.dc.html","Lupa.dc.html","CaosA.dc.html","CaosB.dc.html","Cargas.dc.html","CargasB.dc.html","Componentes.dc.html","ComponentesB.dc.html","Q.dc.html","QB.dc.html","EstadoParado.dc.html","EstadoInviavel.dc.html","EstadoCPU.dc.html","Notas.dc.html"],
+"notes":{
+"e1":{"x":0,"y":-260,"text":"E1 · Tela principal 960 × 600 — Plana · Substituição · LUPA em N = 1024","kind":"title1","maxW":2000},
+"e2":{"x":0,"y":740,"text":"E2 · A revelação — de N = 1024 até a CHAVE","kind":"title1","maxW":2440},
+"e3":{"x":0,"y":2160,"text":"E3 · Superfície Caos — a imagem é a mesa","kind":"title1","maxW":2000},
+"e4":{"x":0,"y":3120,"text":"E4 · Carregar imagem (F4) e amostra (F5)","kind":"title1","maxW":2880},
+"e5":{"x":0,"y":4240,"text":"E5 · Folha de componentes","kind":"title1","maxW":2480},
+"e6":{"x":0,"y":5360,"text":"E6 · CIPHRA-Q — só MIDI","kind":"title1","maxW":1280},
+"st":{"x":0,"y":6080,"text":"Estados — transporte parado · CHAVE inviável · CPU alta","kind":"title1","maxW":3040},
+"e7":{"x":0,"y":7040,"text":"E7 · Notas de interação","kind":"title1","maxW":1200}
+},"designSystems":[]}

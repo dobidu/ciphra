@@ -1,0 +1,32 @@
+{
+  "N_entalhe_B2Hz": {
+    "rho_chave_N1": 0.196,
+    "rho_comum_N2": -0.144,
+    "delta_energia_banda_dB": -0.29,
+    "delta_energia_total_dB": -0.01
+  },
+  "S_substituicao_B2Hz": {
+    "rho_chave_N1": 0.483,
+    "rho_comum_N2": 0.268,
+    "delta_energia_banda_dB": -1.05,
+    "delta_energia_total_dB": -0.02
+  },
+  "N_entalhe_B4Hz": {
+    "rho_chave_N1": 0.338,
+    "rho_comum_N2": -0.055,
+    "delta_energia_banda_dB": -0.52,
+    "delta_energia_total_dB": -0.01
+  },
+  "N_entalhe_B4Hz_mp3_128": {
+    "rho_chave_N1": 0.315
+  },
+  "N_entalhe_B4Hz_aac_128": {
+    "rho_chave_N1": 0.324
+  },
+  "S_substituicao_B4Hz": {
+    "rho_chave_N1": 0.741,
+    "rho_comum_N2": 0.41,
+    "delta_energia_banda_dB": -2.17,
+    "delta_energia_total_dB": -0.03
+  }
+}

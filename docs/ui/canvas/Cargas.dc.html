@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CIPHRA — carregar imagem e amostra</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Archivo+Narrow:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width: 1400px; height: 760px; box-sizing: border-box; padding: 32px; display: flex; flex-direction: column; gap: 28px; {{rootVars}}; background-color: var(--bg); background-image: var(--bgimg); background-size: var(--bgsize); color: var(--ink); font-family: var(--fLabel)">
+
+  <!-- F4 -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font: 600 16px/1 var(--fTitle); letter-spacing: .06em; color: var(--title)">F4 · Imagem → TINTA</h2>
+    <div style="display: flex; gap: 24px">
+
+      <div style="width: 248px; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 40px; font: 400 12px/1.3 var(--fLabel); color: var(--ink2)"><b style="color: var(--ink)">1 · Sem imagem.</b> A zona inteira é alvo de soltar; Escrita continua editável.</div>
+        <section style="height: 300px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+          <h3 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">TINTA</h3>
+          <button aria-label="Arraste uma imagem PNG ou JPG, ou clique para escolher" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: transparent; color: var(--ink); border: 1.5px dashed var(--ink2); border-radius: var(--rad); cursor: pointer">
+            <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect x="4" y="6" width="28" height="24" fill="none" style="stroke: var(--ink2)" stroke-width="1.5"></rect><circle cx="18" cy="18" r="6" fill="none" style="stroke: var(--ink2)" stroke-width="1.5"></circle><path d="M18 2 V10 M14 6 L18 10 L22 6" fill="none" style="stroke: var(--acc)" stroke-width="1.6"></path></svg>
+            <span style="font: 600 13px/1 var(--fLabel)">Arraste uma imagem</span>
+            <span style="font: 400 11px/1.35 var(--fLabel); color: var(--ink2); text-align: center">PNG ou JPG · vira tons de cinza<br>até 128 fileiras × 1024 colunas</span>
+            <span style="margin-top: 4px; padding: 6px 10px; border: 1px solid var(--line); border-radius: var(--rad); font: 500 11px/1 var(--fLabel)">Escolher arquivo…</span>
+          </button>
+          <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; font: 500 11px/1.2 var(--fNum)"><dt style="font-family: var(--fLabel); color: var(--ink2)">Banda</dt><dd style="margin: 0; text-align: right; color: var(--ink2)">—</dd><dt style="font-family: var(--fLabel); color: var(--ink2)">Imagem</dt><dd style="margin: 0; text-align: right; color: var(--ink2)">nenhuma · a TINTA não escreve</dd></dl>
+        </section>
+      </div>
+
+      <div style="width: 248px; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 40px; font: 400 12px/1.3 var(--fLabel); color: var(--ink2)"><b style="color: var(--ink)">2 · Arrastando.</b> Borda cheia no acento e o nome do arquivo antes de soltar.</div>
+        <section style="height: 300px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+          <h3 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">TINTA</h3>
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; background: var(--accSoft); border: 2px solid var(--acc); border-radius: var(--rad); box-shadow: var(--glow)">
+            <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><path d="M18 4 V24 M10 16 L18 24 L26 16 M6 30 H30" fill="none" style="stroke: var(--acc)" stroke-width="2" stroke-linecap="round"></path></svg>
+            <span style="font: 600 13px/1 var(--fLabel); color: var(--accText)">Solte para escrever</span>
+            <span style="font: 500 11px/1.3 var(--fNum)">retrato.jpg · 640 × 480 px</span>
+          </div>
+          <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; font: 500 11px/1.2 var(--fNum)"><dt style="font-family: var(--fLabel); color: var(--ink2)">Banda</dt><dd style="margin: 0; text-align: right; color: var(--ink2)">—</dd><dt style="font-family: var(--fLabel); color: var(--ink2)">Imagem</dt><dd style="margin: 0; text-align: right; color: var(--ink2)">—</dd></dl>
+        </section>
+      </div>
+
+      <div style="width: 248px; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 40px; font: 400 12px/1.3 var(--fLabel); color: var(--ink2)"><b style="color: var(--ink)">3 · Recorte.</b> Fileiras escolhidas, colunas calculadas pela proporção; leituras ao vivo.</div>
+        <section style="height: 300px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--acc); border-radius: var(--rad)">
+          <h3 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">TINTA · recorte</h3>
+          <div style="position: relative; height: 104px; background: #000000; border: 1px solid var(--line)">
+            <svg width="222" height="102" viewBox="0 0 136 96" preserveAspectRatio="none" aria-hidden="true" style="position: absolute; inset: 0"><rect width="136" height="96" fill="#111111"></rect><ellipse cx="68" cy="50" rx="30" ry="38" fill="#7A7A7A"></ellipse><circle cx="57" cy="44" r="4" fill="#202020"></circle><circle cx="79" cy="44" r="4" fill="#202020"></circle><path d="M56 66 Q 68 74 80 66" fill="none" stroke="#2A2A2A" stroke-width="3"></path></svg>
+            <div aria-label="Área de recorte" style="position: absolute; left: 14px; top: 6px; width: 192px; height: 88px; border: 1.5px solid var(--acc); box-shadow: 0 0 0 999px rgba(0,0,0,.45)"></div>
+            <span style="position: absolute; right: 4px; bottom: 3px; font: 500 10px/1 var(--fNum); color: #FFFFFF">64 × 85</span>
+          </div>
+          <div style="display: flex; align-items: center; justify-content: space-between">
+            <label for="fil" style="font: 500 11px/1 var(--fLabel)">Fileiras</label>
+            <select id="fil" style="height: 24px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); font: 500 12px/1 var(--fNum)"><option>64</option><option>96</option><option>128</option></select>
+          </div>
+          <dl style="margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; font: 500 11px/1.2 var(--fNum)">
+            <dt style="font-family: var(--fLabel); color: var(--ink2)">Colunas</dt><dd style="margin: 0; text-align: right">85</dd>
+            <dt style="font-family: var(--fLabel); color: var(--ink2)">Banda</dt><dd style="margin: 0; text-align: right">3000–3750 Hz</dd>
+            <dt style="font-family: var(--fLabel); color: var(--ink2)">Duração</dt><dd style="margin: 0; text-align: right">85 ÷ 2 col/s = 42,5 s</dd>
+          </dl>
+          <div style="margin-top: auto; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+            <button style="height: 28px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); cursor: pointer; font: 500 12px/1 var(--fLabel)">Cancelar</button>
+            <button style="height: 28px; background: var(--acc); color: var(--accInk); border: 1px solid var(--acc); border-radius: var(--rad); cursor: pointer; font: 600 12px/1 var(--fLabel); box-shadow: var(--glow)">Escrever</button>
+          </div>
+        </section>
+      </div>
+
+      <div style="width: 248px; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 40px; font: 400 12px/1.3 var(--fLabel); color: var(--ink2)"><b style="color: var(--ink)">4 · Erro: grande demais.</b> Sempre com saída proposta, nunca só recusa.</div>
+        <section style="height: 300px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+          <h3 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">TINTA</h3>
+          <div role="alert" style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--warnSoft); border: 1.5px dashed var(--warn); border-radius: var(--rad)">
+            <span style="font: 600 13px/1.2 var(--fLabel); color: var(--warn)">⚠ Imagem grande demais</span>
+            <span style="font: 500 11px/1.2 var(--fNum)">foto.png · 4000 × 3000 px</span>
+            <span style="font: 400 12px/1.35 var(--fLabel)">A TINTA escreve no máximo 128 fileiras × 1024 colunas.</span>
+            <button style="margin-top: auto; height: 28px; background: var(--acc); color: var(--accInk); border: 1px solid var(--acc); border-radius: var(--rad); cursor: pointer; font: 600 12px/1 var(--fLabel)">Reduzir para 128 × 171</button>
+            <button style="height: 28px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); cursor: pointer; font: 500 12px/1 var(--fLabel)">Cancelar</button>
+          </div>
+        </section>
+      </div>
+
+      <div style="width: 248px; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 40px; font: 400 12px/1.3 var(--fLabel); color: var(--ink2)"><b style="color: var(--ink)">5 · Erro: mais de 1024 colunas.</b> A proporção é o problema; duas saídas.</div>
+        <section style="height: 300px; box-sizing: border-box; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+          <h3 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">TINTA</h3>
+          <div role="alert" style="flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 8px; background: var(--warnSoft); border: 1.5px dashed var(--warn); border-radius: var(--rad)">
+            <span style="font: 600 13px/1.2 var(--fLabel); color: var(--warn)">⚠ Colunas demais</span>
+            <span style="font: 500 11px/1.2 var(--fNum)">panorama.png · 8000 × 400 px</span>
+            <span style="font: 400 12px/1.35 var(--fLabel)">Com 64 fileiras, a proporção 20 : 1 pede 1280 colunas (máximo 1024, ou 640 s a 2 col/s).</span>
+            <button style="margin-top: auto; height: 28px; background: var(--acc); color: var(--accInk); border: 1px solid var(--acc); border-radius: var(--rad); cursor: pointer; font: 600 12px/1 var(--fLabel)">Recortar em 1024 colunas</button>
+            <button style="height: 28px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); cursor: pointer; font: 500 12px/1 var(--fLabel)">Usar 51 fileiras</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- F5 -->
+  <div style="display: flex; flex-direction: column; gap: 12px">
+    <h2 style="margin: 0; font: 600 16px/1 var(--fTitle); letter-spacing: .06em; color: var(--title)">F5 · Amostra → GOLPE</h2>
+    <div style="display: flex; gap: 24px">
+
+      <div style="width: 248px; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 40px; font: 400 12px/1.3 var(--fLabel); color: var(--ink2)"><b style="color: var(--ink)">1 · Sem amostra.</b> O CIPHRA vira gerador MIDI; a TINTA espera um portador.</div>
+        <section style="height: 150px; box-sizing: border-box; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+          <h3 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">GOLPE</h3>
+          <button aria-label="Sem amostra. Arraste WAV, AIFF ou FLAC de até 10 segundos" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: transparent; color: var(--ink); border: 1.5px dashed var(--ink2); border-radius: var(--rad); cursor: pointer">
+            <span style="font: 600 12px/1 var(--fLabel)">Sem amostra · só MIDI out</span>
+            <span style="font: 400 11px/1.3 var(--fLabel); color: var(--ink2)">Arraste WAV, AIFF ou FLAC até 10 s</span>
+          </button>
+        </section>
+      </div>
+
+      <div style="width: 248px; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 40px; font: 400 12px/1.3 var(--fLabel); color: var(--ink2)"><b style="color: var(--ink)">2 · Arrastando.</b> Duração lida antes de soltar.</div>
+        <section style="height: 150px; box-sizing: border-box; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+          <h3 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">GOLPE</h3>
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; background: var(--accSoft); border: 2px solid var(--acc); border-radius: var(--rad); box-shadow: var(--glow)">
+            <span style="font: 600 12px/1 var(--fLabel); color: var(--accText)">Solte para carregar</span>
+            <span style="font: 500 11px/1.3 var(--fNum)">hat_aberto.wav · 0,90 s</span>
+          </div>
+        </section>
+      </div>
+
+      <div style="width: 248px; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 40px; font: 400 12px/1.3 var(--fLabel); color: var(--ink2)"><b style="color: var(--ink)">3 · Carregada.</b> Energia na banda da TINTA medida ao carregar.</div>
+        <section style="height: 150px; box-sizing: border-box; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+          <h3 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">GOLPE</h3>
+          <div style="height: 36px; padding: 0 8px; display: flex; align-items: center; gap: 8px; border: 1px dashed var(--ink2); border-radius: var(--rad)">
+            <svg width="72" height="24" viewBox="0 0 72 24" aria-hidden="true"><path d="{{wave}}" style="fill: var(--acc); filter: var(--svgGlow)"></path></svg>
+            <span style="display: flex; flex-direction: column; gap: 3px"><span style="font: 500 12px/1 var(--fNum)">caixa_seca.wav</span><span style="font: 400 11px/1 var(--fLabel); color: var(--ink2)">0,38 s · 48 kHz</span></span>
+          </div>
+          <div aria-label="Energia na banda da TINTA: 18 por cento, cobre" style="display: flex; flex-direction: column; gap: 4px">
+            <div style="display: flex; justify-content: space-between"><span style="font: 500 11px/1 var(--fLabel); color: var(--ink2)">Energia em 3000–3750 Hz</span><span style="font: 500 11px/1 var(--fNum)">18 % ✓</span></div>
+            <div style="height: 6px; border: 1px solid var(--ink2); box-sizing: border-box"><div style="width: 18%; height: 100%; background: var(--acc); box-shadow: var(--glow)"></div></div>
+          </div>
+        </section>
+      </div>
+
+      <div style="width: 248px; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 40px; font: 400 12px/1.3 var(--fLabel); color: var(--ink2)"><b style="color: var(--ink)">4 · Aviso: portador fraco.</b> Carrega mesmo assim; o aviso fica até trocar.</div>
+        <section style="height: 150px; box-sizing: border-box; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+          <h3 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">GOLPE</h3>
+          <div role="status" style="flex: 1; padding: 8px; display: flex; flex-direction: column; gap: 5px; background: var(--warnSoft); border: 1.5px dashed var(--warn); border-radius: var(--rad)">
+            <span style="font: 500 11px/1.2 var(--fNum)">kick_808.wav · 1,20 s</span>
+            <span style="font: 400 11px/1.3 var(--fLabel)"><b style="color: var(--warn)">⚠ 0,4 %</b> da energia em 3000–3750 Hz: a imagem vai sair fraca.</span>
+            <div style="margin-top: auto; display: flex; gap: 6px"><button style="flex: 1; height: 24px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); cursor: pointer; font: 500 11px/1 var(--fLabel)">Manter</button><button style="flex: 1; height: 24px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); cursor: pointer; font: 500 11px/1 var(--fLabel)">Trocar amostra</button></div>
+          </div>
+        </section>
+      </div>
+
+      <div style="width: 248px; display: flex; flex-direction: column; gap: 8px">
+        <div style="height: 40px; font: 400 12px/1.3 var(--fLabel); color: var(--ink2)"><b style="color: var(--ink)">5 · Erro: longa demais.</b> Oferece cortar, não recusa.</div>
+        <section style="height: 150px; box-sizing: border-box; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+          <h3 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">GOLPE</h3>
+          <div role="alert" style="flex: 1; padding: 8px; display: flex; flex-direction: column; gap: 5px; background: var(--warnSoft); border: 1.5px dashed var(--warn); border-radius: var(--rad)">
+            <span style="font: 500 11px/1.2 var(--fNum)">loop_bateria.wav · 24,0 s</span>
+            <span style="font: 400 11px/1.3 var(--fLabel)"><b style="color: var(--warn)">⚠ Longa demais:</b> o GOLPE aceita até 10 s.</span>
+            <div style="margin-top: auto; display: flex; gap: 6px"><button style="flex: 1.4; height: 24px; background: var(--acc); color: var(--accInk); border: 1px solid var(--acc); border-radius: var(--rad); cursor: pointer; font: 600 11px/1 var(--fLabel)">Usar os 10 s iniciais</button><button style="flex: 1; height: 24px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); cursor: pointer; font: 500 11px/1 var(--fLabel)">Cancelar</button></div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["A","B"],"default":"A","section":"Direção"},"$preview":{"width":1400,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tema = this.props.tema ?? 'A';
+    const A = {
+      '--bg': '#ECE7D8', '--panel': '#F8F5EC', '--line': '#C9C1AA', '--ink': '#23221E', '--ink2': '#57524A',
+      '--acc': '#1B4D8F', '--accText': '#1B4D8F', '--accInk': '#FFFFFF', '--accSoft': 'rgba(27,77,143,.07)', '--title': '#23221E',
+      '--warn': '#8A4300', '--warnSoft': 'rgba(176,96,20,.08)', '--rad': '2px',
+      '--fLabel': "'IBM Plex Sans Condensed', sans-serif", '--fTitle': "'IBM Plex Sans Condensed', sans-serif", '--fNum': "'IBM Plex Mono', monospace",
+      '--bgimg': 'linear-gradient(rgba(110,96,60,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(110,96,60,.13) 1px, transparent 1px)',
+      '--bgsize': '8px 8px', '--glow': 'none', '--svgGlow': 'none', '--textGlow': 'none'
+    };
+    const B = {
+      '--bg': '#070A09', '--panel': '#0E1311', '--line': '#24342C', '--ink': '#D4EADC', '--ink2': '#8DAA9A',
+      '--acc': '#5BF59A', '--accText': '#5BF59A', '--accInk': '#03140A', '--accSoft': 'rgba(91,245,154,.06)', '--title': '#5BF59A',
+      '--warn': '#FFB066', '--warnSoft': 'rgba(255,176,102,.07)', '--rad': '4px',
+      '--fLabel': "'Archivo Narrow', sans-serif", '--fTitle': "'JetBrains Mono', monospace", '--fNum': "'JetBrains Mono', monospace",
+      '--bgimg': 'repeating-linear-gradient(0deg, rgba(91,245,154,.025) 0 1px, transparent 1px 3px)',
+      '--bgsize': 'auto', '--glow': '0 0 8px rgba(91,245,154,.55)', '--svgGlow': 'drop-shadow(0 0 3px rgba(91,245,154,.75))', '--textGlow': '0 0 8px rgba(91,245,154,.5)'
+    };
+    const v = tema === 'B' ? B : A;
+    const top = [], bot = [];
+    for (let i = 0; i <= 72; i++) {
+      const a = Math.exp(-i / 14) * (0.55 + 0.45 * Math.abs(Math.sin(i * 12.9898))) * 11 + 0.4;
+      top.push(i + ' ' + (12 - a).toFixed(2));
+      bot.push(i + ' ' + (12 + a).toFixed(2));
+    }
+    const wave = 'M ' + top.join(' L ') + ' L ' + bot.reverse().join(' L ') + ' Z';
+    return { rootVars: Object.keys(v).map((k) => k + ': ' + v[k]).join('; '), wave };
+  }
+}
+</script>
+</body>
+</html>

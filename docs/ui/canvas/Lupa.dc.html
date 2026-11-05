@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CIPHRA — LUPA</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Caveat:wght@500;600&amp;family=Archivo+Narrow:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit}
+</style>
+</helmet>
+<section aria-label="LUPA" style="width: 456px; height: 340px; position: relative; box-sizing: border-box; padding: 10px; display: flex; flex-direction: column; gap: 6px; {{rootVars}}; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad); color: var(--ink); font-family: var(--fLabel)">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <div style="display: flex; align-items: center; gap: 8px">
+      <h2 style="margin: 0; font: 600 13px/1 var(--fTitle); letter-spacing: .16em; color: var(--title); text-shadow: var(--textGlow)">LUPA</h2>
+      <button aria-pressed="{{enq}}" disabled="{{enqDisabled}}" aria-label="Enquadrar a TINTA" style="height: 24px; padding: 0 6px; border-radius: var(--rad); font: 500 11px/1 var(--fLabel); {{enqStyle}}">↕ Enquadrar</button>
+    </div>
+    <div role="group" aria-label="Resolução da LUPA, N" style="display: flex; align-items: center">
+      <button aria-pressed="{{n1}}" style="height: 28px; width: 46px; border-radius: var(--rad) 0 0 var(--rad); font: 500 12px/1 var(--fNum); {{s1}}">1024</button>
+      <button aria-pressed="{{n2}}" style="height: 28px; width: 46px; border-left: 0; font: 500 12px/1 var(--fNum); {{s2}}">4096</button>
+      <button aria-pressed="{{n3}}" aria-label="16384, a CHAVE" style="height: 28px; padding: 0 7px; display: flex; align-items: center; gap: 5px; font: 500 12px/1 var(--fNum); {{s3}}">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3.2" fill="none" style="stroke: {{keyColor}}" stroke-width="1.6"></circle><path d="M8.2 8 H15 M12.5 8 V11 M14.5 8 V10.5" fill="none" style="stroke: {{keyColor}}" stroke-width="1.6" stroke-linecap="round"></path></svg>
+        16384<span style="font: 600 10px/1 var(--fLabel); letter-spacing: .12em">CHAVE</span>
+      </button>
+      <button aria-pressed="false" style="height: 28px; width: 50px; border-radius: 0 var(--rad) var(--rad) 0; background: transparent; color: var(--ink); border: 1px solid var(--line); border-left: 0; font: 500 12px/1 var(--fNum)">32768</button>
+    </div>
+  </div>
+  <div style="display: flex; align-items: center; justify-content: space-between; padding-left: 36px">
+    <span style="font: 400 11px/1 var(--fNum); color: var(--ink2)">{{readout}}</span>
+    <span style="padding: 3px 6px; border: 1px {{chip.border}} {{chip.color}}; border-radius: var(--rad); font: 600 10px/1 var(--fLabel); letter-spacing: .08em; color: {{chip.color}}; box-shadow: {{chip.glow}}">{{chip.txt}}</span>
+  </div>
+  <div style="display: flex">
+    <div aria-hidden="true" style="width: 32px; height: 184px; margin-right: 4px; flex: none; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font: 400 10px/1 var(--fNum); color: var(--ink2)">
+      <sc-for list="{{yLabels}}" as="l" hint-placeholder-count="7"><span>{{l.t}}</span></sc-for>
+    </div>
+    <div role="img" aria-label="{{plotAria}}" style="width: 404px; height: 184px; position: relative; overflow: hidden; background-color: var(--slide); background-image: var(--noise); border: 1px solid {{plotBorder}}; box-sizing: border-box; box-shadow: {{plotGlow}}">
+      <sc-if value="{{full}}" hint-placeholder-val="{{ true }}">
+        <sc-for list="{{stripes}}" as="g" hint-placeholder-count="21">
+          <div style="position: absolute; top: 0; bottom: 0; left: {{g.l}}px; width: {{g.w}}px; opacity: {{g.o}}; background: linear-gradient(to top, var(--spec) 0%, var(--spec) 18%, transparent 96%)"></div>
+        </sc-for>
+        <div style="position: absolute; left: 0; right: 0; top: 126px; height: 12px; background: var(--spec); opacity: {{bandOp}}"></div>
+        <sc-if value="{{tinyFace}}" hint-placeholder-val="{{ false }}">
+          <svg width="404" height="12" viewBox="0 0 96 96" preserveAspectRatio="none" style="position: absolute; left: 0; top: 126px" aria-hidden="true">
+            <rect width="96" height="96" style="fill: var(--slide)"></rect>
+            <circle cx="48" cy="48" r="38" fill="none" style="stroke: var(--spec)" stroke-width="7" opacity="0.7"></circle>
+            <circle cx="35" cy="40" r="6" style="fill: var(--spec)" opacity="0.6"></circle>
+            <circle cx="61" cy="40" r="6" style="fill: var(--spec)" opacity="0.6"></circle>
+            <path d="M30 57 Q 48 74 66 57" fill="none" style="stroke: var(--spec)" stroke-width="5" opacity="0.5"></path>
+          </svg>
+        </sc-if>
+        <div style="position: absolute; left: 0; right: 0; top: 126px; height: 12px; border-top: 1px dashed var(--note); border-bottom: 1px dashed var(--note)"></div>
+        <div style="position: absolute; right: 4px; top: 111px; padding: 1px 4px; background: var(--slide); font: 500 10px/1.2 var(--fNum); color: var(--note)">TINTA 3000–3750 Hz</div>
+      </sc-if>
+      <sc-if value="{{framed}}" hint-placeholder-val="{{ false }}">
+        <div style="position: absolute; inset: 0; background: repeating-linear-gradient(90deg, var(--spec) 0 2px, transparent 2px 25.25px); opacity: .10"></div>
+        <svg width="404" height="145" viewBox="0 0 96 96" preserveAspectRatio="none" style="position: absolute; left: 0; top: 19px; opacity: {{faceOp}}; filter: var(--svgGlow)" aria-hidden="true">
+          <circle cx="48" cy="48" r="38" fill="none" style="stroke: var(--spec)" stroke-width="6"></circle>
+          <circle cx="35" cy="40" r="6" style="fill: var(--spec)" opacity="{{eyeOp}}"></circle>
+          <circle cx="61" cy="40" r="6" style="fill: var(--spec)" opacity="{{eyeOp}}"></circle>
+          <path d="M30 57 Q 48 74 66 57" fill="none" style="stroke: var(--spec)" stroke-width="5" stroke-linecap="round" opacity="{{smileOp}}"></path>
+        </svg>
+        <div style="position: absolute; left: 0; right: 0; top: 19px; height: 145px; background: repeating-linear-gradient(180deg, transparent 0 1.3px, var(--slide) 1.3px 2.27px); opacity: .85"></div>
+        <div style="position: absolute; inset: 0; background-image: var(--noiseHeavy); opacity: {{noiseOp}}"></div>
+        <div style="position: absolute; left: 0; right: 0; top: 19px; height: 145px; border-top: 1px dashed var(--note); border-bottom: 1px dashed var(--note)"></div>
+      </sc-if>
+    </div>
+  </div>
+  <div aria-hidden="true" style="padding-left: 36px; width: 404px; display: flex; justify-content: space-between; font: 400 10px/1 var(--fNum); color: var(--ink2)">
+    <sc-for list="{{xLabels}}" as="l" hint-placeholder-count="5"><span>{{l.t}}</span></sc-for>
+  </div>
+  <div style="margin-top: auto; padding-left: 36px; display: flex; align-items: flex-end; gap: 12px">
+    <div aria-label="{{legAria}}" style="width: 112px; padding: 4px; margin: -4px; display: flex; flex-direction: column; gap: 4px; border: 1px {{legBorder}}; border-radius: var(--rad)">
+      <div style="display: flex; justify-content: space-between"><span style="font: 500 11px/1 var(--fLabel)">Legibilidade</span><span style="font: 500 12px/1 var(--fNum)">ρ 0,64</span></div>
+      <div style="position: relative; height: 6px; border: 1px solid var(--ink2); box-sizing: border-box"><div style="width: {{legPct}}%; min-width: 2px; height: 100%; background: var(--acc); box-shadow: var(--glow)"></div><div style="position: absolute; left: 64%; top: -4px; width: 2px; height: 12px; background: var(--ink)"></div></div>
+      <span style="font: 400 10px/1 var(--fLabel); color: var(--ink2)">nesta lente {{legNow}} · ┃ = CHAVE</span>
+    </div>
+    <div aria-label="Ocultação: rho 0,03 no comum, N 1024" style="width: 112px; display: flex; flex-direction: column; gap: 4px">
+      <div style="display: flex; justify-content: space-between"><span style="font: 500 11px/1 var(--fLabel)">Ocultação</span><span style="font: 500 12px/1 var(--fNum)">ρ 0,03</span></div>
+      <div style="height: 6px; border: 1px solid var(--ink2); box-sizing: border-box; background-image: var(--meterHatch)"><div style="width: 3%; min-width: 2px; height: 100%; background: var(--ink)"></div></div>
+      <span style="font: 400 10px/1 var(--fLabel); color: var(--ink2)">no comum · menor = oculta</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 4px">
+      <span style="font: 500 11px/1 var(--fLabel); color: var(--ink2)">Piso</span>
+      <span style="width: 62px; height: 24px; box-sizing: border-box; padding: 0 6px; display: flex; align-items: center; justify-content: flex-end; border: 1px solid var(--line); border-radius: var(--rad); font: 500 12px/1 var(--fNum)">{{piso}}</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 6px; height: 24px">
+      <button aria-pressed="{{norm}}" aria-label="Normalizar por fileira" style="width: 32px; height: 18px; padding: 2px; display: flex; align-items: center; justify-content: {{normJust}}; border-radius: 9px; box-sizing: border-box; {{normTrack}}"><span style="width: 12px; height: 12px; border-radius: 6px; background: {{normKnob}}"></span></button>
+      <span style="font: 500 11px/1.1 var(--fLabel)">Normalizar<br>por fileira</span>
+    </div>
+  </div>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["A","B"],"default":"A"},"quadro":{"editor":"int","min":1,"max":5,"default":1},"$preview":{"width":456,"height":340}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tema = this.props.tema ?? 'A';
+    const q = Math.max(1, Math.min(5, Number(this.props.quadro ?? 1)));
+    const isA = tema !== 'B';
+    const A = {
+      '--panel': '#F8F5EC', '--line': '#C9C1AA', '--ink': '#23221E', '--ink2': '#57524A', '--acc': '#1B4D8F', '--accInk': '#FFFFFF',
+      '--title': '#23221E', '--slide': '#FDFCF8', '--spec': '#1E1D1A', '--note': '#A3341E', '--rad': '2px',
+      '--fLabel': "'IBM Plex Sans Condensed', sans-serif", '--fTitle': "'IBM Plex Sans Condensed', sans-serif", '--fNum': "'IBM Plex Mono', monospace",
+      '--glow': 'none', '--svgGlow': 'none', '--textGlow': 'none', '--focusGlow': 'none',
+      '--noise': 'repeating-linear-gradient(0deg, rgba(0,0,0,.035) 0 1px, transparent 1px 3px)',
+      '--noiseHeavy': 'repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, transparent 1px 2px, rgba(0,0,0,.05) 2px 3px, transparent 3px 5px), repeating-linear-gradient(0deg, rgba(0,0,0,.08) 0 1px, transparent 1px 3px)',
+      '--meterHatch': 'repeating-linear-gradient(135deg, rgba(0,0,0,.12) 0 1px, transparent 1px 4px)'
+    };
+    const B = {
+      '--panel': '#0E1311', '--line': '#24342C', '--ink': '#D4EADC', '--ink2': '#8DAA9A', '--acc': '#5BF59A', '--accInk': '#03140A',
+      '--title': '#5BF59A', '--slide': '#030504', '--spec': '#5BF59A', '--note': '#F2C14E', '--rad': '4px',
+      '--fLabel': "'Archivo Narrow', sans-serif", '--fTitle': "'JetBrains Mono', monospace", '--fNum': "'JetBrains Mono', monospace",
+      '--glow': '0 0 8px rgba(91,245,154,.55)', '--svgGlow': 'drop-shadow(0 0 2px rgba(91,245,154,.8))', '--textGlow': '0 0 8px rgba(91,245,154,.5)',
+      '--focusGlow': '0 0 18px rgba(91,245,154,.45), inset 0 0 24px rgba(91,245,154,.12)',
+      '--noise': 'repeating-linear-gradient(0deg, rgba(91,245,154,.045) 0 1px, transparent 1px 3px)',
+      '--noiseHeavy': 'repeating-linear-gradient(90deg, rgba(91,245,154,.12) 0 1px, transparent 1px 2px, rgba(91,245,154,.06) 2px 3px, transparent 3px 5px), repeating-linear-gradient(0deg, rgba(91,245,154,.08) 0 1px, transparent 1px 3px)',
+      '--meterHatch': 'repeating-linear-gradient(135deg, rgba(212,234,220,.14) 0 1px, transparent 1px 4px)'
+    };
+    const vars = isA ? A : B;
+    const rootVars = Object.keys(vars).map((k) => k + ': ' + vars[k]).join('; ');
+    const ON = 'background: var(--acc); color: var(--accInk); border: 1px solid var(--acc); box-shadow: var(--glow)';
+    const OFF = 'background: transparent; color: var(--ink); border: 1px solid var(--line)';
+    const KEYOFF = 'background: transparent; color: var(--ink); border: 1.5px solid var(--acc)';
+
+    const nIdx = q === 1 ? 1 : q === 2 ? 2 : 3;
+    const W = 404, e = 0.8;
+    const t = [1]; let k = 1;
+    while (2 * Math.pow(e, k) >= 0.02) { t.push(t[t.length - 1] + 2 * Math.pow(e, k)); k++; }
+    const total = t[t.length - 1];
+    const xs = t.map((u) => (u / total) * 1.9 / 2 * W);
+    const w = nIdx === 1 ? 5 : nIdx === 2 ? 17 : 69;
+    const stripes = xs.map((x, i) => {
+      const v = Math.pow(e, i);
+      const o = nIdx === 1 ? 0.22 + 0.7 * v : nIdx === 2 ? 0.12 + 0.4 * v : 0.05 + 0.12 * v;
+      return { l: (x - w / 2).toFixed(1), w, o: o.toFixed(2) };
+    });
+    const full = q <= 3, framed = q >= 4;
+    const readouts = [
+      'Δt 21,3 ms · Δf 46,9 Hz · mostra o rolo',
+      'Δt 85,3 ms · Δf 11,7 Hz · o rolo borra',
+      'Δt 341 ms · Δf 2,93 Hz · as linhas se separam',
+      'Δt 341 ms · Δf 2,93 Hz · 32 s · rosto sob o ruído',
+      'Δt 341 ms · Δf 2,93 Hz · 32 s · por fileira'
+    ];
+    const chips = [
+      { txt: 'FORA DE FOCO', color: 'var(--ink2)', border: 'dashed', glow: 'none' },
+      { txt: 'AINDA FORA DE FOCO', color: 'var(--ink2)', border: 'dashed', glow: 'none' },
+      { txt: 'CHAVE · ENQUADRE ↕', color: 'var(--acc)', border: 'solid', glow: 'var(--glow)' },
+      { txt: 'EM FOCO', color: 'var(--acc)', border: 'solid', glow: 'var(--glow)' },
+      { txt: 'EM FOCO', color: 'var(--acc)', border: 'solid', glow: 'var(--glow)' }
+    ];
+    const legNowV = [0.03, 0.11, 0.38, 0.64, 0.64][q - 1];
+    const lab = (arr) => arr.map((s) => ({ t: s }));
+    const enq = framed;
+    return {
+      rootVars,
+      n1: nIdx === 1 ? 'true' : 'false', n2: nIdx === 2 ? 'true' : 'false', n3: nIdx === 3 ? 'true' : 'false',
+      s1: nIdx === 1 ? ON : OFF, s2: (nIdx === 2 ? ON : OFF) + '; border-left: 0', s3: nIdx === 3 ? ON : KEYOFF,
+      keyColor: nIdx === 3 ? 'var(--accInk)' : 'var(--acc)',
+      enq: enq ? 'true' : 'false', enqDisabled: q < 3,
+      enqStyle: enq ? ON : (q === 3 ? 'background: transparent; color: var(--acc); border: 1.5px solid var(--acc); box-shadow: var(--glow)' : 'background: transparent; color: var(--ink2); border: 1px dashed var(--line); opacity: .7'),
+      readout: readouts[q - 1], chip: chips[q - 1],
+      full, framed, stripes, bandOp: q === 2 ? 0.08 : 0, tinyFace: q === 3,
+      faceOp: q === 4 ? 0.42 : 0.95, eyeOp: q === 4 ? 0.8 : 0.85, smileOp: q === 4 ? 0.7 : 0.8, noiseOp: q === 4 ? 1 : 0.35,
+      yLabels: framed ? lab(['3850', '3660', '3470', '3280', '3090', '2900 Hz']) : lab(['12k', '10k', '8k', '6k', '4k', '2k', '0 Hz']),
+      xLabels: framed ? lab(['0', '8', '16', '24', '32 s']) : lab(['0', '0,5', '1,0', '1,5', '2,0 s']),
+      plotBorder: q >= 3 ? 'var(--acc)' : 'var(--line)', plotGlow: q >= 4 ? 'var(--focusGlow)' : 'none',
+      plotAria: framed ? 'Espectrograma na CHAVE, enquadrado em 2900 a 3850 Hz por 32 s: anel, dois olhos e sorriso' : 'Espectrograma em faixa cheia; a TINTA ocupa 3000 a 3750 Hz',
+      legPct: Math.round(legNowV * 100), legNow: legNowV.toFixed(2).replace('.', ','),
+      legBorder: q >= 4 ? 'solid var(--acc)' : 'solid transparent',
+      legAria: 'Legibilidade: rho 0,64 com a CHAVE; nesta lente ' + legNowV.toFixed(2).replace('.', ','),
+      piso: q === 5 ? '−60 dB' : '−84 dB',
+      norm: q === 5 ? 'true' : 'false', normJust: q === 5 ? 'flex-end' : 'flex-start',
+      normTrack: q === 5 ? 'background: var(--acc); border: 1px solid var(--acc)' : 'background: transparent; border: 1px solid var(--ink2)',
+      normKnob: q === 5 ? 'var(--accInk)' : 'var(--ink2)'
+    };
+  }
+}
+</script>
+</body>
+</html>

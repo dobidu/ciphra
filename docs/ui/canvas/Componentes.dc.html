@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>CIPHRA — folha de componentes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&amp;family=IBM+Plex+Mono:wght@400;500&amp;family=Caveat:wght@500;600&amp;family=Archivo+Narrow:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+<style>
+body{margin:0}
+button{font:inherit}
+</style>
+</helmet>
+<div style="width: 1200px; height: 760px; box-sizing: border-box; padding: 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(3, minmax(0, 1fr)); gap: 24px; {{rootVars}}; background-color: var(--bg); background-image: var(--bgimg); background-size: var(--bgsize); color: var(--ink); font-family: var(--fLabel)">
+
+  <!-- KNOB -->
+  <section style="padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+    <h2 style="margin: 0; font: 600 12px/1 var(--fTitle); letter-spacing: .14em; color: var(--title)">KNOB</h2>
+    <div style="display: flex; justify-content: space-between">
+      <sc-for list="{{knobs}}" as="k" hint-placeholder-count="4">
+        <div style="width: 76px; display: flex; flex-direction: column; align-items: center; gap: 5px; opacity: {{k.op}}">
+          <div style="position: relative; width: 52px; height: 52px; display: flex; align-items: center; justify-content: center; border: 2px {{k.ring}}; border-radius: 50%; box-sizing: border-box">
+            <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true">
+              <path d="{{trackD}}" fill="none" style="stroke: var(--line)" stroke-width="3" stroke-linecap="round"></path>
+              <path d="{{k.d}}" fill="none" style="stroke: var(--acc); filter: var(--svgGlow)" stroke-width="3" stroke-linecap="round"></path>
+              <circle cx="24" cy="24" r="12" style="fill: var(--panel); stroke: var(--ink2)" stroke-width="1"></circle>
+              <line x1="24" y1="24" x2="{{k.px}}" y2="{{k.py}}" style="stroke: var(--ink)" stroke-width="2" stroke-linecap="round"></line>
+            </svg>
+            <sc-if value="{{k.pop}}" hint-placeholder-val="{{ false }}">
+              <span style="position: absolute; top: -20px; padding: 2px 5px; background: var(--ink); color: var(--panel); border-radius: var(--rad); font: 500 11px/1 var(--fNum)">0,82</span>
+            </sc-if>
+          </div>
+          <span style="font: 500 11px/1 var(--fLabel); color: var(--ink2)">Restituição</span>
+          <span style="font: 500 12px/1 var(--fNum)">{{k.val}}</span>
+          <span style="font: 400 10px/1 var(--fLabel); color: var(--ink2)">{{k.state}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: auto 0 0; font: 400 11px/1.35 var(--fLabel); color: var(--ink2)">Arrasto vertical, Shift = fino, duplo clique = padrão, clique no valor = campo. Setas ±1 passo com foco.</p>
+  </section>
+
+  <!-- SEGMENTADO -->
+  <section style="padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+    <h2 style="margin: 0; font: 600 12px/1 var(--fTitle); letter-spacing: .14em; color: var(--title)">SEGMENTADO</h2>
+    <div role="group" aria-label="Superfície" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+      <button aria-pressed="true" style="height: 28px; background: var(--acc); color: var(--accInk); border: 1px solid var(--acc); border-radius: var(--rad) 0 0 var(--rad); font: 600 12px/1 var(--fLabel); box-shadow: var(--glow)">Plana</button>
+      <button aria-pressed="false" style="height: 28px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-left: 0; border-radius: 0 var(--rad) var(--rad) 0; font: 500 12px/1 var(--fLabel)">Caos</button>
+    </div>
+    <div role="group" aria-label="Escrita, com foco de teclado em Entalhe" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px">
+      <button aria-pressed="false" style="height: 26px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); font: 500 11px/1 var(--fLabel)">Desligada</button>
+      <button aria-pressed="false" style="height: 26px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); font: 500 11px/1 var(--fLabel)">Positivo</button>
+      <button aria-pressed="false" style="height: 26px; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); font: 500 11px/1 var(--fLabel); outline: 2px dashed var(--acc); outline-offset: 2px">Entalhe</button>
+      <button aria-pressed="true" style="height: 26px; background: var(--acc); color: var(--accInk); border: 1px solid var(--acc); border-radius: var(--rad); font: 600 11px/1 var(--fLabel); box-shadow: var(--glow)">Substituição</button>
+    </div>
+    <p style="margin: auto 0 0; font: 400 11px/1.35 var(--fLabel); color: var(--ink2)">Seleção = preenchimento + peso 600, não só cor. Foco = contorno tracejado, deslocado 2 px. Em JUCE: TextButtons num grupo de rádio.</p>
+  </section>
+
+  <!-- TOGGLE -->
+  <section style="padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+    <h2 style="margin: 0; font: 600 12px/1 var(--fTitle); letter-spacing: .14em; color: var(--title)">TOGGLE</h2>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button aria-pressed="false" aria-label="Inverter: desligado" style="width: 32px; height: 18px; padding: 2px; display: flex; align-items: center; background: transparent; border: 1px solid var(--ink2); border-radius: 9px; box-sizing: border-box"><span style="width: 12px; height: 12px; border-radius: 6px; background: var(--ink2)"></span></button>
+      <span style="font: 500 12px/1 var(--fLabel)">Inverter</span><span style="font: 400 11px/1 var(--fLabel); color: var(--ink2)">desligado</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px">
+      <button aria-pressed="true" aria-label="Inverter: ligado" style="width: 32px; height: 18px; padding: 2px; display: flex; align-items: center; justify-content: flex-end; background: var(--acc); border: 1px solid var(--acc); border-radius: 9px; box-sizing: border-box; box-shadow: var(--glow)"><span style="width: 12px; height: 12px; border-radius: 6px; background: var(--accInk)"></span></button>
+      <span style="font: 500 12px/1 var(--fLabel)">Inverter</span><span style="font: 400 11px/1 var(--fLabel); color: var(--ink2)">ligado · o rolo acelera e termina no alvo</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; opacity: .55">
+      <button disabled aria-pressed="false" aria-label="Normalizar por fileira: indisponível" style="width: 32px; height: 18px; padding: 2px; display: flex; align-items: center; background: transparent; border: 1px dashed var(--ink2); border-radius: 9px; box-sizing: border-box"><span style="width: 12px; height: 12px; border-radius: 6px; border: 1px solid var(--ink2); box-sizing: border-box"></span></button>
+      <span style="font: 500 12px/1 var(--fLabel)">Normalizar por fileira</span><span style="font: 400 11px/1 var(--fLabel); color: var(--ink2)">indisponível</span>
+    </div>
+    <p style="margin: auto 0 0; font: 400 11px/1.35 var(--fLabel); color: var(--ink2)">Estado sempre escrito ao lado; desabilitado ganha traço tracejado além da opacidade.</p>
+  </section>
+
+  <!-- CAMPO NUMÉRICO -->
+  <section style="padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+    <h2 style="margin: 0; font: 600 12px/1 var(--fTitle); letter-spacing: .14em; color: var(--title)">CAMPO NUMÉRICO COM UNIDADE</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <label for="c1" style="font: 500 11px/1 var(--fLabel); color: var(--ink2)">repouso</label>
+        <input id="c1" value="3000 Hz" style="height: 26px; box-sizing: border-box; padding: 0 6px; text-align: right; background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: var(--rad); font: 500 12px/1 var(--fNum)">
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <label for="c2" style="font: 500 11px/1 var(--fLabel); color: var(--ink2)">editando</label>
+        <div style="position: relative">
+          <input id="c2" value="3200" style="width: 100%; height: 26px; box-sizing: border-box; padding: 0 26px 0 6px; text-align: right; background: var(--accSoft); color: var(--ink); border: 2px solid var(--acc); border-radius: var(--rad); font: 500 12px/1 var(--fNum)">
+          <span style="position: absolute; right: 6px; top: 7px; font: 500 12px/1 var(--fNum); color: var(--ink2)">Hz</span>
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 4px">
+        <label for="c3" style="font: 500 11px/1 var(--fLabel); color: var(--ink2)">fora da faixa</label>
+        <input id="c3" value="14000 Hz" aria-invalid="true" style="height: 26px; box-sizing: border-box; padding: 0 6px; text-align: right; background: var(--warnSoft); color: var(--ink); border: 1.5px dashed var(--warn); border-radius: var(--rad); font: 500 12px/1 var(--fNum)">
+        <span style="font: 500 10px/1.2 var(--fLabel); color: var(--warn)">⚠ máx. 12000 Hz</span>
+      </div>
+    </div>
+    <p style="margin: auto 0 0; font: 400 11px/1.35 var(--fLabel); color: var(--ink2)">Aceita vírgula ou ponto e unidade digitada ("3k", "3 kHz"). Enter confirma, Esc volta; valor fora da faixa é recortado ao confirmar.</p>
+  </section>
+
+  <!-- CHAVE / δ -->
+  <section style="padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+    <h2 style="margin: 0; font: 600 12px/1 var(--fTitle); letter-spacing: .14em; color: var(--title)">INDICADOR CHAVE / δ</h2>
+    <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; border: 1px solid var(--acc); border-radius: var(--rad); box-shadow: var(--glow)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3.2" fill="none" style="stroke: var(--acc)" stroke-width="1.5"></circle><path d="M8.2 8 H15 M12.5 8 V11 M14.5 8 V10.5" fill="none" style="stroke: var(--acc)" stroke-width="1.5" stroke-linecap="round"></path></svg>
+      <span style="font: 600 11px/1 var(--fLabel); letter-spacing: .12em; color: var(--accText)">CHAVE</span><span style="font: 500 12px/1 var(--fNum)">N1 16384</span><span style="font: 500 12px/1 var(--fNum); color: var(--ink2)">δ 11,72 Hz</span><span style="font: 500 11px/1 var(--fLabel); color: var(--ink2)">✓ viável</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; background: var(--acc); color: var(--accInk); border: 1px solid var(--acc); border-radius: var(--rad); box-shadow: var(--glow)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="5" cy="8" r="3.2" fill="none" style="stroke: var(--accInk)" stroke-width="1.5"></circle><path d="M8.2 8 H15 M12.5 8 V11 M14.5 8 V10.5" fill="none" style="stroke: var(--accInk)" stroke-width="1.5" stroke-linecap="round"></path></svg>
+      <span style="font: 600 11px/1 var(--fLabel); letter-spacing: .12em">CHAVE</span><span style="font: 500 12px/1 var(--fNum)">N1 16384</span><span style="font: 500 12px/1 var(--fNum)">δ 11,72 Hz</span><span style="font: 500 11px/1 var(--fLabel)">● na LUPA</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 10px; background: var(--warnSoft); border: 1.5px dashed var(--warn); border-radius: var(--rad)">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2 L15 14 H1 Z" fill="none" style="stroke: var(--warn)" stroke-width="1.5" stroke-linejoin="round"></path><path d="M8 6.5 V10 M8 12 V12.2" style="stroke: var(--warn)" stroke-width="1.6" stroke-linecap="round"></path></svg>
+      <span style="font: 600 11px/1 var(--fLabel); letter-spacing: .12em; color: var(--warn)">CHAVE</span><span style="font: 500 12px/1 var(--fNum)">N1 8192 · N2 2048</span><span style="font: 500 12px/1 var(--fNum); color: var(--ink2)">δ —</span><span style="font: 600 11px/1 var(--fLabel); color: var(--warn)">inviável</span>
+    </div>
+    <p style="margin: auto 0 0; font: 400 11px/1.35 var(--fLabel); color: var(--ink2)">Três estados: viável, ativo na LUPA, inviável. Clique abre o par N1/Espaçamento m no Avançado.</p>
+  </section>
+
+  <!-- MEDIDORES -->
+  <section style="padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+    <h2 style="margin: 0; font: 600 12px/1 var(--fTitle); letter-spacing: .14em; color: var(--title)">LEGIBILIDADE / OCULTAÇÃO</h2>
+    <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px">
+      <sc-for list="{{meters}}" as="m" hint-placeholder-count="4">
+        <div aria-label="{{m.aria}}" style="display: flex; flex-direction: column; gap: 4px">
+          <div style="display: flex; justify-content: space-between"><span style="font: 500 11px/1 var(--fLabel)">{{m.label}}</span><span style="font: 500 12px/1 var(--fNum); color: {{m.color}}">{{m.val}}</span></div>
+          <div style="position: relative; height: 6px; border: 1px solid var(--ink2); box-sizing: border-box; background-image: {{m.bg}}"><div style="width: {{m.pct}}%; min-width: 2px; height: 100%; background: {{m.fill}}"></div><sc-if value="{{m.tick}}" hint-placeholder-val="{{ true }}"><div style="position: absolute; left: 64%; top: -4px; width: 2px; height: 12px; background: var(--ink)"></div></sc-if></div>
+          <span style="font: 400 10px/1.2 var(--fLabel); color: {{m.color}}">{{m.sub}}</span>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin: auto 0 0; font: 400 11px/1.35 var(--fLabel); color: var(--ink2)">Legibilidade: barra = ρ na lente atual, traço = ρ com a CHAVE. Ocultação hachurada para não depender de cor.</p>
+  </section>
+
+  <!-- MARCA DE GOLPE -->
+  <section style="padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+    <h2 style="margin: 0; font: 600 12px/1 var(--fTitle); letter-spacing: .14em; color: var(--title)">MARCA DE GOLPE</h2>
+    <div style="display: flex; align-items: flex-end; gap: 22px">
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 9px; height: 9px; border-radius: 50%; background: var(--acc); box-shadow: var(--glow)"></span><span style="font: 400 10px/1 var(--fNum); color: var(--ink2)">vel 1,0</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 6px; height: 6px; border-radius: 50%; background: var(--acc); box-shadow: var(--glow)"></span><span style="font: 400 10px/1 var(--fNum); color: var(--ink2)">vel 0,5</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 4px; height: 4px; border-radius: 50%; background: var(--acc); box-shadow: var(--glow)"></span><span style="font: 400 10px/1 var(--fNum); color: var(--ink2)">vel 0,2</span></div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 4px"><span style="width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink2); box-sizing: border-box"></span><span style="font: 400 10px/1 var(--fNum); color: var(--ink2)">rolo antigo</span></div>
+    </div>
+    <div aria-label="Quantização 0,5: o golpe físico, vazado, desloca-se até metade do caminho para a grade" style="position: relative; height: 34px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line)">
+      <sc-for list="{{qticks}}" as="t" hint-placeholder-count="9"><div style="position: absolute; top: 0; bottom: 0; left: {{t.l}}px; width: 1px; background: var(--line)"></div></sc-for>
+      <sc-for list="{{qmarks}}" as="m" hint-placeholder-count="4">
+        <div style="position: absolute; top: 6px; left: {{m.phys}}px; width: 2px; height: 10px; border: 1px solid var(--ink2); box-sizing: border-box"></div>
+        <div style="position: absolute; top: 18px; left: {{m.q}}px; width: 2px; height: 10px; background: var(--acc)"></div>
+      </sc-for>
+    </div>
+    <p style="margin: auto 0 0; font: 400 11px/1.35 var(--fLabel); color: var(--ink2)">Tamanho = velocity (e Peso). Na linha do tempo: em cima o golpe físico (vazado), embaixo o quantizado (cheio); aqui q = 0,50.</p>
+  </section>
+
+  <!-- ZONA DE SOLTAR -->
+  <section style="padding: 14px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+    <h2 style="margin: 0; font: 600 12px/1 var(--fTitle); letter-spacing: .14em; color: var(--title)">ZONA DE SOLTAR</h2>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; flex: 1">
+      <div style="display: flex; align-items: center; justify-content: center; text-align: center; border: 1.5px dashed var(--ink2); border-radius: var(--rad); font: 500 11px/1.3 var(--fLabel)">vazia<br>tracejado</div>
+      <div style="display: flex; align-items: center; justify-content: center; text-align: center; background: var(--accSoft); border: 2px solid var(--acc); border-radius: var(--rad); box-shadow: var(--glow); font: 600 11px/1.3 var(--fLabel); color: var(--accText)">arrastando<br>cheio</div>
+      <div style="display: flex; align-items: center; justify-content: center; text-align: center; background: var(--warnSoft); border: 1.5px dashed var(--warn); border-radius: var(--rad); font: 600 11px/1.3 var(--fLabel); color: var(--warn)">⚠ recusado<br>com saída</div>
+    </div>
+    <p style="margin: 0; font: 400 11px/1.35 var(--fLabel); color: var(--ink2)">juce::FileDragAndDropTarget. Clique abre o seletor de arquivo: soltar nunca é o único caminho.</p>
+  </section>
+
+  <!-- TIPOGRAFIA E COR -->
+  <section style="padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--rad)">
+    <h2 style="margin: 0; font: 600 12px/1 var(--fTitle); letter-spacing: .14em; color: var(--title)">FONTES E CORES</h2>
+    <sc-for list="{{fonts}}" as="f" hint-placeholder-count="3">
+      <div style="display: flex; justify-content: space-between; align-items: baseline"><span style="font: 500 13px/1 {{f.css}}">{{f.name}}</span><span style="font: 400 10px/1 var(--fLabel); color: var(--ink2)">{{f.use}} · SIL OFL 1.1</span></div>
+    </sc-for>
+    <div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; margin-top: 4px">
+      <sc-for list="{{swatches}}" as="s" hint-placeholder-count="5">
+        <div style="display: flex; flex-direction: column; gap: 3px">
+          <div style="height: 22px; background: {{s.c}}; border: 1px solid var(--line)"></div>
+          <span style="font: 500 10px/1 var(--fNum)">{{s.n}}</span>
+          <span style="font: 400 10px/1 var(--fNum); color: var(--ink2)">{{s.r}}</span>
+        </div>
+      </sc-for>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"tema":{"editor":"enum","options":["A","B"],"default":"A","section":"Direção"},"$preview":{"width":1200,"height":760}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const tema = this.props.tema ?? 'A';
+    const isA = tema !== 'B';
+    const A = {
+      '--bg': '#ECE7D8', '--panel': '#F8F5EC', '--line': '#C9C1AA', '--ink': '#23221E', '--ink2': '#57524A',
+      '--acc': '#1B4D8F', '--accText': '#1B4D8F', '--accInk': '#FFFFFF', '--accSoft': 'rgba(27,77,143,.07)', '--title': '#23221E',
+      '--warn': '#8A4300', '--warnSoft': 'rgba(176,96,20,.08)', '--rad': '2px',
+      '--fLabel': "'IBM Plex Sans Condensed', sans-serif", '--fTitle': "'IBM Plex Sans Condensed', sans-serif", '--fNum': "'IBM Plex Mono', monospace",
+      '--bgimg': 'linear-gradient(rgba(110,96,60,.13) 1px, transparent 1px), linear-gradient(90deg, rgba(110,96,60,.13) 1px, transparent 1px)',
+      '--bgsize': '8px 8px', '--glow': 'none', '--svgGlow': 'none',
+      '--meterHatch': 'repeating-linear-gradient(135deg, rgba(0,0,0,.12) 0 1px, transparent 1px 4px)'
+    };
+    const B = {
+      '--bg': '#070A09', '--panel': '#0E1311', '--line': '#24342C', '--ink': '#D4EADC', '--ink2': '#8DAA9A',
+      '--acc': '#5BF59A', '--accText': '#5BF59A', '--accInk': '#03140A', '--accSoft': 'rgba(91,245,154,.06)', '--title': '#5BF59A',
+      '--warn': '#FFB066', '--warnSoft': 'rgba(255,176,102,.07)', '--rad': '4px',
+      '--fLabel': "'Archivo Narrow', sans-serif", '--fTitle': "'JetBrains Mono', monospace", '--fNum': "'JetBrains Mono', monospace",
+      '--bgimg': 'repeating-linear-gradient(0deg, rgba(91,245,154,.025) 0 1px, transparent 1px 3px)',
+      '--bgsize': 'auto', '--glow': '0 0 8px rgba(91,245,154,.55)', '--svgGlow': 'drop-shadow(0 0 3px rgba(91,245,154,.75))',
+      '--meterHatch': 'repeating-linear-gradient(135deg, rgba(212,234,220,.14) 0 1px, transparent 1px 4px)'
+    };
+    const v = isA ? A : B;
+    const pt = (a, r) => { const q = a * Math.PI / 180; return [24 + r * Math.cos(q), 24 + r * Math.sin(q)]; };
+    const arc = (x) => {
+      if (x < 0.005) return '';
+      const a1 = 135 + 270 * Math.min(x, 0.9999);
+      const p0 = pt(135, 18), p1 = pt(a1, 18);
+      return 'M ' + p0[0].toFixed(2) + ' ' + p0[1].toFixed(2) + ' A 18 18 0 ' + (a1 - 135 > 180 ? 1 : 0) + ' 1 ' + p1[0].toFixed(2) + ' ' + p1[1].toFixed(2);
+    };
+    const kn = (x, val, state, ring, op, pop) => { const p = pt(135 + 270 * x, 9); return { d: arc(x), px: p[0].toFixed(2), py: p[1].toFixed(2), val, state, ring, op, pop }; };
+    const knobs = [
+      kn(0.806, '0,80', 'repouso', 'solid transparent', 1, false),
+      kn(0.806, '0,80', 'foco (teclado)', 'dashed var(--acc)', 1, false),
+      kn(0.83, '0,82', 'arrastando', 'solid transparent', 1, true),
+      kn(0.806, '0,80', 'desabilitado', 'solid transparent', 0.45, false)
+    ];
+    const meters = [
+      { label: 'Legibilidade', val: 'ρ 0,64', pct: 3, fill: 'var(--acc)', bg: 'none', tick: true, color: 'var(--ink2)', sub: 'N 1024 · nesta lente 0,03', aria: 'Legibilidade 0,64, nesta lente 0,03' },
+      { label: 'Legibilidade', val: 'ρ 0,64', pct: 64, fill: 'var(--acc)', bg: 'none', tick: true, color: 'var(--ink2)', sub: 'na CHAVE · alcançou a marca', aria: 'Legibilidade 0,64 na CHAVE' },
+      { label: 'Ocultação', val: 'ρ 0,03', pct: 3, fill: 'var(--ink)', bg: 'var(--meterHatch)', tick: false, color: 'var(--ink2)', sub: 'no comum · bem oculta', aria: 'Ocultação 0,03, bem oculta' },
+      { label: 'Ocultação', val: '⚠ ρ 0,41', pct: 41, fill: 'var(--warn)', bg: 'var(--meterHatch)', tick: false, color: 'var(--warn)', sub: 'visível no comum · baixe o VÉU', aria: 'Ocultação 0,41, a imagem aparece no comum' }
+    ];
+    const W = 330;
+    const qticks = []; for (let i = 0; i <= 8; i++) qticks.push({ l: Math.round(i * W / 8) });
+    const phys = [30, 96, 150, 268];
+    const qmarks = phys.map((x) => { const g = Math.round(x / (W / 8)) * (W / 8); return { phys: x, q: Math.round(x + 0.5 * (g - x)) }; });
+    const fonts = isA
+      ? [{ name: 'IBM Plex Sans Condensed', css: "'IBM Plex Sans Condensed', sans-serif", use: 'rótulos' }, { name: 'IBM Plex Mono', css: "'IBM Plex Mono', monospace", use: 'números' }, { name: 'Caveat', css: "'Caveat', cursive", use: 'anotações' }]
+      : [{ name: 'Archivo Narrow', css: "'Archivo Narrow', sans-serif", use: 'rótulos' }, { name: 'JetBrains Mono', css: "'JetBrains Mono', monospace", use: 'números e títulos' }];
+    const swatches = isA
+      ? [{ c: '#23221E', n: 'grafite', r: '14,5:1' }, { c: '#57524A', n: 'grafite 2', r: '7,1:1' }, { c: '#1B4D8F', n: 'tinta', r: '7,7:1' }, { c: '#A3341E', n: 'lápis', r: '6,3:1' }, { c: '#8A4300', n: 'alerta', r: '6,7:1' }]
+      : [{ c: '#D4EADC', n: 'fósforo', r: '14,9:1' }, { c: '#8DAA9A', n: 'fósforo 2', r: '7,5:1' }, { c: '#5BF59A', n: 'acento', r: '13,4:1' }, { c: '#F2C14E', n: 'nota', r: '11:1' }, { c: '#FFB066', n: 'alerta', r: '10,4:1' }];
+    return { rootVars: Object.keys(v).map((k) => k + ': ' + v[k]).join('; '), trackD: arc(1), knobs, meters, qticks, qmarks, fonts, swatches };
+  }
+}
+</script>
+</body>
+</html>

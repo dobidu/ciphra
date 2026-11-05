@@ -1,0 +1,210 @@
+# CIPHRA — Especificação técnica v0.1
+
+**Escopo.** Fusão dos conceitos BUCEPHALUS (rolos por física) e EQUATION (escrita oculta em múltiplas resoluções) num único instrumento VST3/AU/CLAP em C++20/JUCE. Define arquitetura, equações, threads, parâmetros (detalhe em `PARAMS.md`) e o que é medido (critérios em `ACCEPTANCE.md`).
+**Data de verificação.** 2026-11-04. **Vocabulário.** `VOCABULARIO.md` (congelado).
+**Convenções.** `[fato]` com fonte (códigos em `FONTES.md`; `base NN §x` = arquivo da base de conhecimento do projeto); `[recomendação]` opinião com justificativa; `[pendente]` não verificado; `[medido]` resultado dos scripts em `reference/` (reprodutível, números em `reference/out/*.json`).
+
+---
+
+## 1. A ideia da fusão (o que torna CIPHRA uma coisa só)
+
+Os dois conceitos de origem exploram lados opostos do mesmo limite: o princípio da incerteza tempo-frequência da STFT (base 10 §8). O rolo é um fenômeno **temporal fino** (intervalos de 3 a 300 ms); o rosto oculto é um fenômeno **espectral fino** (linhas a ~12 Hz). Em CIPHRA:
+
+1. **O rolo é o portador.** O som dos golpes (QUEDA → GOLPE) é a textura que esconde a tinta. Sem rolo, não há onde esconder.
+2. **A imagem é a mesa.** No modo Caos, o piso em que o corpo quica e a restituição local vêm da imagem (MESA). A mesma imagem que será escondida decide o ritmo.
+3. **O rolo é o pincel.** O envelope do portador modula a tinta (PINCEL): onde o rolo é denso, a tinta é forte; onde o rolo some, a imagem esmaece.
+4. **A CHAVE separa os dois mundos.** Num espectrograma comum (N2 = 1024) vê-se o rolo e não se lê a imagem; com a CHAVE (N1 = 16384 a 48 kHz) as linhas se resolvem e a imagem aparece, enquanto os golpes se borram no tempo.
+
+Contexto cultural `[fato]`: o B-side do single *Windowlicker* (1999), conhecido como "Equation", mostra um rosto num espectrograma logarítmico perto do fim da faixa (F9, verbete *Windowlicker*, seção sobre o B-side); a faixa teria sido feita com MetaSynth, programa que converte imagens em som (F9b, parágrafo sobre o B-side). "Bucephalus Bouncing Ball" é B-side do EP *Come to Daddy* (1997) (F10, tabela de faixas). Nenhuma amostra, imagem ou trecho dessas obras entra no produto.
+
+## 2. Arquitetura
+
+```
+             MIDI in / transporte do host                       sidechain (opcional)
+                        │                                               │
+   ┌────────────────────▼───────────────────┐                           │
+   │ QUEDA::Agendador (audio thread)        │──► MIDI out (golpes)      │
+   │  molde × L, inversão, quantização,     │                           │
+   │  piso Δt, conversão p/ offset amostra  │                           │
+   └───────┬────────────────────────────────┘                           │
+           │ golpes (offset, v, x, zona)                                │
+   ┌───────▼──────────┐   portador   ┌──────────────────────────┐       │
+   │ GOLPE::PoolVozes │─────────────►│ TINTA (audio thread)      │◄──────┘
+   │ 32 vozes, Hermite│              │ Positivo | Entalhe | Subst│
+   │ variação contínua│              │ banco de osciladores +    │──► saída estéreo
+   └──────────────────┘              │ banco de BP (TPT, double) │
+           ▲                         └──────────▲───────────────┘
+           │ amostra (troca atômica)            │ ImageTable (troca atômica)
+   ┌───────┴────────────────────────────────────┴───────────────┐
+   │ FUNDIÇÃO (thread de trabalho): moldes Plana/Caos, MESA,     │
+   │ decodificação/reamostragem de imagem e amostra, coeficientes│
+   └─────────────────────────────────────────────────────────────┘
+   UI (message thread): editor, LUPA (FFT fora do audio thread, FIFO SPSC), exportar revelação
+   CLI `ciphra-gravura` (M4): otimização L-BFGS offline
+```
+
+Regras de arquitetura `[recomendação]` (base 16 §1; base 20):
+- Cada motor é objeto DSP puro com `prepare(fs, maxBlock, ch) / reset() / setParam() / process()`; sem JUCE no núcleo (`src/core/`). O adaptador JUCE é casca fina (`src/plugin/`).
+- Toda estrutura grande que muda (Molde, ImageTable, Amostra) é **imutável depois de publicada** e trocada por ponteiro atômico em **pool de 3 slots pré-alocados** (triplo buffer): o audio thread nunca aloca nem libera (base 20 C3, A1, A7).
+- O audio thread nunca espera a FUNDIÇÃO: se o molde novo não chegou, usa o anterior (fallback, base 20 A3).
+
+## 3. QUEDA — rolo por física
+
+### 3.1 Superfície plana (forma fechada)
+
+Com restituição e ∈ (0,1), o tempo de voo após o k-ésimo contato é proporcional à velocidade de saída, que decai por e a cada contato; logo os intervalos formam progressão geométrica Δt_k = Δt₀·e^k e a soma converge para Δt₀/(1−e) (derivação elementar de cinemática; série geométrica). Fixando a duração do rolo L [s]:
+
+- Δt₀ = L·(1 − e)
+- t_k = Σ_{i<k} Δt_i = L·(1 − e^k)     (instante do golpe k, k = 0, 1, …)
+- v_k = e^k (energia normalizada pelo primeiro golpe)
+- Truncamento: último k com Δt_k ≥ Δt_min, isto é, k_max = ⌊ln(Δt_min/Δt₀)/ln e⌋ + 1, limitado a K_MAX = 256.
+- Em amostras: n_k = round(t_k · fs). **fs explícito; L vem em batidas quando sincronizado (§3.5).**
+
+`[medido]` e = 0,8, L = 1 s → 20 golpes; t = 0; 0,2; 0,36; 0,488; 0,5904 s… (`reference/queda_ref.py`).
+
+### 3.2 Superfície Caos (caixa 2D com gravidade e piso h(x))
+
+Unidades adimensionais: g = 1, caixa x ∈ [0,1], queda inicial de y₀ = 1, velocidade horizontal inicial = Deriva. Integração **guiada por eventos** (sem passo fixo):
+
+- Voo livre: x(s) = x₀ + v_x s, y(s) = y₀ + v_y s − s²/2.
+- Parede lateral: s_w = (1−x₀)/v_x ou −x₀/v_x; reflexão v_x ← −0,9·v_x (restituição de parede fixa) — não gera golpe.
+- Piso: raiz de f(s) = y(s) − h(x(s)) em (0, min(s_w, s_queda)]. Busca com **custo limitado**: 32 amostras de bracketing + 20 bissecções, sempre (pior caso determinístico; base 20 D3). Newton foi descartado por número variável de iterações.
+- Contato: normal n = (−h′(x), 1)/‖·‖; só reflete se v·n < 0 (evita "entrar" no piso); v ← v − (1 + e_loc)(v·n)n.
+- Energia do golpe: |v·n| normalizada pelo primeiro golpe; posição x → zona = ⌊x·Z⌋ (Z zonas escolhem amostra/filtro).
+- Parada: |v·n|/v_ref < 0,02, contato persistente (rolando) ou K_MAX golpes.
+- Normalização: t_norm = (t − t₀)/(t_último − t₀).
+
+`[medido]` Com e_base = 0,97, β = 0,1, imagem-degrau suavizada: 33–58 golpes com intervalos não monotônicos (`reference/queda_ref.py`). Dois defeitos achados e corrigidos na referência — degraus da imagem produzem normal indefinida (agora: piso suavizado por gaussiana σ = 1,5 px e derivada por diferença finita da própria h) e reflexão com v·n > 0 empurrava a bola para dentro do piso — viram testes de regressão (AC-Q6).
+
+### 3.3 Por que "Gravidade" virou "Peso"
+
+Por análise dimensional, com geometria e velocidades adimensionais fixas, tempos escalam como √(h/g); como o molde é reescalado para durar L, o valor absoluto de g **não altera nenhum instante de golpe** (no modo Plana, Δt₀ = L(1−e) não contém g). Mantê-lo como parâmetro de tempo seria um controle morto. `[recomendação]` Peso escala a energia absoluta: velocity = f(v_k·Peso) e corte do passa-baixa da voz (§3.6). ADR-004.
+
+### 3.4 MESA — a imagem como superfície (acoplamento 1)
+
+- Perfil p(x) = média por coluna da luminância (0..1), suavizado (σ = 1,5 px), interpolado linearmente.
+- Piso h(x) = A_mesa · p(x); restituição local e_loc(x) = e_base·(1 − β + β·p(x)), β = `queda.mesa_beta`.
+- Colunas claras = piso alto e quique vivo; escuras = piso baixo e golpe morto.
+
+### 3.5 Agendamento no tempo do host (audio thread)
+
+`[fato]` `juce::AudioPlayHead::PositionInfo` descreve o tempo **no início do callback**; os campos (tempo em amostras, PPQ, BPM, compasso, loop, playing) são `Optional` e podem faltar (F7, "Detailed Description" e documentação dos membros). Consequências `[recomendação]`:
+
+1. Ler `PositionInfo` uma vez por bloco; se `getTimeInSamples()` faltar, usar contador interno contínuo.
+2. Rolos sincronizados guardam golpes em **PPQ**; a conversão para offset de amostra usa o BPM do início do bloco (precisão: mudança de tempo dentro de um bloco é aproximada pelo valor de início — limite documentado).
+3. Descontinuidade de transporte (|t_esperado − t_host| > 1 amostra, loop, salto): descartar golpes futuros dos rolos ativos e reconstruí-los a partir do PPQ atual. Nunca disparar golpes "atrasados" em rajada.
+4. Inverter: t′ = L − t_norm·L, v espelhado. Como o molde inteiro já existe (FUNDIÇÃO), a inversão é O(K) no gatilho e não exige geração antecipada — resolve a armadilha descrita no documento de origem.
+5. Gatilho: `Nota` (rolo começa no note-on; invertido termina em note-on + L) ou `Transporte` (rolos em posições de compasso; invertido começa em alvo − L, calculado com antecedência porque a linha do tempo é conhecida durante a reprodução).
+6. Quantização morfável: t_f = (1−q)·t + q·round(t/G)·G, G = resolução da grade em PPQ; depois, ordenar e **fundir** golpes a menos de Δt_min (fica o de maior v). Garante monotonia e piso (AC-Q5).
+7. Pior caso por bloco: ≤ ⌈maxBlock/(Δt_min·fs)⌉ + 1 golpes por rolo, ≤ 4 rolos simultâneos → arrays fixos.
+8. MIDI out: velocity = 1 + 126·u, u = max(0, 1 + 20·log₁₀(v·Peso)/D)^γ, D = faixa em dB (36 padrão), γ = curva. `MidiBuffer` com capacidade reservada em `prepareToPlay` — **[pendente]** confirmar na documentação JUCE 9 que `ensureSize` evita realocação em `addEvent` (tarefa da fase 00).
+
+### 3.6 GOLPE — voz interna
+
+- Pool de 32 vozes pré-alocadas; roubo da mais antiga com fade de 1 ms.
+- Leitura da amostra com interpolação Hermite cúbica (base 10 §7: buffer potência de 2, nunca `vector::at`).
+- Variação por golpe (semente determinística por golpe): afinação ±`golpe.var_cents` (padrão 30) **por reamostragem**, início ±`golpe.var_inicio_ms`, passa-baixa de 1 polo TPT (base 10 §4) com corte ligado a v_k·Peso.
+- Correção ao documento de origem: reamostrar desloca altura **e** formantes juntos. Deslocamento de formantes independente exige envelope espectral (LPC/cepstro) e fica fora da v1 (ADR-005).
+- Aliasing: ±30 cents → razão de leitura ≤ 1,0175; a contribuição de alias da Hermite deve ser medida pela `aliasing-auditor` antes do M2 (sem número inventado aqui).
+
+## 4. TINTA — escrita oculta
+
+### 4.1 Linhas e chave
+
+f_r = (k₀ + m·r)·fs_ref/N1, r = 0..R−1 (r = 0 é a fileira de baixo da imagem), δ = m·fs_ref/N1, fs_ref = 48 kHz. As linhas são definidas **em Hz**, não em bins do fs do host: a CHAVE é (N1, fs_ref, eixo linear). Um ouvinte com arquivo a 44,1 kHz e N = 16384 ainda resolve δ = 11,72 Hz (a tabela da §4.2 dá δ_min = 6,73 Hz nesse caso).
+
+### 4.2 Janela de viabilidade de δ (derivação própria)
+
+Para a janela de Hann o lóbulo principal tem 4 bins de largura (base 10 §8). Critérios:
+- Resolver na CHAVE: δ ≥ κ·fs/N1, κ = 2,5 (meia-largura de 2 bins + 25 % de margem).
+- Fundir no comum: (4·fs/N2)/δ ≥ 8 linhas dentro de um lóbulo de N2.
+
+`[medido]` (`reference/viabilidade.py`, fs = 48 kHz, N2 = 1024): N1 = 8192 → δ ∈ [14,65; 23,44] Hz (m = 3 ou 4); N1 = 16384 → δ ∈ [7,32; 23,44] Hz; N1 = 32768 → δ ∈ [3,66; 23,44] Hz. Com N2 = 2048 e N1 = 8192 **não há δ viável**.
+
+**Contradição com o documento de origem** (registrar em `99` §C): linhas a ~5 Hz não são resolvidas com N1 = 8192 a 48 kHz; o critério acima exige N1 ≥ 24000 (na prática 32768). Padrão adotado: N1 = 16384, m = 4, δ = 11,72 Hz.
+
+### 4.3 Colunas e banda do envelope
+
+Modular a amplitude de uma linha cria bandas laterais a ±(frequência de modulação). Para não criar linhas fantasmas entre fileiras vizinhas na CHAVE, a banda de todo envelope que multiplica a tinta deve ficar abaixo de δ/2:
+- taxa de colunas c ≤ δ/2 (padrão c = 2 col/s com δ = 11,72 Hz);
+- transição entre colunas em cosseno elevado;
+- envelope do PINCEL/VÉU passa por passa-baixa de 2.ª ordem com corte ≤ δ/4.
+
+Custo de projeto: uma imagem de 64 colunas a 2 col/s dura 32 s.
+
+### 4.4 Modos de escrita
+
+**Positivo** (proposta original): y[n] = x[n] + G[n]·Σ_r a_r[n]·sin(2π·f_r·n/fs + φ_r), banco de osciladores em quadratura (rotação de fasor, renormalização por bloco). G(t) do VÉU: G = E_banda(portador)·10^(SMR/20)/RMS_tinta. Fases φ_r pseudoaleatórias com semente, para evitar que R linhas igualmente espaçadas em fase somem um trem de pulsos de período 1/δ. **[pendente]** comparar com fases de Schroeder (baixo fator de crista) — fonte a ler.
+
+**Entalhe:** y[n] = x[n] − Σ_r E_r[n]·BP_r(x)[n]. Nenhuma energia somada; a imagem aparece escura sobre o ruído.
+
+**Substituição:** y[n] = x[n] − Σ_r BP_r(x)[n] + √2·Ē[n]·Σ_r E_r[n]·sin(2π·f_r·n/fs + φ_r), com Ē(t) = envelope RMS médio das saídas BP_r (passa-baixa ≤ δ/4). A tinta ocupa o lugar do portador nas próprias faixas estreitas.
+
+BP_r: passa-banda de 2.ª ordem centrado em f_r com banda B (padrão 4 Hz; B ≥ fs/N1 e B ≤ δ/2). Em produção: SVF TPT (base 10 §5) em **double** — Q = f_r/B chega a ~930 na banda padrão (base 13 §6 sobre precisão; base 20 D2 sobre denormais).
+
+### 4.5 Resultados da referência (o que já se sabe)
+
+`[medido]` fs = 48 kHz, N1 = 16384, N2 = 1024, R = 64, banda 3000–3738 Hz, imagem procedural (anel, olhos, sorriso), portador = rolos planos e = 0,8 com golpes de ruído (`reference/tinta_ref.py`, `gravura_ref.py`, `varredura_ref.py`):
+
+| Caso | ρ₁ (CHAVE) | ρ₂ (comum) | ΔE na banda | Leitura |
+|---|---|---|---|---|
+| Tinta sozinha | 0,994 | 0,783 | — | sem portador, a imagem **também** aparece no comum (borrada) |
+| Positivo, SMR −24 dB | 0,058 | 0,126 | — | oculta e ilegível |
+| Positivo, SMR −12 dB | 0,284 | 0,324 | — | ilegível |
+| Positivo, SMR 0 dB | 0,868 | 0,664 | — | legível, mas visível no comum e provavelmente audível |
+| Entalhe, B = 4 Hz | 0,338 | −0,055 | −0,52 dB | muito oculto, pouco legível |
+| Substituição, B = 4 Hz, c = 4 | 0,741 | 0,410 | −2,17 dB | melhor compromisso testado |
+| Substituição, B = 4 Hz, c = 2 | 0,815 | 0,459 | — | menos speckle por coluna |
+| Positivo −12 dB → MP3 128k / AAC 128k | 0,276 / 0,276 | — | — | perda pequena **neste** nível |
+
+Conclusões:
+1. **A afirmação do documento de origem de que a imagem "se dissolve" com N = 1024 é falsa para tinta isolada** (ρ₂ = 0,78). Quem esconde é o portador; a CHAVE dá vantagem, não invisibilidade.
+2. O ganho da CHAVE é estatístico: linhas concentram energia num bin, o ruído do portador se espalha; mais quadros independentes por coluna (c menor) reduzem o speckle e sobem ρ₁.
+3. Substituição é o padrão da v1. Metas de pesquisa do M4 (GRAVURA): ρ₁ ≥ 0,85 com ρ₂ ≤ 0,30.
+4. Robustez a codecs só foi medida no modo Positivo; medir Substituição é tarefa da fase 04.
+
+### 4.6 Custo estimado (a medir — AC-P1)
+
+`[recomendação]` estimativas de ordem de grandeza: oscilador em quadratura ≈ 4 mult + 2 add por linha por amostra (R = 128 → ~770 flop/amostra); SVF TPT ≈ 6 mult por linha (base 10 §11) → ~770 mult/amostra em double; 32 vozes Hermite + 1 polo ≈ 450 flop/amostra. Total ≈ 2 kflop/amostra mono → ~100 Mflop/s a 48 kHz. Envelopes de coluna em taxa de controle (a cada 32 amostras, rampa linear).
+
+### 4.7 LUPA (revelação na UI)
+
+FIFO SPSC de blocos de saída → FFT na message thread (base 18 §4) com N ∈ {1024, 4096, 16384, 32768}, magnitude em dB e **normalização por fileira** (subtrai a mediana temporal de cada bin) para tirar o "chão" do portador. Exporta PNG da revelação. Visualizadores externos (Sonic Visualiser, Audacity, iZotope RX): tamanhos máximos de janela **[pendente]**.
+
+### 4.8 GRAVURA (M4, offline)
+
+Reformulação `[recomendação]` do objetivo do documento de origem, mantendo a música m fixa e otimizando só o resíduo y (ADR-007):
+
+J(y) = Σ_{(k,τ)∈Ω₁} (|S₁(m+y)|_{k,τ} − T_{k,τ})² + λ·Σ_{b,τ} (log(ε+Mel(|S₂(m+y)|)) − log(ε+Mel(|S₂ m|)))² + μ‖y‖²
+
+- Ω₁: bins das linhas na banda da imagem; T: alvo = |S₁ m| com as linhas trocadas pela imagem.
+- Gradiente do termo de magnitude: ∂/∂x Σ(|X|−T)² = 2·Re{S₁ᴴ[(|X|−T)·X/|X|]}, onde S₁ᴴ é o adjunto da STFT (overlap-add com a janela de análise). O arcabouço de otimização no domínio do tempo de representações de envelope é o de Decorsière et al. (F5, TASLP 23(1):46–56) — **[pendente]** citar seção ao ler o texto completo (fonte institucional).
+- Inicialização: saída do modo Substituição. O resumo de Průša et al. afirma que soluções iterativas melhoram muito quando iniciadas pela fase do PGHI (F1, Abstract); PGHI fica como inicialização alternativa.
+- Solver: LBFGS++ (MIT, header-only, depende de Eigen) (F6). Eigen: MPL-2.0 **[pendente]** confirmar compatibilidade com GPLv3 no texto da licença.
+- Memória: histórico m = 5 em float para 30 s a 48 kHz ≈ 2·5·1,44 M·4 B ≈ 58 MB — CLI, nunca dentro do plugin na v1.
+- **Correção conceitual ao documento de origem:** um banco de osciladores tem fase contínua por construção; PGHI (reconstrução de fase a partir de |STFT|, F1) não se aplica a ele. PGHI/RTPGHI (F2) só faz sentido se a síntese for por iSTFT, que CIPHRA não usa no caminho em tempo real (ADR-006).
+
+## 5. Threads e comunicação
+
+| Dado | Produtor → consumidor | Mecanismo | Regra |
+|---|---|---|---|
+| Parâmetros escalares | host/UI → audio | `std::atomic<float>` via APVTS, `is_always_lock_free` | base 20 C1 |
+| Molde | FUNDIÇÃO → audio | triplo buffer de slots fixos (K_MAX golpes) | base 20 C3 |
+| ImageTable (R ≤ 128, C ≤ 1024) | FUNDIÇÃO → audio | triplo buffer de slots fixos (512 KB cada) | base 20 C3 |
+| Amostra do GOLPE | FUNDIÇÃO → audio | triplo buffer; tamanho máx. fixado em `prepare` | base 20 C3, A1 |
+| Pedidos de reconstrução | audio/UI → FUNDIÇÃO | FIFO SPSC, coalescer (só o último pedido vale) | base 20 C2, C5 |
+| Blocos para a LUPA | audio → UI | FIFO SPSC com descarte quando cheia | base 18 §4; base 20 C6 |
+| Golpes para a UI | audio → UI | FIFO SPSC com descarte | base 20 C6 |
+
+`setStateInformation` pode concorrer com o `process` em alguns hosts (base 16 §4): desserializar em objeto imutável e publicar por ponteiro atômico; imagem e amostra vão para a FUNDIÇÃO.
+
+## 6. Estado e versão
+
+Blob com inteiro de esquema no início e migradores encadeados; IDs de parâmetro estáveis (strings de `PARAMS.md`), nunca índices (base 16 §4). Imagem e amostra salvas no estado como PNG/FLAC embutidos (tamanho limitado: imagem ≤ 128×1024, amostra ≤ 10 s) — **[pendente]** limite prático de tamanho de estado por host.
+
+## 7. Formatos e licença
+
+- `[fato]` JUCE 9.0.5 é a versão corrente (2026-11-02), dual AGPLv3/comercial; VST3 SDK é MIT desde 3.8.0 (base 21 §1–2, verificado em 2026-11-04).
+- CLAP: `[fato]` não há suporte nativo do JUCE documentado na base; `clap-juce-extensions` é a via não oficial, MIT, com README declarando JUCE 6/7/8 (F8). Compatibilidade com JUCE 9: **[pendente]**, spike na fase 00.
+- `[recomendação]` licença GPLv3, alinhada a BAQUE e à via JUCE AGPLv3 (base 21 §3.1); distribuição fechada exigiria licença comercial JUCE (base 21, nota JUCE). Decisão de Carlos (ADR-001).
+- Dois alvos `[recomendação]`: **CIPHRA** (instrumento: áudio estéreo + MIDI out + sidechain opcional) e **CIPHRA-Q** (só MIDI: QUEDA sem áudio, para usar com samplers externos; AU tipo MIDI FX). Semântica de `IS_MIDI_EFFECT` no JUCE 9 e suporte de MIDI out em AU instrumento: **[pendente]** (fase 00).
