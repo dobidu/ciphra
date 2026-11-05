@@ -4,10 +4,11 @@
 
 ## Posição no loop
 - Milestone: **M1** · Fase: **01-queda** (2 de 3 no M1) · Planos: 01-01 (Molde, Plano, Velocity, ADR-015) → 01-02 (Agendador, transporte, orçamento de eventos, revisão RT)
-- Loop 01-01: `PLAN ✓ → APPLY ✓ → UNIFY ○`. APPLY de 2026-11-05: 3/3 tarefas; ADR-015 aceita; 15/15 testes local e CI (run 42055183403). Registro: `phases/01-queda/01-01-APPLY-LOG.md`
-- Progresso: M1 [███░░░░░░░] 33% (fase 00 completa, 2/2 planos)
+- Loop 01-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (fechado em 2026-11-05; SUMMARY em `phases/01-queda/01-01-SUMMARY.md`). Fase 01: 1/2 planos.
+- Loop 01-02: `PLAN ✓ (escrito com a fase) → APPLY ○ → UNIFY ○`
+- Progresso: M1 [████░░░░░░] ~42% (fase 00 completa; fase 01 com 1/2 planos)
 - Último: 2026-11-05. Fase 00 concluída e transição feita. SUMMARYs `00-01` e `00-02`; revisão RT da fase em `phases/00-fundacao/00-RT-REVIEW-FASE.md` (aprovado com S3).
-- Próxima ação única: `/paul:unify .paul/phases/01-queda/01-01-PLAN.md`.
+- Próxima ação única: revisar e aprovar o 01-02 com `/paul:plan` (plano já escrito; conferir contra o SUMMARY do 01-01).
 
 ## Git
 - Último commit da fase: `de0ae24` feat(00-fundacao) em `main` (fast-forward de `paul/00-02`). Branches `paul/00-01` e `paul/00-02` mantidos no remoto.
@@ -20,6 +21,7 @@
 |---|---|---|
 | 00-01 | ~1h10 | 3/3 (2 com preocupações) |
 | 00-02 | ~1h30 | 4/4 (1 com preocupações; 3 execuções de CI) |
+| 01-01 | ~1h | 3/3 (1 checkpoint ADR-015) |
 
 ## Decisões acumuladas
 Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014, 015.
