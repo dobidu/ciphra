@@ -29,7 +29,7 @@ Nenhum.
 ## Pendências de verificação (resolver na fase indicada; nunca afirmar antes)
 | Pendência | Fase |
 |---|---|
-| S1 resolvido em parte: clap-juce-extensions **compila** com JUCE 9.0.5 no Linux (FONTES S1); falta rodar `clap-validator` e o build no macOS | 00-02 / ADR-012 |
+| ✓ S1: clap-juce-extensions compila com JUCE 9.0.5 (Linux e macOS); clap-validator 27/44, com as 4 falhas ligadas a estado e parâmetros (fase 05) → rodar de novo na fase 05 | 05 |
 | ✓ S2: `addEvent` não realoca dentro da capacidade; o wrapper reserva 2048 B → orçamento de bytes de MIDI out por bloco na fase 01 | 01 |
 | ✓ S3: `IS_MIDI_EFFECT` → AU `aumi`; `aumu` com MIDI out é suportado pelo wrapper. Aceitação de cada host: teste em host | 05/06 |
 | ✓ S4: `PositionInfo` bate com F7, exceto `getIsPlaying/Recording/Looping`, que devolvem `bool` | — |

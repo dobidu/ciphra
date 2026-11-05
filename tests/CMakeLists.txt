@@ -7,3 +7,10 @@ target_link_libraries(ciphra_tests PRIVATE ciphra_core ciphra_warnings Catch2::C
 include(${Catch2_SOURCE_DIR}/extras/Catch.cmake)
 # Prefixo "comum." nos nomes para `ctest -R comum`.
 catch_discover_tests(ciphra_tests TEST_PREFIX "comum." DISCOVERY_MODE PRE_TEST)
+
+# GCC 11–13: -Wmismatched-new-delete é falso positivo quando operator new/delete substituídos
+# (rt_alloc_guard.h, sobre malloc/free) são inlinados no chamador; o #pragma do header não cobre
+# o ponto de inlining (visto no CI ubuntu-22.04/gcc 11, plano 00-02). Só no executável de teste.
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(ciphra_tests PRIVATE -Wno-mismatched-new-delete)
+endif()

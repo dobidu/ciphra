@@ -25,7 +25,16 @@
 
 ## Spikes da fase 00 (plano 00-02), verificados em 2026-11-05 no fonte do JUCE 9.0.5 (F12)
 
-- **S1. CLAP com JUCE 9.0.5:** `[medido]` compila e linka no Linux (gcc 13.3). O spike `spikes/clap/` usa o processor do esqueleto, `clap_juce_extensions_plugin(... CLAP_FEATURES instrument drum-machine)` e F16, e gera `CIPHRA spike.clap` com exit 0 e 48/48 passos. O wrapper tem guardas até `JUCE_VERSION >= 0x08000B` (`src/wrapper/clap-juce-wrapper.cpp:23`) e nenhum ramo específico para JUCE 9. **[pendente]** `clap-validator` (F17) não foi executado; build no macOS não foi tentado.
+- **S1. CLAP com JUCE 9.0.5:** `[medido]` compila e linka no Linux (gcc 13.3). O spike `spikes/clap/` usa o processor do esqueleto, `clap_juce_extensions_plugin(... CLAP_FEATURES instrument drum-machine)` e F16, e gera `CIPHRA spike.clap` com exit 0 e 48/48 passos. O wrapper tem guardas até `JUCE_VERSION >= 0x08000B` (`src/wrapper/clap-juce-wrapper.cpp:23`) e nenhum ramo específico para JUCE 9.
+
+`[medido]` CI run 41978340847 (2026-11-05), job `clap-spike`: compila também em macos-latest. O `clap-validator` 0.4.1 deu o mesmo resultado em Linux e macOS: **44 testes, 27 passaram, 4 falharam, 1 aviso, 12 pulados**.
+- **Falhas:**
+  - `state-reproducibility-{basic,buffered,binary}`: `clap_plugin_state::load()` devolveu false. O esqueleto não grava estado (`getStateInformation` vazio); estado versionado é AC-F2, fase 05.
+  - `param-conversions`: o validador quebrou com "attempt to divide by zero. This is a bug in the validator" (`params.rs:82`). O esqueleto tem 0 parâmetros.
+- **Aviso:** `state-invalid-random`, porque o plugin aceitou bytes aleatórios sem quebrar.
+- **Passaram:** os testes de carga, processamento, parâmetros por fuzz e transporte.
+
+Conclusão para a ADR-012: a via clap-juce-extensions é **viável** com JUCE 9.0.5 (compila nos dois SOs e passa nos testes de processo e transporte). As falhas restantes dependem do estado e dos parâmetros da fase 05. Rodar o validador de novo nessa fase.
 - **S2. `MidiBuffer::ensureSize` e `addEvent`:** `[fato]`
   - `ensureSize(n)` chama `Array<uint8>::ensureStorageAllocated(n)` (`juce_MidiBuffer.cpp:123`).
   - `addEvent` (`juce_MidiBuffer.cpp:139–165`) chama `data.insertMultiple(offset, 0, numBytes + 6)`, que vai a `ArrayBase::createInsertSpace` e a `ensureAllocatedSize(numUsed + n)` (`juce_ArrayBase.h:449–451`). Só realoca se `numUsed + n > numAllocated` (`juce_ArrayBase.h:240–243`, crescimento ×1,5 + 8). Portanto **não realoca enquanto o total de bytes couber na capacidade reservada**.
