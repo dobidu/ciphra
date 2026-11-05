@@ -3,13 +3,11 @@
 **Atualizado.** 2026-11-05 (UI/UX importada em `docs/ui/`); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
-- Milestone: **M1** · Fase: **00-fundacao**, 1 de 2 planos concluído · Próximo: **00-02**
-- Loop 00-02: `PLAN ✓ → APPLY ○ → UNIFY ○` (00-01 fechado)
-- Progresso: Fase 00 [█████░░░░░] 50% · M1 [██░░░░░░░░] ~17%
-- Último: 2026-11-05. UNIFY do 00-01 concluído; SUMMARY em `phases/00-fundacao/00-01-SUMMARY.md`. AC-1 (Linux), AC-2 e AC-3 Pass.
-- Git: branch `paul/00-01`, ainda sem remoto.
-- 00-02 revisado em 2026-11-05: spikes vêm primeiro, depois o checkpoint do remoto, o CI e as decisões. Aguarda aprovação.
-- Próxima ação única: aprovar e rodar `/paul:apply .paul/phases/00-fundacao/00-02-PLAN.md`.
+- Milestone: **M1** · Fase: **00-fundacao** · Plano: **00-02** aplicado
+- Loop 00-02: `PLAN ✓ → APPLY ✓ → UNIFY ○`
+- Último: 2026-11-05. APPLY do 00-02 concluído: 4/4 tarefas; CI verde (run 41980861722); spikes S1–S4 resolvidos; ADRs 001, 002, 003 e 012 aceitas. Registro em `phases/00-fundacao/00-02-APPLY-LOG.md`.
+- Git: `origin` = github.com/dobidu/ciphra (privado); branch `paul/00-02` enviado.
+- Próxima ação única: `/paul:unify .paul/phases/00-fundacao/00-02-PLAN.md` (último plano da fase, então dispara a transição).
 
 ## Métricas
 | Plano | Duração | Tarefas |
@@ -43,7 +41,6 @@ Nenhum.
 | ✓ S4: `PositionInfo` bate com F7, exceto `getIsPlaying/Recording/Looping`, que devolvem `bool` | — |
 | Termos de UI fora do vocabulário + conflito "Piso" (LUPA dB × Piso de intervalo) → ADR | 05 |
 | Licenças das fontes da UI (Plex, Caveat, Archivo Narrow, JetBrains Mono) | 05 |
-| `gen_golden.py --check` estrito × plataformas (hash do numpy no macOS) | 00-02 |
 | Moldes Caos do oráculo não monotônicos em e_base (revisar antes de AC-Q5/Q6) | 01 |
 | Licenças Eigen, pocketfft, LTFAT/PHASERET | 07 |
 | Fases de Schroeder (fonte) | 02 |
