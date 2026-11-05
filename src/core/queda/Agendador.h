@@ -97,9 +97,11 @@ public:
 
     // O Molde chega por triplo buffer (SPEC §5). O triplo buffer é preparado fora do
     // audio thread, antes de process (contrato RT-02); aqui só se lê.
+    // Chamar só em prepareToPlay, com o processamento parado (RT-06).
     void ligarMoldes(comum::TriploBuffer<Molde>* moldes) noexcept { moldes_ = moldes; }
 
-    // Chamado no início do bloco pelo adaptador (cópia trivial).
+    // Chamado NO AUDIO THREAD, no início do bloco, pelo adaptador (cópia trivial, lendo os atômicos
+    // do APVTS). Chamar de outra thread durante process é data race (RT-06, 01-02-RT-REPORT).
     void setParametros(const Parametros& p) noexcept;
 
     // Audio thread. n ∈ [0, maxBlock]; notas ordenadas por offset (como MidiBuffer); saida pode ser nula.

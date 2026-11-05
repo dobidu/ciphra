@@ -10,6 +10,7 @@
 
 #include <array>
 #include <chrono>
+#include <cmath>
 #include <memory>
 #include <type_traits>
 #include <utility>
@@ -150,4 +151,40 @@ TEST_CASE("Agendador: custo por bloco e por golpe (informativo, README-Queda)", 
                        << piorNs << " ns; " << (golpes ? total / static_cast<double>(golpes) : 0.0)
                        << " ns/golpe; " << golpes << " golpes em " << kBlocos << " blocos de " << kBloco);
     REQUIRE(golpes > 0);
+}
+
+TEST_CASE("Host com PPQ NaN ou BPM absurdo é tratado como campo ausente (RT-04)", "[RT][AC-RT2]")
+{
+    auto moldes = std::make_unique<comum::TriploBuffer<queda::Molde>>();
+    auto m = std::make_unique<queda::Molde>();
+    queda::moldePlano(0.8, 0.5, 3e-3, *m);
+    moldes->prepare(*m);
+    auto ag = std::make_unique<queda::Agendador>();
+    ag->prepare(48000.0, 512, 113);
+    ag->ligarMoldes(moldes.get());
+    queda::Parametros p;
+    p.gatilho = queda::Gatilho::Transporte;
+    ag->setParametros(p);
+    std::array<queda::EventoGolpe, 113> buf{};
+    queda::Transporte t;
+    t.disponivel = true;
+    t.tocando = true;
+    t.timeInSamples = 0;
+    t.ppq = 0.0;
+    t.bpm = 120.0;
+    queda::SaidaEventos s{buf.data(), 113, 0};
+    ag->process(t, nullptr, 0, 512, &s);
+    const double ruins[][2] = {{std::nan(""), 120.0}, {1.0, 0.0}, {1.0, 1e-300}, {1.0, 1e300}, {1e308, 120.0}, {1e12, 120.0}};
+    for (const auto& r : ruins)
+    {
+        t.ppq = r[0];
+        t.bpm = r[1];
+        s.n = 0;
+        ag->process(t, nullptr, 0, 512, &s);
+        for (int i = 0; i < s.n; ++i)
+        {
+            REQUIRE(buf[static_cast<std::size_t>(i)].offset >= 0);
+            REQUIRE(buf[static_cast<std::size_t>(i)].offset < 512);
+        }
+    }
 }

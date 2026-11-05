@@ -52,11 +52,11 @@ Rolo por física, superfície Plana, agendado no tempo do host. DSP puro, sem JU
 | 3. quantização | `Agendador.cpp:29` |
 | 4. ordenação estável / fusão | `Agendador.cpp:35` / `Agendador.cpp:53` |
 | 5. unidade PPQ × segundo | `Agendador.cpp:175` |
-| 6. âncora absoluta | `Agendador.cpp:131`; reancoragem por BPM em `:383` |
-| 7. descontinuidade | `Agendador.cpp:349`; reconstrução em `:199`; pulo sem rajada em `:220` |
-| 8. campo ausente | `Agendador.cpp:367` |
+| 6. âncora absoluta | `Agendador.cpp:131`; reancoragem por BPM em `:388` |
+| 7. descontinuidade | `Agendador.cpp:353`; reconstrução em `:199`; pulo sem rajada em `:220` |
+| 8. campo ausente | `Agendador.cpp:372` |
 | 9. grade do Transporte | `Agendador.cpp:272` (laço limitado a 1024 iterações em `:283`) |
-| 10. partição nos gatilhos | `Agendador.cpp:455` |
+| 10. partição nos gatilhos | `Agendador.cpp:460` |
 | 11. roubo | `Agendador.cpp:163` |
 | 12. orçamento | `Agendador.cpp:257` |
 | 13. velocity | `Velocity.h:9`; uso em `Agendador.cpp:249` |

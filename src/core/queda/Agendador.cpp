@@ -332,7 +332,11 @@ void Agendador::process(const Transporte& t, const EventoNota* notas, int nNotas
 
     // ---- 1. Tempo do host (SPEC §3.5 itens 1–3) ----
     const bool parado = t.disponivel && !t.tocando;
-    const bool completo = t.disponivel && t.tocando && t.ppq && t.bpm && *t.bpm > 0.0;
+    // PPQ não finito ou |PPQ| ≥ 1e9 (≈ 15 anos a 120 BPM) e BPM fora de [1, 1000] contam como
+    // campo ausente: evita NaN/inf na âncora e conversões double → int64 fora de faixa
+    // (revisão RT da fase 01, RT-04).
+    const bool completo = t.disponivel && t.tocando && t.ppq && t.bpm && std::isfinite(*t.ppq) &&
+                          std::abs(*t.ppq) < 1.0e9 && *t.bpm >= 1.0 && *t.bpm <= 1000.0;
     bool descont = false, bpmMudou = false, valido = false;
     double p0 = 0.0, bpm = bpmAnt_;
 
@@ -353,7 +357,8 @@ void Agendador::process(const Transporte& t, const EventoNota* notas, int nNotas
             if (bpm != bpmAnt_)
                 bpmMudou = true;
         }
-        if (t.ppqUltimoCompasso)
+        if (t.ppqUltimoCompasso && std::isfinite(*t.ppqUltimoCompasso) &&
+            std::abs(*t.ppqUltimoCompasso) < 1.0e9)
         {
             const int num = t.compassoNum.value_or(4);
             const int den = t.compassoDen.value_or(4);
