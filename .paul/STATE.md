@@ -3,11 +3,17 @@
 **Atualizado.** 2026-11-05 (UI/UX importada em `docs/ui/`); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
-- Milestone: **M1** · Fase: **00-fundacao** (2 planos) · Plano: **00-01** aplicado
-- Loop: `PLAN ✓ → APPLY ✓ → UNIFY ○`
-- Último: 2026-11-05. APPLY do 00-01 concluído: 3/3 tarefas, AC-1 (Linux), AC-2 e AC-3 verdes. Duas tarefas ficaram DONE_WITH_CONCERNS; registro em `phases/00-fundacao/00-01-APPLY-LOG.md`. Revisão RT em `00-01-RT-REVIEW.md` (aprovado com S3).
-- Git: branch `paul/00-01`, 4 commits, ainda sem remoto.
-- Próxima ação única: `/paul:unify .paul/phases/00-fundacao/00-01-PLAN.md`.
+- Milestone: **M1** · Fase: **00-fundacao**, 1 de 2 planos concluído · Próximo: **00-02**
+- Loop: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (00-01 fechado; pronto para o próximo PLAN)
+- Progresso: Fase 00 [█████░░░░░] 50% · M1 [██░░░░░░░░] ~17%
+- Último: 2026-11-05. UNIFY do 00-01 concluído; SUMMARY em `phases/00-fundacao/00-01-SUMMARY.md`. AC-1 (Linux), AC-2 e AC-3 Pass.
+- Git: branch `paul/00-01`, ainda sem remoto.
+- Próxima ação única: `/paul:plan` para o 00-02. O plano já existe; começa com o checkpoint "Carlos cria o remoto no GitHub".
+
+## Métricas
+| Plano | Duração | Tarefas |
+|---|---|---|
+| 00-01 | ~1h10 | 3/3 (2 com preocupações) |
 
 ## Decisões acumuladas
 Ver `docs/DECISIONS.md`. Aceitas: 004, 005, 006, 008, 009, 010, 011, 013, 014.
@@ -36,4 +42,9 @@ Nenhum.
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
 
 ## Issues adiadas
-Nenhuma.
+| Issue | Origem | Esforço | Revisitar |
+|---|---|---|---|
+| AC-2 "sem perda" × triplo buffer "o mais novo vence" (possível ADR de spec) | 00-01 C2 | S | Gate M1 |
+| Contagem de alocações em builds com sanitizer | 00-01 C1 | S | Fase 06 |
+| `TriploBuffer::prepare`/`escrita` como contrato (RT-02, RT-03) | 00-01 revisão RT | S | Fase 01 |
+| Códigos `Lavd`/`Cphr` provisórios | 00-01 | S | ADR-002 |

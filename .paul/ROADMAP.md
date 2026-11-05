@@ -5,7 +5,7 @@ Investimento por marcos com gate (o marco seguinte só começa com o gate aprova
 ## M1 — Núcleos provados contra a referência
 | Fase | Nome | Entrega | ACs |
 |---|---|---|---|
-| 00 | fundacao (planejando: 00-01, 00-02) | Repositório CMake/JUCE 9.0.5/Catch2, CI esqueleto, alvos de teste do núcleo, golden files gerados pela referência Python, spikes das pendências (CLAP+JUCE 9, MidiBuffer, MIDI FX) | AC-RT1 (infra) |
+| 00 | fundacao (em andamento: 00-01 ✓, 00-02 ○) | Repositório CMake/JUCE 9.0.5/Catch2, CI esqueleto, alvos de teste do núcleo, golden files gerados pela referência Python, spikes das pendências (CLAP+JUCE 9, MidiBuffer, MIDI FX) | AC-RT1 (infra) |
 | 01 | queda | `queda::Molde`, forma fechada, agendador PPQ→amostra, inversão, quantização, velocity, MIDI out em harness sem host | AC-Q1–Q4, Q7, Q8 |
 | 02 | tinta | `tinta::BancoOsc`, `ImageTable` + triplo buffer, modo Positivo, métrica ρ em C++ de teste | AC-T1–T3 |
 
