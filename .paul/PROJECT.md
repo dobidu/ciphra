@@ -1,6 +1,6 @@
 # PROJECT — CIPHRA
 
-**Tipo.** Software (plugin de áudio C++20/JUCE 9.0.5; VST3, AU, CLAP condicionado, Standalone).
+**Tipo.** Software (plugin de áudio C++20/JUCE 9.0.5; VST3, AU, CLAP condicionado (ADR-012), Standalone). **Licença.** GPLv3 (ADR-001). **Repositório.** github.com/dobidu/ciphra (privado).
 **Dono.** Carlos Eduardo Batista (CI/UFPB, LAViD). **Criado em.** 2026-11-04.
 **Documentos normativos.** `docs/VOCABULARIO.md` (congelado) · `docs/SPEC.md` · `docs/PARAMS.md` · `docs/ACCEPTANCE.md` · `docs/DECISIONS.md` · `docs/FONTES.md`. UI/UX: `docs/ui/README.md` (proposta Claude Design, snapshot em `docs/ui/canvas/`).
 
@@ -27,12 +27,25 @@ Carlos (dobidu) em produção e live; produtores de IDM/eletrônica experimental
 | R9 | Desempenho de pior caso dentro do orçamento | AC-P1 |
 | R10 | GRAVURA offline (CLI) para maximizar legibilidade e ocultação | AC-T7 (M4) |
 
+## Estado dos requisitos
+| Fase | Validado |
+|---|---|
+| 00 (2026-11-05) | Infraestrutura de AC-RT1: guarda de alocação, TSan, primitivas RT com 0 alocações e 0 data races; CI Linux/macOS (VST3/AU/Standalone); golden files com tolerância. Nenhum R1–R10 completo ainda, porque a fase 00 é fundação. |
+
+**Requisitos emergentes (fase 00):**
+- [ ] R3a: orçamento de bytes de MIDI out por bloco, com descarte contado (S2; base 20 C5). Entra no plano da fase 01.
+- [ ] R11: segundo alvo CIPHRA-Q, só MIDI, com `IS_MIDI_EFFECT` (ADR-003).
+
+## Decisões-chave
+Registro completo em `docs/DECISIONS.md`. Fase 00: ADR-001 GPLv3, ADR-002 nome CIPHRA (códigos Lavd/Cphr), ADR-003 dois alvos, ADR-012 CLAP condicionado (todas em 2026-11-05).
+
 ## Restrições
 - Toda regra de `CLAUDE.md` §Regras inegociáveis (fontes, RT safety, vocabulário).
 - JUCE 9.0.5 fixado; C++20; CMake + CPM; Catch2.
 - Núcleo DSP sem JUCE (`src/core/`); adaptador fino (`src/plugin/`).
 - Sem alocação, lock, I/O ou exceção no audio thread (base 20).
-- Licença: GPLv3 proposta (ADR-001); toda dependência nova passa por verificação de licença registrada em `docs/FONTES.md`.
+- Licença: GPLv3 (ADR-001, aceita em 2026-11-05); toda dependência nova passa por verificação de licença registrada em `docs/FONTES.md`.
+- MIDI out: os bytes por bloco precisam caber nos 2048 B que os wrappers VST3/AU reservam (FONTES S2). Senão `MidiBuffer::addEvent` realoca no audio thread.
 
 ## Fora do escopo da v1
 Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo no VÉU; GRAVURA dentro do plugin; webcam ao vivo como fonte de imagem; eixo de frequência logarítmico na CHAVE; AAX.
@@ -42,7 +55,11 @@ Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo
 |---|---|---|---|
 | Tinta audível no modo padrão | média | alto | AC-E1 no gate M2; ajustar B, R, banda; Entalhe como fallback |
 | Legibilidade insuficiente sob portador denso | alta | médio | c menor; LUPA com normalização por fileira; GRAVURA (M4) |
-| clap-juce-extensions incompatível com JUCE 9 | média | baixo | CLAP sai da v1 (ADR-012) |
+| clap-juce-extensions incompatível com JUCE 9 | baixa (S1: compila em Linux e macOS) | baixo | clap-validator obrigatório na fase 06; se falhar, CLAP sai da v1 (ADR-012) |
+| Colisão de nome/marca CIPHRA | baixa (F18) | médio | Busca formal USPTO/EUIPO/INPI antes do release público |
 | Precisão dos BP de alto Q (Q ≈ 930) | média | médio | double; teste de estabilidade sob modulação de B; AC-RT4 |
 | Codecs com perdas apagam a tinta | média | médio | medir (AC-T6); documentar FLAC como meio canônico |
 | Transporte de hosts com PPQ/tempo ausente | baixa | médio | contador interno; AC-Q7 em ≥ 3 hosts |
+
+---
+*Última atualização: 2026-11-05, após a fase 00*

@@ -3,16 +3,20 @@
 **Atualizado.** 2026-11-05 (UI/UX importada em `docs/ui/`); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
-- Milestone: **M1** · Fase: **00-fundacao** · Plano: **00-02** aplicado
-- Loop 00-02: `PLAN ✓ → APPLY ✓ → UNIFY ○`
-- Último: 2026-11-05. APPLY do 00-02 concluído: 4/4 tarefas; CI verde (run 41980861722); spikes S1–S4 resolvidos; ADRs 001, 002, 003 e 012 aceitas. Registro em `phases/00-fundacao/00-02-APPLY-LOG.md`.
-- Git: `origin` = github.com/dobidu/ciphra (privado); branch `paul/00-02` enviado.
-- Próxima ação única: `/paul:unify .paul/phases/00-fundacao/00-02-PLAN.md` (último plano da fase, então dispara a transição).
+- Milestone: **M1** · Fase: **01-queda** (2 de 3 no M1: 00 ✅ → **01** → 02, gate M1) · Plano: `01-01-PLAN.md` pré-escrito, a validar
+- Loop: `PLAN ○ → APPLY ○ → UNIFY ○` (pronto para planejar a fase 01)
+- Progresso: M1 [███░░░░░░░] 33% (fase 00 completa, 2/2 planos)
+- Último: 2026-11-05. Fase 00 concluída e transição feita. SUMMARYs `00-01` e `00-02`; revisão RT da fase em `phases/00-fundacao/00-RT-REVIEW-FASE.md` (aprovado com S3).
+- Próxima ação única: `/paul:plan` para a fase 01 (queda). Entradas obrigatórias: orçamento de bytes de MIDI (R3a), RT-02/RT-03, moldes Caos (00-01 C4), alvo CIPHRA-Q (R11).
+
+## Continuidade
+- Retomar por: `.paul/ROADMAP.md` (fase 01) e `phases/00-fundacao/00-02-SUMMARY.md` (prontidão).
 
 ## Métricas
 | Plano | Duração | Tarefas |
 |---|---|---|
 | 00-01 | ~1h10 | 3/3 (2 com preocupações) |
+| 00-02 | ~1h30 | 4/4 (1 com preocupações; 3 execuções de CI) |
 
 ## Decisões acumuladas
 Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014.
