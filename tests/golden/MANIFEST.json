@@ -445,9 +445,9 @@
    }
   },
   {
-   "arquivo": "tinta_positivo_rosto64_c2_0a4s.f32",
-   "bytes": 768000,
-   "formato": "f32 mono, 48000 Hz, 192000 amostras",
+   "arquivo": "tinta_positivo_rosto64_c2_0a16s.f32",
+   "bytes": 3072000,
+   "formato": "f32 mono, 48000 Hz, 768000 amostras",
    "origem": {
     "banda_Hz": [
      3000.0,
@@ -465,18 +465,39 @@
     },
     "recorte": [
      0,
-     192000
+     768000
     ],
-    "recorte_s": 4.0,
+    "recorte_s": 16.0,
     "render_s": 32.0
    },
-   "sha256": "c19d0f7a01f337f41f6f41920468368f72be4532142e0dbe900a55deb1c6b94e",
+   "sha256": "d704718be008e6a643ff05b88b0d0d181beaa25765414cd7947d7ef7e25d0a0d",
    "tolerancia": {
     "rms_relativo_db": -80.0,
-    "status": "[pendente] confirmar na fase 02"
+    "status": "confirmada no plano 02-01 (AC-T3)"
+   }
+  },
+  {
+   "arquivo": "tinta_linhas_rosto64.json",
+   "bytes": 2442,
+   "formato": "json",
+   "origem": {
+    "funcao": "tinta_ref.tinta (fases = default_rng(seed).uniform(0, 2π, R))",
+    "params": {
+     "R": 64,
+     "f_lo": 3000.0,
+     "fs": 48000,
+     "m": 4,
+     "n1": 16384,
+     "seed": 7
+    }
+   },
+   "sha256": "3e5b9efe1d36a66767a084ba30f1fc878771ce3048a69b73184b6d810ba8747d",
+   "tolerancia": {
+    "valor_abs": 1e-12
    }
   }
  ],
  "gerador": "reference/gen_golden.py",
- "nota": "SHA-256 vale para a mesma plataforma; entre plataformas vale a tolerância (base 17 §2)."
+ "nota": "SHA-256 vale para a mesma plataforma; entre plataformas vale a tolerância (base 17 §2).",
+ "nota_02_01": "Plano 02-01: tinta_* regenerados (venv numpy 1.26.4, scipy 1.17.1); queda_* mantidos do 00-01 (o venv muda só o último dígito de alguns floats dos moldes Caos, dentro da tolerância)."
 }

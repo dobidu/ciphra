@@ -1,0 +1,85 @@
+# TINTA — núcleo do modo Positivo (plano 02-01)
+
+Escrita da imagem em linhas espectrais finas, sem portador e com ganho constante (SPEC §4.1–4.4, §4.6). VÉU, PINCEL, Entalhe, Substituição e o banco de BP são da fase 04.
+
+Fontes: SPEC §4 e §5; `reference/tinta_ref.py` (`tinta`, `rosto`); `reference/viabilidade.py`; ADR-006 (banco de osciladores, sem iSTFT), ADR-009 (c = 2 col/s), ADR-014 (fases pseudoaleatórias com semente).
+
+## Arquivos
+
+| Arquivo | Papel | Thread |
+|---|---|---|
+| `Chave.h` | Linhas f_r, δ e validação da CHAVE | qualquer (UI na fase 05) |
+| `ImageTable.{h,cpp}` | Tabela fileira × coluna (R ≤ 128, C ≤ 1024), brilho, fases | construída fora do audio thread |
+| `Colunas.h` | Envelope de coluna em cosseno elevado | audio |
+| `BancoOsc.{h,cpp}` | Osciladores em quadratura (fasor double) | audio |
+| `EscritaPositivo.{h,cpp}` | Modo Positivo: soma a tinta no buffer | audio |
+
+## Equações
+
+1. k₀ = round(f_lo·N1/fs_ref), arredondamento half-even (`int(round(...))` do Python 3).
+2. f_r = (k₀ + m·r)·fs_ref/N1, r = 0..R−1, r = 0 grave; fs_ref = 48 000 (SPEC §4.1).
+3. δ = m·fs_ref/N1.
+4. Janela viável: κ·fs_ref/N1 ≤ δ ≤ 4·fs_ref/(N2·8), κ = 2,5, N2 = 1024 (SPEC §4.2; viabilidade.py).
+5. Nyquist do host: f_{R−1} + δ/2 < fs/2 (o envelope tem banda < δ/2, SPEC §4.3).
+6. A[r, c] = img[R−1−r, c]; Log: A > 0 → 10^(−3(1−A)), senão 0; Gama: A^2,2 (tinta_ref.tinta).
+7. φ_r = 2π·U_r, U_r ~ uniforme [0, 1) do `comum::Prng` (SplitMix64) com semente (ADR-014).
+8. pos[n] = n·c/fs − 0,5; i0 = clip(⌊pos⌋, 0, C−1); i1 = clip(i0 + 1, 0, C−1) (SPEC §4.3; tinta_ref).
+9. w = ½ − ½·cos(π·(pos − ⌊pos⌋)); env_r = (1 − w)·A[r, i0] + w·A[r, i1].
+10. Taxa de controle: env_r exato em n = 32·j (grade absoluta), rampa linear entre pontos (SPEC §4.6).
+11. c ∈ [0,25; δ/2] (SPEC §4.3); no process, c ← min(c, δ/2 da tabela).
+12. ω_r = 2π·f_r/fs; z_r[n] = e^{j(ω_r·n + φ_r)}; z ← z·e^{jω_r}; saída Im(z) = sin(ω_r·n + φ_r).
+13. Reancoragem (troca de tabela, tempo sem buffer): z = e^{j((ω_r·n mod 2π) + φ_r)}.
+14. Renormalização por bloco: z ← z·(1,5 − 0,5·|z|²).
+15. y[n] = x[n] + G·(1/√R)·Σ_r env_r[n]·sin(ω_r·n + φ_r) (SPEC §4.4 com G constante; escala de tinta_ref).
+
+## Equação → linha
+
+| Eq. | Arquivo:linha |
+|---|---|
+| 1 | `Chave.h:46` |
+| 2 | `Chave.h:48` |
+| 3 | `Chave.h:43` |
+| 4 | `Chave.h:56`–`63` |
+| 5 | `Chave.h:82` (condição na linha anterior) |
+| 6 | `ImageTable.cpp:35`, `38`, `40` |
+| 7 | `ImageTable.cpp:51` |
+| 8 | `Colunas.h:36` (clip nas linhas seguintes) |
+| 9 | `Colunas.h:43`, `45` |
+| 10 | `EscritaPositivo.cpp:93` (grade), `63` (rampa); `BancoOsc.cpp:49` (env0 + k·denv) |
+| 11 | `Colunas.h:28`; `EscritaPositivo.cpp:87` |
+| 12 | `BancoOsc.cpp:15` (ω), `49`–`50` (saída e rotação) |
+| 13 | `BancoOsc.cpp:30` |
+| 14 | `BancoOsc.cpp:63` |
+| 15 | `EscritaPositivo.cpp:103`, `111` |
+
+## Tolerâncias e números `[medido]` (2026-11-05, WSL2 x86_64, gcc 13.3, RelWithDebInfo)
+
+| Medida | Valor | Limite |
+|---|---|---|
+| \|f_r − (k₀+m·r)·48000/N1\| (todas as CHAVEs válidas, R = 128) | 0 Hz | < 1e-9 Hz (AC-T1) |
+| Erro RMS contra o golden de 16 s (blocos de 512) | **−130,1 dB** | ≤ −80 dB (AC-T3) |
+| max \|Δ\| entre blocos {1, 7, 64, 4096, variável} e 512 | 3,0e-8 | ≤ 1e-6 |
+| Envelope linear × exato, c = 0,25 / 2 / 4 / 5,86 | 1,7e-8 / 1,10e-6 / 4,39e-6 / 9,41e-6 | cota (32c/fs)²·π²/16 |
+| \|\|z\| − 1\| depois de 10 min a 48 kHz | 2,2e-16 | < 1e-6 |
+| Fasor em **float** (renormalizado a cada 512), 16 s | −46,9 dB | reprovado: o fasor fica em double |
+| Reancorar a cada bloco no lugar de renormalizar | −130,1 dB, +6 % de custo com bloco 512 | não adotado (custa R senos por bloco; pior com bloco pequeno) |
+
+O erro do envelope linear é o da cota analítica h²/8·max|w''|, com h = 32·c/fs e max|w''| = π²/2. Ele cresce com c²; o efeito na saída fica abaixo de −100 dB mesmo com c = δ/2.
+
+## Custo `[medido]`
+
+| R | ns/amostra (2 canais) | ns/linha/amostra | % de um núcleo a 48 kHz |
+|---|---|---|---|
+| 64 | 45,7 | 0,71 | 0,22 % |
+| 128 | 90,0 | 0,70 | 0,43 % |
+
+SPEC §4.6 estima 4 mult + 2 add por linha por amostra no fasor; aqui há também 1 FMA do envelope e 1 FMA da soma (~10 flop/linha/amostra). O laço interno corre em r com estrutura de arrays. É teste informativo (`tests/test_tinta_rt.cpp`); o benchmark p99,9 é da fase 06.
+
+## Limites conhecidos
+
+- **Fases ≠ numpy:** a mesma semente não dá as fases de `tinta_ref` (o C++ usa SplitMix64, não PCG64). Os testes de fidelidade injetam as fases do golden (`tests/golden/tinta_linhas_rosto64.json`).
+- **Troca de CHAVE no meio do áudio:** se R, f_r ou φ_r mudam, os fasores são reconfigurados no início do bloco (R pares sin/cos, sem alocação), com descontinuidade de fase. O fade de 50 ms do `tinta.modo` é da fase 05.
+- **Mudança de c no meio do áudio:** pos = n·c/fs muda de escala; a coluna salta. A âncora `tinta.inicio` e a rampa de c são da fase 05.
+- Sem reamostragem/decodificação de imagem (FUNDIÇÃO, fase 04), sem `tinta.loop` (depois da última coluna o envelope fica nela, como o clip do oráculo).
+- Contrato de thread: `setColunasPorS`/`setGanho` no audio thread, no início do bloco; `ligarImagem` só em prepare (como RT-06 do 01-02).
+- API só in-place (soma no buffer): "in-place = out-of-place" (AC-RT2) não se aplica.

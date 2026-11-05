@@ -6,6 +6,7 @@
 
 #include <cctype>
 #include <cstdlib>
+#include <cstring>
 #include <fstream>
 #include <sstream>
 #include <stdexcept>
@@ -86,6 +87,26 @@ inline GoldenMolde lerGoldenMolde(const std::string& nome)
     for (double x : detalhe::numeros(detalhe::trechoArray(s, "vel_midi")))
         g.velMidi.push_back(static_cast<int>(x));
     return g;
+}
+
+// Array numérico de um JSON golden (ex.: "freqs", "fases" de tinta_linhas_rosto64.json). Plano 02-01.
+inline std::vector<double> lerArrayJson(const std::string& nome, const std::string& chave)
+{
+    const std::string t = detalhe::trechoArray(detalhe::lerArquivo(nome), chave);
+    if (t.empty())
+        throw std::runtime_error("chave ausente: " + chave + " em " + nome);
+    return detalhe::numeros(t);
+}
+
+// Arquivo f32 little-endian (tests/golden/*.f32). Plano 02-01.
+inline std::vector<float> lerF32(const std::string& nome)
+{
+    const std::string s = detalhe::lerArquivo(nome);
+    if (s.size() % sizeof(float) != 0)
+        throw std::runtime_error("f32 com tamanho inválido: " + nome);
+    std::vector<float> v(s.size() / sizeof(float));
+    std::memcpy(v.data(), s.data(), s.size()); // x86_64 e arm64 são little-endian
+    return v;
 }
 
 } // namespace ciphra::teste

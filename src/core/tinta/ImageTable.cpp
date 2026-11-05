@@ -1,0 +1,54 @@
+#include "ImageTable.h"
+
+#include "comum/Prng.h"
+
+#include <cmath>
+#include <numbers>
+
+namespace ciphra::tinta
+{
+
+bool construir(const float* img, int R, int C, Brilho brilho, const Chave& chave,
+               const double* fases, ImageTable& saida) noexcept
+{
+    if (img == nullptr || fases == nullptr || R < R_MIN || R > R_MAX || C < 1 || C > C_MAX)
+        return false;
+    Chave k = chave;
+    k.linhas = R;
+    // Valida contra fs_ref; o limite de Nyquist do host é checado de novo no prepare/UI.
+    if (validar(k, FS_REF) != ErroChave::Ok)
+        return false;
+
+    saida.linhas = R;
+    saida.colunas = C;
+    saida.delta = k.delta();
+    for (int r = 0; r < R; ++r)
+    {
+        saida.freq[r] = k.frequencia(r);
+        saida.fase[r] = fases[r];
+    }
+    for (int c = 0; c < C; ++c)
+    {
+        for (int r = 0; r < R; ++r)
+        {
+            // A = img[::-1, :]: fileira r (grave = 0) vem da linha R−1−r (topo = 0). tinta_ref.tinta
+            const double v = img[static_cast<std::size_t>(R - 1 - r) * C + c];
+            double A = v;
+            if (brilho == Brilho::Log)
+                A = v > 0.0 ? std::pow(10.0, -(1.0 - v) * 3.0) : 0.0; // tinta_ref: 60 dB de faixa
+            else if (brilho == Brilho::Gama)
+                A = std::pow(v, 2.2);
+            saida.a[static_cast<std::size_t>(c) * R_MAX + r] = static_cast<float>(A);
+        }
+    }
+    return true;
+}
+
+void fasesDeSemente(std::uint64_t semente, int R, double* saida) noexcept
+{
+    comum::Prng prng(semente);
+    for (int r = 0; r < R; ++r)
+        saida[r] = prng.uniforme01() * 2.0 * std::numbers::pi; // [0, 2π), ADR-014
+}
+
+} // namespace ciphra::tinta

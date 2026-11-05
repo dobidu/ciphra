@@ -13,7 +13,8 @@ Uso:
 
 Tolerâncias (base 17 §2: nunca bit-exato entre plataformas; o hash vale só para a mesma plataforma):
     queda_*  : ±1 amostra no tempo agendado / 1e-6 nos valores normalizados
-    tinta_*  : erro RMS ≤ −80 dB relativo ao RMS do golden  [pendente: confirmar na fase 02]
+    tinta_*.f32  : erro RMS ≤ −80 dB relativo ao RMS do golden (AC-T3; confirmado no plano 02-01)
+    tinta_linhas : 1e-12 em freqs (Hz) e fases (rad)
     rosto64  : exato (imagem de entrada)
 """
 import argparse
@@ -35,14 +36,16 @@ RAIZ = os.path.dirname(AQUI)
 DESTINO = os.path.join(RAIZ, "tests", "golden")
 
 TOL_QUEDA = {"tempo_amostras": 1, "valor_abs": 1e-6}
-TOL_TINTA = {"rms_relativo_db": -80.0, "status": "[pendente] confirmar na fase 02"}
+TOL_TINTA = {"rms_relativo_db": -80.0, "status": "confirmada no plano 02-01 (AC-T3)"}
+TOL_LINHAS = {"valor_abs": 1e-12}
 TOL_EXATA = {"exato": True}
 
 FS = 48000          # fs_ref (SPEC §4.1)
 N1, M = 16384, 4    # ADR-008: N1 = 16384, m = 4 (δ = 11,72 Hz)
 F_LO = 3000.0       # linha mais grave padrão (ciphra_ui_ux.md, tabela de parâmetros; PARAMS.md)
 COLS_POR_S = 2.0    # ADR-009: c = 2 col/s
-RECORTE_S = 4.0     # primeiros 4 s de um render de 64 colunas (= 32 s); ver plano 00-01, tarefa 3
+RECORTE_S = 16.0    # primeiros 16 s de um render de 64 colunas (= 32 s); AC-T3 pede 16 s (plano 02-01)
+SEMENTE_FASE = 7    # padrão de tinta_ref.tinta e de PARAMS tinta.semente_fase
 
 
 def _json_bytes(obj):
@@ -89,14 +92,35 @@ def gerar():
     saidas.append(("rosto64.f32", rosto.astype("<f4").tobytes(order="C"), "f32 64x64 row-major, linha 0 = topo",
                    TOL_EXATA, {"funcao": "tinta_ref.rosto", "params": {"n": 64}}))
 
-    y, freqs, dur = tinta_ref.tinta(rosto, FS, N1, M, F_LO, cols_por_s=COLS_POR_S)
+    y, freqs, dur = tinta_ref.tinta(rosto, FS, N1, M, F_LO, cols_por_s=COLS_POR_S, seed=SEMENTE_FASE)
     n = int(RECORTE_S * FS)
     origem = {"funcao": "tinta_ref.tinta", "params": {"fs": FS, "n1": N1, "m": M, "f_lo": F_LO,
-              "cols_por_s": COLS_POR_S, "seed": 7, "brilho": "linear"},
+              "cols_por_s": COLS_POR_S, "seed": SEMENTE_FASE, "brilho": "linear"},
               "render_s": dur, "recorte": [0, n], "recorte_s": RECORTE_S,
               "banda_Hz": [float(freqs[0]), float(freqs[-1])]}
-    saidas.append(("tinta_positivo_rosto64_c2_0a4s.f32", y[:n].astype("<f4").tobytes(),
+    saidas.append((f"tinta_positivo_rosto64_c2_0a{int(RECORTE_S)}s.f32", y[:n].astype("<f4").tobytes(),
                    f"f32 mono, {FS} Hz, {n} amostras", TOL_TINTA, origem))
+
+    # Linhas (freqs e fases iniciais) do mesmo render, para o C++ injetar as fases do oráculo
+    # (plano 02-01: o C++ não replica o PCG64 do numpy). A expressão das fases é a de
+    # tinta_ref.tinta; a reconstrução abaixo confere que ela continua igual à do oráculo.
+    R = rosto.shape[0]
+    fases = np.random.default_rng(SEMENTE_FASE).uniform(0, 2 * np.pi, R)
+    k = 2000
+    t = np.arange(k) / FS
+    A = rosto[::-1, :]
+    pos = t * COLS_POR_S - 0.5
+    i0 = np.clip(np.floor(pos).astype(int), 0, A.shape[1] - 1)
+    i1 = np.clip(i0 + 1, 0, A.shape[1] - 1)
+    w = 0.5 - 0.5 * np.cos(np.pi * np.clip(pos - np.floor(pos), 0, 1))
+    rec = sum(((1 - w) * A[r, i0] + w * A[r, i1]) * np.sin(2 * np.pi * freqs[r] * t + fases[r])
+              for r in range(R)) / np.sqrt(R)
+    if np.max(np.abs(rec - y[:k])) > 1e-12:
+        raise SystemExit("gen_golden: fases/freqs não reconstroem tinta_ref.tinta; revisar a expressão")
+    origem_l = {"funcao": "tinta_ref.tinta (fases = default_rng(seed).uniform(0, 2π, R))",
+                "params": {"fs": FS, "n1": N1, "m": M, "f_lo": F_LO, "seed": SEMENTE_FASE, "R": int(R)}}
+    corpo = {"origem": origem_l, "freqs": [float(f) for f in freqs], "fases": [float(f) for f in fases]}
+    saidas.append(("tinta_linhas_rosto64.json", _json_bytes(corpo), "json", TOL_LINHAS, origem_l))
     return saidas
 
 

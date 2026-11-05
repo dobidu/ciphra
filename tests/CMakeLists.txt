@@ -20,10 +20,22 @@ target_link_libraries(ciphra_tests_queda PRIVATE ciphra_core ciphra_warnings Cat
 target_compile_definitions(ciphra_tests_queda PRIVATE CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
 catch_discover_tests(ciphra_tests_queda TEST_PREFIX "queda." DISCOVERY_MODE PRE_TEST)
 
+# TINTA (fase 02). Executável próprio, com a sua TU do guarda de alocação (test_tinta_chave.cpp).
+add_executable(ciphra_tests_tinta
+    test_tinta_chave.cpp
+    test_tinta_positivo.cpp
+    test_tinta_rt.cpp
+)
+target_include_directories(ciphra_tests_tinta PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(ciphra_tests_tinta PRIVATE ciphra_core ciphra_warnings Catch2::Catch2WithMain)
+target_compile_definitions(ciphra_tests_tinta PRIVATE CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
+catch_discover_tests(ciphra_tests_tinta TEST_PREFIX "tinta." DISCOVERY_MODE PRE_TEST)
+
 # GCC 11–13: -Wmismatched-new-delete é falso positivo quando operator new/delete substituídos
 # (rt_alloc_guard.h, sobre malloc/free) são inlinados no chamador; o #pragma do header não cobre
 # o ponto de inlining (visto no CI ubuntu-22.04/gcc 11, plano 00-02). Só no executável de teste.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(ciphra_tests PRIVATE -Wno-mismatched-new-delete)
     target_compile_options(ciphra_tests_queda PRIVATE -Wno-mismatched-new-delete)
+    target_compile_options(ciphra_tests_tinta PRIVATE -Wno-mismatched-new-delete)
 endif()
