@@ -11,7 +11,7 @@
 - Próxima ação única: `/paul:plan 02` (tinta: BancoOsc, ImageTable + triplo buffer, modo Positivo, métrica ρ).
 
 ## Git
-- Último commit da fase: ver `git log main -1` (feat(01-queda), fast-forward de `paul/01-02` em `main`). Branches `paul/01-01` e `paul/01-02` mantidos no remoto.
+- Último commit da fase: `c46b4c5` feat(01-queda) em `main` (fast-forward de `paul/01-02`). Branches `paul/01-01` e `paul/01-02` mantidos no remoto.
 - Fase anterior: `de0ae24` feat(00-fundacao).
 
 ## Continuidade
