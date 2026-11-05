@@ -1,0 +1,46 @@
+# Adaptador JUCE do CIPHRA. Fase 00: esqueleto que devolve silêncio (plano 00-01, AC-1).
+# Palavras-chave de juce_add_plugin conferidas em JUCE 9.0.5,
+# extras/Build/CMake/JUCEUtils.cmake (_juce_initialise_target), verificado em 2026-11-05 (FONTES F12).
+#
+# AU entra no plano 00-02 (macOS/CI). CIPHRA-Q fica fora até o spike S3 / ADR-003.
+set(CIPHRA_FORMATS VST3 Standalone)
+
+juce_add_plugin(CIPHRA
+    PRODUCT_NAME "${CIPHRA_PRODUCT_NAME}"
+    COMPANY_NAME "LAViD"
+    PLUGIN_MANUFACTURER_CODE Lavd   # [pendente] códigos definitivos com o ADR-002 (nome)
+    PLUGIN_CODE Cphr
+    IS_SYNTH TRUE
+    NEEDS_MIDI_INPUT TRUE
+    NEEDS_MIDI_OUTPUT TRUE
+    IS_MIDI_EFFECT FALSE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    COPY_PLUGIN_AFTER_BUILD FALSE
+    FORMATS ${CIPHRA_FORMATS}
+)
+
+target_sources(CIPHRA PRIVATE
+    CIPHRAProcessor.cpp
+)
+
+target_compile_definitions(CIPHRA PUBLIC
+    JUCE_WEB_BROWSER=0   # sem WebView na v1 (ciphra_ui_ux.md, restrições)
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    JUCE_DISPLAY_SPLASH_SCREEN=0
+)
+
+target_link_libraries(CIPHRA
+    PRIVATE
+        ciphra_core
+        juce::juce_audio_utils
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        juce::juce_recommended_warning_flags
+)
+
+# -Wall -Wextra -Wpedantic só nos nossos arquivos; os módulos JUCE ficam com as flags recomendadas do JUCE.
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    set_source_files_properties(CIPHRAProcessor.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic")
+endif()

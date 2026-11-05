@@ -1,0 +1,32 @@
+# CIPHRA — Fontes
+
+**Data de verificação.** 2026-11-04. Classificação: `aberta`, `paga`, `institucional` (CAPES/IEEE/AES). "Lido" indica o que foi efetivamente lido nesta rodada; o resto é apontador.
+
+## Externas
+- **F1.** Z. Průša, P. Balazs, P. L. Søndergaard, "A Noniterative Method for Reconstruction of Phase From STFT Magnitude", *IEEE/ACM TASLP* 25(5):1154–1164, maio 2017, DOI 10.1109/TASLP.2017.2678166; preprint arXiv:1609.00291. Acesso: `aberta` (arXiv) / `institucional` (IEEE). Lido: resumo e introdução (método baseado na relação entre derivadas parciais da fase e do log-magnitude para janela gaussiana; funciona também com Hann; não iterativo; boa inicialização para métodos iterativos). Código: LTFAT/PHASERET (licença **[pendente]**).
+- **F2.** Z. Průša, P. L. Søndergaard, "Real-time spectrogram inversion using phase gradient heap integration", *Proc. DAFx 2016*, Brno. Acesso: `aberta` (anais DAFx). Não lido; referência vista na lista bibliográfica de F3/F4. Páginas **[pendente]**.
+- **F3.** Z. Průša, N. Holighaus, "Phase Vocoder Done Right", *Proc. EUSIPCO 2017*, Kos. Acesso: `aberta` (Zenodo, CC BY 4.0; arXiv:2202.07382). Lido: resumo (correção de fase por estimação e integração do gradiente de fase, usando RTPGHI). **Contradição de paginação**: a página do grupo de Brno lista pp. 1006–1010; uma lista de referências de Holighaus, Průša e Koliander traz a mesma obra duas vezes, com pp. 1006–1010 e 976–980. Usar 1006–1010 até conferir no IEEE Xplore.
+- **F4.** Z. Průša, P. Rajmic, "Toward High-Quality Real-Time Signal Reconstruction From STFT Magnitude", *IEEE Signal Processing Letters* 24(6):892–896, 2017, DOI 10.1109/LSP.2017.2696970. Acesso: `aberta` segundo a página dos autores / `institucional`. Lido: resumo (combina RTPGHI e GSRTISI-LA). Uso: alternativa se algum dia houver síntese por iSTFT.
+- **F5.** R. Decorsière, P. L. Søndergaard, E. N. MacDonald, T. Dau, "Inversion of Auditory Spectrograms, Traditional Spectrograms, and Other Envelope Representations", *IEEE/ACM TASLP* 23(1):46–56, 2015, DOI 10.1109/TASLP.2014.2367821. Acesso: `institucional`. Lido: resumo (otimização no domínio do tempo que minimiza a distância a uma representação de envelope alvo; aplicado a espectrogramas STFT). Seções **[pendente]**.
+- **F6.** Y. Qiu, LBFGS++ (header-only, L-BFGS e L-BFGS-B, depende de Eigen), licença MIT — README do repositório `yixuan/LBFGSpp` e cabeçalho de `LBFGS.h` (copyright 2016–2026). Acesso: `aberta`. Verificado em 2026-11-04.
+- **F7.** JUCE, referência de `juce::AudioPlayHead::PositionInfo` (docs.juce.com, ramo develop/master): a classe descreve o tempo no início do callback atual; getters retornam `Optional`; `getTimeInSamples`, `getPpqPosition`, `getBpm`, `getPpqPositionOfLastBarStart`, `getLoopPoints`, `getIsPlaying`. Acesso: `aberta`. Verificado em 2026-11-04 (a página não indica versão 9.0.5 explicitamente — **[pendente]** confirmar no header da 9.0.5).
+- **F8.** free-audio, `clap-juce-extensions`, README: suporte CLAP não oficial para JUCE (6, 7 e 8 no título do README), licença MIT, não suporta hospedagem CLAP. Acesso: `aberta`. Verificado em 2026-11-04 via espelhos do README; JUCE 9 **[pendente]**.
+- **F9.** Wikipedia, verbete "Windowlicker" (seção do B-side): espectrograma logarítmico do B-side ("Equation"/"Formula") mostra retrato perto do fim. Acesso: `aberta`. Fonte terciária, usada só para contexto cultural. **F9b.** Red Bull, "evolution of aphex twin visual style": faixa composta com MetaSynth. `aberta`, secundária.
+- **F10.** Wikipedia, verbete "Come to Daddy (song)": "Bucephalus Bouncing Ball" é B-side do EP de 6 out. 1997. `aberta`, terciária.
+- **F11.** C. Kahler, PAUL — Plan-Apply-Unify Loop, README (estrutura `.paul/`, formato de PLAN.md, estados DONE/DONE_WITH_CONCERNS/NEEDS_CONTEXT/BLOCKED, SPECIAL-FLOWS). Licença MIT. `aberta`. Lido em 2026-11-04 (espelho do README do GitHub).
+
+- **F12.** JUCE 9.0.5, tag `9.0.5` no repositório `juce-framework/JUCE`, commit `d60b7a78030661574a615b586d9325ba7a7fa7dd` (`git ls-remote`). Lidos no código-fonte baixado pelo CPM: `extras/Build/CMake/JUCEUtils.cmake` (`_juce_initialise_target`: PRODUCT_NAME, COMPANY_NAME, PLUGIN_MANUFACTURER_CODE, PLUGIN_CODE, IS_SYNTH, NEEDS_MIDI_INPUT, NEEDS_MIDI_OUTPUT, IS_MIDI_EFFECT, FORMATS; `JucePlugin_IsMidiEffect` derivado de IS_MIDI_EFFECT), `extras/Build/CMake/JUCEHelperTargets.cmake` (`juce_recommended_warning_flags`), `modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h` (virtuais puras de `AudioProcessor`; na 9.0.5 a classe mora no módulo novo `juce_audio_processors_headless`), `modules/juce_audio_basics/buffers/juce_FloatVectorOperations.h` (`ScopedNoDenormals`). `aberta`. Verificado em 2026-11-05.
+- **F13.** Catch2 v3.16.1, a tag v3 mais recente em `catchorg/Catch2` (`git ls-remote --tags`), licença BSL-1.0. `aberta`. Verificado em 2026-11-05.
+- **F14.** CPM.cmake v0.43.2, a tag mais recente em `cpm-cmake/CPM.cmake`, arquivo do release com SHA-256 `49a3bef91ceb65bb66d57255e12d1ffd22abc2f6408fa9fe4534c544a2f232aa` (copiado para `cmake/CPM.cmake`), licença MIT. `aberta`. Verificado em 2026-11-05.
+- **F15.** S. Vigna, `splitmix64.c` (domínio público) e a página prng.di.unimi.it (conversão para double uniforme: `(x >> 11) * 0x1.0p-53`); algoritmo de G. L. Steele, D. Lea, C. H. Flood, "Fast splittable pseudorandom number generators", OOPSLA 2014, DOI 10.1145/2714064.2660195 (não lido; citado pelo arquivo). Lidos: as constantes e a função de saída. Os vetores de teste de `tests/test_comum.cpp` vêm de uma implementação independente em Python dessas constantes. `aberta`. Verificado em 2026-11-05.
+
+## Pendentes de leitura (não citar como fato até ler)
+- M. R. Schroeder, sinais de baixo fator de crista (fases de Schroeder), *IEEE Trans. Information Theory*, 1970 — `institucional`.
+- E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.
+- ISO/IEC 11172-3, anexo de modelos psicoacústicos — `paga`; necessário se o VÉU virar modelo de mascaramento real.
+- Metodologia ABX/MUSHRA (ITU-R BS.1534 para MUSHRA) — `aberta` (ITU).
+- JUCE 9: `MidiBuffer::ensureSize`, `IS_MIDI_EFFECT`, MIDI out em AU instrumento.
+- Licenças de Eigen (MPL-2.0), pocketfft, LTFAT/PHASERET.
+
+## Base de conhecimento do projeto (usada)
+`10` §4, §5, §7, §8, §11 · `13` §6, §8 · `16` §1, §3, §4, §5 · `17` §1–§5 · `18` §4 · `20` A–E · `21` §1–§3.
