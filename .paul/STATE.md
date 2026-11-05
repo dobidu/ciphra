@@ -3,19 +3,19 @@
 **Atualizado.** 2026-11-05 (fase 01 concluída e transição feita; UI/UX importada em `docs/ui/`); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
-- Milestone: **M1** · Fase: **02-tinta** (3 de 3 no M1) · Plano: não iniciado · Status: pronto para planejar
+- Milestone: **M1** · Fase: **02-tinta** (3 de 3 no M1) · Planos: 02-01 (Chave, ImageTable, Colunas, BancoOsc, Positivo; AC-T1, T3) → 02-02 (ρ em C++, AC-T2, fases de Schroeder, revisão RT da fase, gate M1)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
-- Loop: `PLAN ○ → APPLY ○ → UNIFY ○` (fase 02 ainda sem plano)
+- Loop 02-01: `PLAN ✓ (revisado 2026-11-05; o plano original de 4 tarefas, commit 8891630, foi dividido em 02-01 e 02-02) → APPLY ○ → UNIFY ○`
 - Progresso: M1 [██████░░░░] 67% (fases 00 e 01 completas; fase 02 a planejar)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. Faltam AC-T1–T3 e a revisão RT da TINTA.
-- Próxima ação única: `/paul:plan 02` (tinta: BancoOsc, ImageTable + triplo buffer, modo Positivo, métrica ρ).
+- Próxima ação única: `/paul:apply .paul/phases/02-tinta/02-01-PLAN.md`
 
 ## Git
 - Último commit da fase: `c46b4c5` feat(01-queda) em `main` (fast-forward de `paul/01-02`). Branches `paul/01-01` e `paul/01-02` mantidos no remoto.
 - Fase anterior: `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `.paul/ROADMAP.md` (fase 02) e `phases/01-queda/01-02-SUMMARY.md` (prontidão).
+- Retomar por: `phases/02-tinta/02-01-PLAN.md`.
 
 ## Métricas
 | Plano | Duração | Tarefas |
