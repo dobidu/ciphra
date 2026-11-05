@@ -3,11 +3,11 @@
 **Atualizado.** 2026-11-05 (UI/UX importada em `docs/ui/`); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
-- Milestone: **M1** · Fase: **01-queda** (2 de 3 no M1: 00 ✅ → **01** → 02, gate M1) · Plano: `01-01-PLAN.md` pré-escrito, a validar
-- Loop: `PLAN ○ → APPLY ○ → UNIFY ○` (pronto para planejar a fase 01)
+- Milestone: **M1** · Fase: **01-queda** (2 de 3 no M1) · Planos: 01-01 (Molde, Plano, Velocity, ADR-015) → 01-02 (Agendador, transporte, orçamento de eventos, revisão RT)
+- Loop 01-01: `PLAN ✓ → APPLY ○ → UNIFY ○` (criado em 2026-11-05, aguarda aprovação)
 - Progresso: M1 [███░░░░░░░] 33% (fase 00 completa, 2/2 planos)
 - Último: 2026-11-05. Fase 00 concluída e transição feita. SUMMARYs `00-01` e `00-02`; revisão RT da fase em `phases/00-fundacao/00-RT-REVIEW-FASE.md` (aprovado com S3).
-- Próxima ação única: `/paul:plan` para a fase 01 (queda). Entradas obrigatórias: orçamento de bytes de MIDI (R3a), RT-02/RT-03, moldes Caos (00-01 C4), alvo CIPHRA-Q (R11).
+- Próxima ação única: aprovar e rodar `/paul:apply .paul/phases/01-queda/01-01-PLAN.md`. A tarefa 1 é o checkpoint da ADR-015.
 
 ## Git
 - Último commit da fase: `de0ae24` feat(00-fundacao) em `main` (fast-forward de `paul/00-02`). Branches `paul/00-01` e `paul/00-02` mantidos no remoto.
@@ -48,7 +48,8 @@ Nenhum.
 | ✓ S4: `PositionInfo` bate com F7, exceto `getIsPlaying/Recording/Looping`, que devolvem `bool` | — |
 | Termos de UI fora do vocabulário + conflito "Piso" (LUPA dB × Piso de intervalo) → ADR | 05 |
 | Licenças das fontes da UI (Plex, Caveat, Archivo Narrow, JetBrains Mono) | 05 |
-| Moldes Caos do oráculo não monotônicos em e_base (revisar antes de AC-Q5/Q6) | 01 |
+| Moldes Caos do oráculo não monotônicos em e_base (revisar antes de AC-Q5/Q6) | 04 |
+| AC-Q1: fórmula da contagem de golpes com 1 a menos que SPEC/referência/golden (ADR-015 proposta) | 01-01 |
 | Licenças Eigen, pocketfft, LTFAT/PHASERET | 07 |
 | Fases de Schroeder (fonte) | 02 |
 | Protocolo ABX (fonte) | 04 |
