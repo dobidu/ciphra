@@ -5,10 +5,10 @@
 ## Posição no loop
 - Milestone: **M1** · Fase: **01-queda** (2 de 3 no M1) · Planos: 01-01 (Molde, Plano, Velocity, ADR-015) → 01-02 (Agendador, transporte, orçamento de eventos, revisão RT)
 - Loop 01-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (fechado em 2026-11-05; SUMMARY em `phases/01-queda/01-01-SUMMARY.md`). Fase 01: 1/2 planos.
-- Loop 01-02: `PLAN ✓ (escrito com a fase) → APPLY ○ → UNIFY ○`
+- Loop 01-02: `PLAN ✓ (revisado 2026-11-05) → APPLY ○ → UNIFY ○`
 - Progresso: M1 [████░░░░░░] ~42% (fase 00 completa; fase 01 com 1/2 planos)
 - Último: 2026-11-05. Fase 00 concluída e transição feita. SUMMARYs `00-01` e `00-02`; revisão RT da fase em `phases/00-fundacao/00-RT-REVIEW-FASE.md` (aprovado com S3).
-- Próxima ação única: revisar e aprovar o 01-02 com `/paul:plan` (plano já escrito; conferir contra o SUMMARY do 01-01).
+- Próxima ação única: `/paul:apply .paul/phases/01-queda/01-02-PLAN.md` (plano revisado em 2026-11-05: nota no EventoGolpe, âncora absoluta de offset, RT-03, N/A in-place).
 
 ## Git
 - Último commit da fase: `de0ae24` feat(00-fundacao) em `main` (fast-forward de `paul/00-02`). Branches `paul/00-01` e `paul/00-02` mantidos no remoto.
