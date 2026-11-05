@@ -6,8 +6,10 @@ Determinismo: toda aleatoriedade vem das sementes explícitas das referências; 
 
 Uso:
     python3 reference/gen_golden.py            # (re)gera tests/golden/ e MANIFEST.json
-    python3 reference/gen_golden.py --check    # regenera num diretório temporário e compara os
-                                               # SHA-256 com o MANIFEST; sai com 1 se divergir
+    python3 reference/gen_golden.py --check    # regenera num diretório temporário e compara com
+                                               # tests/golden/ pela tolerância de cada arquivo
+                                               # (MANIFEST); sai com 1 se divergir além dela
+    python3 reference/gen_golden.py --check --estrito   # exige SHA-256 idêntico (mesma máquina)
 
 Tolerâncias (base 17 §2: nunca bit-exato entre plataformas; o hash vale só para a mesma plataforma):
     queda_*  : ±1 amostra no tempo agendado / 1e-6 nos valores normalizados
@@ -122,36 +124,98 @@ def escrever(saidas, destino):
     return arquivos
 
 
-def checar():
+def _comparar_json(a, b, tol, caminho="$"):
+    """Compara recursivamente; floats com |a − b| ≤ tol, demais tipos exatos. Devolve (ok, motivo)."""
+    if isinstance(a, bool) or isinstance(b, bool) or isinstance(a, str) or a is None:
+        return (a == b, f"{caminho}: {a!r} ≠ {b!r}")
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        if isinstance(a, int) and isinstance(b, int):
+            return (a == b, f"{caminho}: {a} ≠ {b}")
+        d = abs(float(a) - float(b))
+        return (d <= tol, f"{caminho}: |Δ| = {d:.3e} > {tol:g}")
+    if isinstance(a, list) and isinstance(b, list):
+        if len(a) != len(b):
+            return (False, f"{caminho}: tamanho {len(a)} ≠ {len(b)}")
+        for i, (x, y) in enumerate(zip(a, b)):
+            ok, m = _comparar_json(x, y, tol, f"{caminho}[{i}]")
+            if not ok:
+                return (False, m)
+        return (True, "")
+    if isinstance(a, dict) and isinstance(b, dict):
+        if set(a) != set(b):
+            return (False, f"{caminho}: chaves diferentes")
+        for k in a:
+            ok, m = _comparar_json(a[k], b[k], tol, f"{caminho}.{k}")
+            if not ok:
+                return (False, m)
+        return (True, "")
+    return (False, f"{caminho}: tipos {type(a).__name__} ≠ {type(b).__name__}")
+
+
+def _dentro_da_tolerancia(nome, ref_bytes, novo_bytes, tol):
+    """Comparação numérica pela tolerância declarada (base 17 §2). Devolve (ok, motivo)."""
+    if tol.get("exato"):
+        return (ref_bytes == novo_bytes, "conteúdo diferente (tolerância exata)")
+    if nome.endswith(".json"):
+        return _comparar_json(json.loads(ref_bytes), json.loads(novo_bytes), float(tol["valor_abs"]))
+    if nome.endswith(".f32"):
+        a = np.frombuffer(ref_bytes, dtype="<f4").astype(np.float64)
+        b = np.frombuffer(novo_bytes, dtype="<f4").astype(np.float64)
+        if a.shape != b.shape:
+            return (False, f"tamanho {a.size} ≠ {b.size}")
+        ref = np.sqrt(np.mean(a ** 2))
+        err = np.sqrt(np.mean((a - b) ** 2))
+        db = -np.inf if err == 0 else 20 * np.log10(err / max(ref, 1e-30))
+        lim = float(tol["rms_relativo_db"])
+        return (db <= lim, f"erro RMS {db:.1f} dB > {lim:g} dB")
+    return (False, "formato sem regra de tolerância")
+
+
+def checar(estrito=False):
     caminho = os.path.join(DESTINO, "MANIFEST.json")
     if not os.path.exists(caminho):
         print("ERRO: tests/golden/MANIFEST.json não existe; rode sem --check primeiro.")
         return 1
     with open(caminho, encoding="utf-8") as f:
-        esperado = {a["arquivo"]: a["sha256"] for a in json.load(f)["arquivos"]}
+        manifest = {a["arquivo"]: a for a in json.load(f)["arquivos"]}
     falhas = 0
     with tempfile.TemporaryDirectory() as tmp:
-        obtido = {a["arquivo"]: a["sha256"] for a in escrever(gerar(), tmp)}
-    for nome in sorted(set(esperado) | set(obtido)):
-        e, o = esperado.get(nome), obtido.get(nome)
-        if e != o:
-            falhas += 1
-            print(f"DIVERGE  {nome}: manifest={e} gerado={o}")
-        # o arquivo versionado também precisa bater com o manifest
-        p = os.path.join(DESTINO, nome)
-        if e and (not os.path.exists(p) or sha256(open(p, "rb").read()) != e):
-            falhas += 1
-            print(f"ALTERADO {nome}: arquivo em tests/golden/ não bate com o MANIFEST")
-    print(f"{len(obtido)} arquivos, {falhas} divergência(s)")
+        gerados = {a["arquivo"]: a for a in escrever(gerar(), tmp)}
+        for nome in sorted(set(manifest) | set(gerados)):
+            m, g = manifest.get(nome), gerados.get(nome)
+            if m is None or g is None:
+                falhas += 1
+                print(f"FALTA    {nome}: {'não está no MANIFEST' if m is None else 'não foi gerado'}")
+                continue
+            p = os.path.join(DESTINO, nome)
+            ref = open(p, "rb").read() if os.path.exists(p) else b""
+            if sha256(ref) != m["sha256"]:
+                falhas += 1
+                print(f"ALTERADO {nome}: arquivo em tests/golden/ não bate com o MANIFEST")
+                continue
+            if g["sha256"] == m["sha256"]:
+                continue
+            if estrito:
+                falhas += 1
+                print(f"DIVERGE  {nome}: hash diferente (--estrito)")
+                continue
+            ok, motivo = _dentro_da_tolerancia(nome, ref, open(os.path.join(tmp, nome), "rb").read(), m["tolerancia"])
+            if ok:
+                print(f"TOLERA   {nome}: hash diferente, dentro da tolerância")
+            else:
+                falhas += 1
+                print(f"DIVERGE  {nome}: {motivo}")
+    print(f"{len(gerados)} arquivos, {falhas} divergência(s){' (estrito)' if estrito else ''}")
     return 1 if falhas else 0
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--check", action="store_true", help="compara com o MANIFEST e sai com 1 se divergir")
+    ap.add_argument("--check", action="store_true", help="compara com tests/golden/ pela tolerância do MANIFEST")
+    ap.add_argument("--estrito", action="store_true", help="com --check: exige SHA-256 idêntico")
     args = ap.parse_args()
     if args.check:
-        sys.exit(checar())
+        sys.exit(checar(estrito=args.estrito))
     arquivos = escrever(gerar(), DESTINO)
     for a in arquivos:
         print(f"{a['sha256'][:16]}  {a['bytes']:>8}  {a['arquivo']}")

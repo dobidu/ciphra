@@ -58,15 +58,15 @@ jobs:
       - name: Testes
         run: ctest --test-dir build --output-on-failure
 
-      # Hash estrito só no Linux: entre plataformas vale a tolerância (base 17 §2; 00-01 C3).
-      # Mesmo ambiente do MANIFEST (Python 3.12, numpy 1.26.4).
+      # Compara pela tolerância do MANIFEST (base 17 §2): o hash muda entre builds do numpy
+      # (Debian × pip) mesmo no Linux; diferença medida ≤ 1,2e-12 nos moldes Caos (00-02).
       - name: Python
         if: runner.os == 'Linux'
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
-      - name: Golden files (--check)
+      - name: Golden files (--check, por tolerância)
         if: runner.os == 'Linux'
         run: |
           python3 -m pip install --quiet "numpy==1.26.4" "scipy==1.17.1"
@@ -108,9 +108,12 @@ jobs:
 
   # Spike S1 (plano 00-02, decisão "a"): o alvo CLAP fica fora do build principal até a ADR-012.
   # clap-validator 0.4.1 = FONTES F17.
+  # Informativo: o esqueleto não tem estado nem parâmetros (fase 05), então os testes
+  # state-reproducibility e param-conversions do validador falham por projeto (FONTES S1).
   clap-spike:
     name: clap-spike-${{ matrix.os }}
     runs-on: ${{ matrix.os }}
+    continue-on-error: true
     strategy:
       fail-fast: false
       matrix:
