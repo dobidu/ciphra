@@ -9,6 +9,9 @@
 - Último: 2026-11-05. Fase 00 concluída e transição feita. SUMMARYs `00-01` e `00-02`; revisão RT da fase em `phases/00-fundacao/00-RT-REVIEW-FASE.md` (aprovado com S3).
 - Próxima ação única: `/paul:plan` para a fase 01 (queda). Entradas obrigatórias: orçamento de bytes de MIDI (R3a), RT-02/RT-03, moldes Caos (00-01 C4), alvo CIPHRA-Q (R11).
 
+## Git
+- Último commit da fase: `de0ae24` feat(00-fundacao) em `main` (fast-forward de `paul/00-02`). Branches `paul/00-01` e `paul/00-02` mantidos no remoto.
+
 ## Continuidade
 - Retomar por: `.paul/ROADMAP.md` (fase 01) e `phases/00-fundacao/00-02-SUMMARY.md` (prontidão).
 
