@@ -1,20 +1,21 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-05 (UI/UX importada em `docs/ui/`); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-05 (fase 01 concluída e transição feita; UI/UX importada em `docs/ui/`); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
-- Milestone: **M1** · Fase: **01-queda** (2 de 3 no M1) · Planos: 01-01 (Molde, Plano, Velocity, ADR-015) → 01-02 (Agendador, transporte, orçamento de eventos, revisão RT)
-- Loop 01-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (fechado em 2026-11-05; SUMMARY em `phases/01-queda/01-01-SUMMARY.md`). Fase 01: 1/2 planos.
-- Loop 01-02: `PLAN ✓ (revisado 2026-11-05) → APPLY ✓ → UNIFY ○` (APPLY-LOG em `phases/01-queda/01-02-APPLY-LOG.md`; RT-REPORT da fase anexado)
-- Progresso: M1 [████░░░░░░] ~42% (fase 00 completa; fase 01 com 1/2 planos)
-- Último: 2026-11-05. Fase 00 concluída e transição feita. SUMMARYs `00-01` e `00-02`; revisão RT da fase em `phases/00-fundacao/00-RT-REVIEW-FASE.md` (aprovado com S3).
-- Próxima ação única: `/paul:unify .paul/phases/01-queda/01-02-PLAN.md` (fecha o 01-02 e faz a transição da fase 01).
+- Milestone: **M1** · Fase: **02-tinta** (3 de 3 no M1) · Plano: não iniciado · Status: pronto para planejar
+- Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
+- Loop: `PLAN ○ → APPLY ○ → UNIFY ○` (fase 02 ainda sem plano)
+- Progresso: M1 [██████░░░░] 67% (fases 00 e 01 completas; fase 02 a planejar)
+- Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. Faltam AC-T1–T3 e a revisão RT da TINTA.
+- Próxima ação única: `/paul:plan 02` (tinta: BancoOsc, ImageTable + triplo buffer, modo Positivo, métrica ρ).
 
 ## Git
-- Último commit da fase: `de0ae24` feat(00-fundacao) em `main` (fast-forward de `paul/00-02`). Branches `paul/00-01` e `paul/00-02` mantidos no remoto.
+- Último commit da fase: ver `git log main -1` (feat(01-queda), fast-forward de `paul/01-02` em `main`). Branches `paul/01-01` e `paul/01-02` mantidos no remoto.
+- Fase anterior: `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `.paul/ROADMAP.md` (fase 01) e `phases/00-fundacao/00-02-SUMMARY.md` (prontidão).
+- Retomar por: `.paul/ROADMAP.md` (fase 02) e `phases/01-queda/01-02-SUMMARY.md` (prontidão).
 
 ## Métricas
 | Plano | Duração | Tarefas |
@@ -22,6 +23,7 @@
 | 00-01 | ~1h10 | 3/3 (2 com preocupações) |
 | 00-02 | ~1h30 | 4/4 (1 com preocupações; 3 execuções de CI) |
 | 01-01 | ~1h | 3/3 (1 checkpoint ADR-015) |
+| 01-02 | ~45 min de APPLY + revisão do plano | 3/3 (RT-04 corrigido no APPLY; 2 execuções de CI) |
 
 ## Decisões acumuladas
 Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014, 015.
@@ -33,6 +35,8 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-05: ADR-003 dois alvos (CIPHRA + CIPHRA-Q) | 00-02 | 2º `juce_add_plugin` com `IS_MIDI_EFFECT` na fase 01/05 |
 | 2026-11-05: ADR-012 CLAP condicionado ao clap-validator na fase 06 | 00-02 | CLAP entra no build na fase 05 |
 | 2026-11-05: ADR-015 AC-Q1 = k_max + 1 golpes | 01-01 | Testes de contagem usam ⌊x⌋ + 2 |
+| 2026-11-05: AC-Q2 sem descarte e com BPM constante | 01-02 | Degrau de BPM e descarte testados no AC-Q7/R3a |
+| 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
 ## Decisões pendentes (Carlos)
 - Direção de UI padrão: A (Caderno) / B (Fósforo) / ambas como tema — `docs/ui/README.md`.
@@ -65,4 +69,4 @@ Nenhum.
 |---|---|---|---|
 | AC-2 "sem perda" × triplo buffer "o mais novo vence" (possível ADR de spec) | 00-01 C2 | S | Gate M1 |
 | Contagem de alocações em builds com sanitizer | 00-01 C1 | S | Fase 06 |
-| `TriploBuffer::prepare`/`escrita` como contrato (RT-02, RT-03) | 00-01 revisão RT | S | Fase 01 |
+| `TriploBuffer::prepare` como contrato (RT-02; RT-03 fechado na fase 01) | 00-01 revisão RT | S | Fase 05 (adaptador) |
