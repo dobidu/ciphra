@@ -3,6 +3,7 @@
 add_library(ciphra_core STATIC
     ciphra_core.cpp
     queda/Plano.cpp
+    queda/Agendador.cpp
 )
 target_include_directories(ciphra_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(ciphra_core PUBLIC cxx_std_20)

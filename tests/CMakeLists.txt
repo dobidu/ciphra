@@ -12,6 +12,8 @@ catch_discover_tests(ciphra_tests TEST_PREFIX "comum." DISCOVERY_MODE PRE_TEST)
 add_executable(ciphra_tests_queda
     test_queda_plano.cpp
     test_queda_velocity.cpp
+    test_queda_agendador.cpp
+    test_queda_rt.cpp
 )
 target_include_directories(ciphra_tests_queda PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ciphra_tests_queda PRIVATE ciphra_core ciphra_warnings Catch2::Catch2WithMain)
