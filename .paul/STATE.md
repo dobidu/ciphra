@@ -5,10 +5,10 @@
 ## Posição no loop
 - Milestone: **M1** · Fase: **01-queda** (2 de 3 no M1) · Planos: 01-01 (Molde, Plano, Velocity, ADR-015) → 01-02 (Agendador, transporte, orçamento de eventos, revisão RT)
 - Loop 01-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (fechado em 2026-11-05; SUMMARY em `phases/01-queda/01-01-SUMMARY.md`). Fase 01: 1/2 planos.
-- Loop 01-02: `PLAN ✓ (revisado 2026-11-05) → APPLY ○ → UNIFY ○`
+- Loop 01-02: `PLAN ✓ (revisado 2026-11-05) → APPLY ✓ → UNIFY ○` (APPLY-LOG em `phases/01-queda/01-02-APPLY-LOG.md`; RT-REPORT da fase anexado)
 - Progresso: M1 [████░░░░░░] ~42% (fase 00 completa; fase 01 com 1/2 planos)
 - Último: 2026-11-05. Fase 00 concluída e transição feita. SUMMARYs `00-01` e `00-02`; revisão RT da fase em `phases/00-fundacao/00-RT-REVIEW-FASE.md` (aprovado com S3).
-- Próxima ação única: `/paul:apply .paul/phases/01-queda/01-02-PLAN.md` (plano revisado em 2026-11-05: nota no EventoGolpe, âncora absoluta de offset, RT-03, N/A in-place).
+- Próxima ação única: `/paul:unify .paul/phases/01-queda/01-02-PLAN.md` (fecha o 01-02 e faz a transição da fase 01).
 
 ## Git
 - Último commit da fase: `de0ae24` feat(00-fundacao) em `main` (fast-forward de `paul/00-02`). Branches `paul/00-01` e `paul/00-02` mantidos no remoto.
@@ -56,6 +56,9 @@ Nenhum.
 | Fases de Schroeder (fonte) | 02 |
 | Protocolo ABX (fonte) | 04 |
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
+| Nota MIDI dos golpes de gatilho Transporte (`NOTA_TRANSPORTE = 36` provisória) e BPM sem host (120) — lacunas da SPEC §3.5 | 05 |
+| RT-05 (note-ons > 64/bloco sem contador), RT-06 (setParametros/ligarMoldes só no audio thread/prepare), RT-02 no adaptador | 05 |
+| Molde Caos precisa vir ordenado por t da FUNDIÇÃO (senão agendarMolde vira O(K²)) | 04 |
 
 ## Issues adiadas
 | Issue | Origem | Esforço | Revisitar |
