@@ -4,11 +4,12 @@
 
 ## Posição no loop
 - Milestone: **M1** · Fase: **00-fundacao**, 1 de 2 planos concluído · Próximo: **00-02**
-- Loop: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (00-01 fechado; pronto para o próximo PLAN)
+- Loop 00-02: `PLAN ✓ → APPLY ○ → UNIFY ○` (00-01 fechado)
 - Progresso: Fase 00 [█████░░░░░] 50% · M1 [██░░░░░░░░] ~17%
 - Último: 2026-11-05. UNIFY do 00-01 concluído; SUMMARY em `phases/00-fundacao/00-01-SUMMARY.md`. AC-1 (Linux), AC-2 e AC-3 Pass.
 - Git: branch `paul/00-01`, ainda sem remoto.
-- Próxima ação única: `/paul:plan` para o 00-02. O plano já existe; começa com o checkpoint "Carlos cria o remoto no GitHub".
+- 00-02 revisado em 2026-11-05: spikes vêm primeiro, depois o checkpoint do remoto, o CI e as decisões. Aguarda aprovação.
+- Próxima ação única: aprovar e rodar `/paul:apply .paul/phases/00-fundacao/00-02-PLAN.md`.
 
 ## Métricas
 | Plano | Duração | Tarefas |
