@@ -20,12 +20,38 @@
 - **F14.** CPM.cmake v0.43.2, a tag mais recente em `cpm-cmake/CPM.cmake`, arquivo do release com SHA-256 `49a3bef91ceb65bb66d57255e12d1ffd22abc2f6408fa9fe4534c544a2f232aa` (copiado para `cmake/CPM.cmake`), licença MIT. `aberta`. Verificado em 2026-11-05.
 - **F15.** S. Vigna, `splitmix64.c` (domínio público) e a página prng.di.unimi.it (conversão para double uniforme: `(x >> 11) * 0x1.0p-53`); algoritmo de G. L. Steele, D. Lea, C. H. Flood, "Fast splittable pseudorandom number generators", OOPSLA 2014, DOI 10.1145/2714064.2660195 (não lido; citado pelo arquivo). Lidos: as constantes e a função de saída. Os vetores de teste de `tests/test_comum.cpp` vêm de uma implementação independente em Python dessas constantes. `aberta`. Verificado em 2026-11-05.
 
+- **F16.** free-audio, `clap-juce-extensions`, branch `main`, commit `7adee3a1bd4684d4caa5601100e364abccff4b4d` (2026-10-06). O README ainda diz "JUCE6, 7 and 8" e se baseia em CLAP 1.0; `LICENSE.md` é MIT (Paul Walker, 2019–2020). A tag `0.26.0` é de 2022 (acompanha a versão do CLAP), não é release recente. `aberta`. Verificado em 2026-11-05.
+- **F17.** free-audio, `clap-validator` release 0.4.1 (2026-07-22), arquivo `clap-validator-0.4.1-127-g152b982-ubuntu-22.04.zip`, SHA-256 `49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90`. Baixado; **não executado** nesta sessão (permissão de executar binário baixado negada; ver S1). `aberta`. Verificado em 2026-11-05.
+
+## Spikes da fase 00 (plano 00-02), verificados em 2026-11-05 no fonte do JUCE 9.0.5 (F12)
+
+- **S1. CLAP com JUCE 9.0.5:** `[medido]` compila e linka no Linux (gcc 13.3). O spike `spikes/clap/` usa o processor do esqueleto, `clap_juce_extensions_plugin(... CLAP_FEATURES instrument drum-machine)` e F16, e gera `CIPHRA spike.clap` com exit 0 e 48/48 passos. O wrapper tem guardas até `JUCE_VERSION >= 0x08000B` (`src/wrapper/clap-juce-wrapper.cpp:23`) e nenhum ramo específico para JUCE 9. **[pendente]** `clap-validator` (F17) não foi executado; build no macOS não foi tentado.
+- **S2. `MidiBuffer::ensureSize` e `addEvent`:** `[fato]`
+  - `ensureSize(n)` chama `Array<uint8>::ensureStorageAllocated(n)` (`juce_MidiBuffer.cpp:123`).
+  - `addEvent` (`juce_MidiBuffer.cpp:139–165`) chama `data.insertMultiple(offset, 0, numBytes + 6)`, que vai a `ArrayBase::createInsertSpace` e a `ensureAllocatedSize(numUsed + n)` (`juce_ArrayBase.h:449–451`). Só realoca se `numUsed + n > numAllocated` (`juce_ArrayBase.h:240–243`, crescimento ×1,5 + 8). Portanto **não realoca enquanto o total de bytes couber na capacidade reservada**.
+  - `clear()` usa `clearQuick` e mantém a capacidade (`juce_MidiBuffer.cpp:122`).
+  - Cada evento custa (bytes da mensagem + 6) bytes: nota on/off de 3 bytes → 9 bytes.
+  - O plugin **não controla** a capacidade do buffer que recebe. Os wrappers reservam 2048 bytes em `prepareToPlay`: VST3 em `juce_audio_plugin_client_VST3.cpp:3844`, AU em `juce_audio_plugin_client_AU_1.mm:276–278`; AUv3 e AAX também com 2048, LV2 com 8192.
+  - Consequência para a fase 01: pior caso de 4 rolos × golpes por bloco × 2 eventos × 9 bytes + MIDI de entrada precisa caber em 2048 bytes, ou o `addEvent` aloca no audio thread. Exemplo: 4 × 28 golpes × 18 bytes = 2016 bytes num bloco de 4096 amostras a 48 kHz com Δt_min = 3 ms. `[recomendação]` limitar os eventos emitidos por bloco por um orçamento de bytes e descartar com contador (base 20 C5).
+- **S3. `IS_MIDI_EFFECT` e MIDI out em AU instrumento:** `[fato]`
+  - O tipo principal do AU é escolhido em `JUCEUtils.cmake:1887–1899`:
+    - `IS_MIDI_EFFECT` → `kAudioUnitType_MIDIProcessor` (`aumi`);
+    - senão `IS_SYNTH` → `kAudioUnitType_MusicDevice` (`aumu`);
+    - senão `NEEDS_MIDI_INPUT` → `MusicEffect`;
+    - senão `Effect`.
+  - Em `juce_audio_plugin_client_AU_1.mm:91–106`, `pluginIsMidiEffect` força produzir e aceitar MIDI. Com `JucePlugin_ProducesMidiOutput`, o AU instrumento publica `kAudioUnitProperty_MIDIOutputCallbackInfo/Callback` (`:461–481`). O wrapper AU **suporta** MIDI out num `aumu`.
+  - VST3: `IS_MIDI_EFFECT` não altera a categoria (`JUCEUtils.cmake:1867–1872`: synth → "Instrument Synth", senão "Fx"), e o wrapper VST3 não referencia `JucePlugin_IsMidiEffect`. A saída MIDI do VST3 depende só de `JucePlugin_ProducesMidiOutput` (`juce_audio_plugin_client_VST3.cpp:3693`).
+  - **[pendente]** se cada host (Logic, GarageBand) aceita MIDI out de um `aumu`: é comportamento de host, não verificável no fonte.
+- **S4. `AudioPlayHead::PositionInfo` na 9.0.5:** `[fato]` bate com F7 (`juce_AudioPlayHead.h:297–393`).
+  - Getters com `Optional`: `getTimeInSamples`, `getTimeInSeconds`, `getBpm`, `getTimeSignature`, `getLoopPoints`, `getBarCount`, `getPpqPositionOfLastBarStart`, `getFrameRate`, `getPpqPosition`, `getEditOriginTime`, `getHostTimeNs`.
+  - **Diferença em relação a F7:** `getIsPlaying`, `getIsRecording` e `getIsLooping` devolvem `bool`, não `Optional` (`:376–391`).
+  - `AudioPlayHead::getPosition()` devolve `Optional<PositionInfo>` (`:537`). SPEC §3.5 continua válida: tratar a ausência do `PositionInfo` inteiro e de cada campo.
+
 ## Pendentes de leitura (não citar como fato até ler)
 - M. R. Schroeder, sinais de baixo fator de crista (fases de Schroeder), *IEEE Trans. Information Theory*, 1970 — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.
 - ISO/IEC 11172-3, anexo de modelos psicoacústicos — `paga`; necessário se o VÉU virar modelo de mascaramento real.
 - Metodologia ABX/MUSHRA (ITU-R BS.1534 para MUSHRA) — `aberta` (ITU).
-- JUCE 9: `MidiBuffer::ensureSize`, `IS_MIDI_EFFECT`, MIDI out em AU instrumento.
 - Licenças de Eigen (MPL-2.0), pocketfft, LTFAT/PHASERET.
 
 ## Base de conhecimento do projeto (usada)

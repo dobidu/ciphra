@@ -29,10 +29,10 @@ Nenhum.
 ## Pendências de verificação (resolver na fase indicada; nunca afirmar antes)
 | Pendência | Fase |
 |---|---|
-| clap-juce-extensions compila com JUCE 9.0.5? | 00 |
-| `MidiBuffer::ensureSize` evita realocação em `addEvent` (JUCE 9.0.5)? | 00 |
-| `IS_MIDI_EFFECT` / MIDI out em AU instrumento no JUCE 9 | 00 |
-| `PositionInfo` na 9.0.5 igual à doc lida (F7) | 00 |
+| S1 resolvido em parte: clap-juce-extensions **compila** com JUCE 9.0.5 no Linux (FONTES S1); falta rodar `clap-validator` e o build no macOS | 00-02 / ADR-012 |
+| ✓ S2: `addEvent` não realoca dentro da capacidade; o wrapper reserva 2048 B → orçamento de bytes de MIDI out por bloco na fase 01 | 01 |
+| ✓ S3: `IS_MIDI_EFFECT` → AU `aumi`; `aumu` com MIDI out é suportado pelo wrapper. Aceitação de cada host: teste em host | 05/06 |
+| ✓ S4: `PositionInfo` bate com F7, exceto `getIsPlaying/Recording/Looping`, que devolvem `bool` | — |
 | Termos de UI fora do vocabulário + conflito "Piso" (LUPA dB × Piso de intervalo) → ADR | 05 |
 | Licenças das fontes da UI (Plex, Caveat, Archivo Narrow, JetBrains Mono) | 05 |
 | `gen_golden.py --check` estrito × plataformas (hash do numpy no macOS) | 00-02 |
