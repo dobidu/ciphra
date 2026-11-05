@@ -2,8 +2,11 @@
 # Palavras-chave de juce_add_plugin conferidas em JUCE 9.0.5,
 # extras/Build/CMake/JUCEUtils.cmake (_juce_initialise_target), verificado em 2026-11-05 (FONTES F12).
 #
-# AU entra no plano 00-02 (macOS/CI). CIPHRA-Q fica fora até o spike S3 / ADR-003.
+# AU só no macOS (plano 00-02). CIPHRA-Q fica fora até a ADR-003 (FONTES, spike S3).
 set(CIPHRA_FORMATS VST3 Standalone)
+if(APPLE)
+    list(APPEND CIPHRA_FORMATS AU)
+endif()
 
 juce_add_plugin(CIPHRA
     PRODUCT_NAME "${CIPHRA_PRODUCT_NAME}"
