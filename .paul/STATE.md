@@ -22,7 +22,7 @@
 | 00-02 | ~1h30 | 4/4 (1 com preocupações; 3 execuções de CI) |
 
 ## Decisões acumuladas
-Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014.
+Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014, 015.
 
 | Decisão | Fase | Impacto |
 |---|---|---|
@@ -30,6 +30,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-05: ADR-002 nome CIPHRA, códigos Lavd/Cphr | 00-02 | Busca formal de marca antes do release público |
 | 2026-11-05: ADR-003 dois alvos (CIPHRA + CIPHRA-Q) | 00-02 | 2º `juce_add_plugin` com `IS_MIDI_EFFECT` na fase 01/05 |
 | 2026-11-05: ADR-012 CLAP condicionado ao clap-validator na fase 06 | 00-02 | CLAP entra no build na fase 05 |
+| 2026-11-05: ADR-015 AC-Q1 = k_max + 1 golpes | 01-01 | Testes de contagem usam ⌊x⌋ + 2 |
 
 ## Decisões pendentes (Carlos)
 - Direção de UI padrão: A (Caderno) / B (Fósforo) / ambas como tema — `docs/ui/README.md`.
@@ -49,7 +50,6 @@ Nenhum.
 | Termos de UI fora do vocabulário + conflito "Piso" (LUPA dB × Piso de intervalo) → ADR | 05 |
 | Licenças das fontes da UI (Plex, Caveat, Archivo Narrow, JetBrains Mono) | 05 |
 | Moldes Caos do oráculo não monotônicos em e_base (revisar antes de AC-Q5/Q6) | 04 |
-| AC-Q1: fórmula da contagem de golpes com 1 a menos que SPEC/referência/golden (ADR-015 proposta) | 01-01 |
 | Licenças Eigen, pocketfft, LTFAT/PHASERET | 07 |
 | Fases de Schroeder (fonte) | 02 |
 | Protocolo ABX (fonte) | 04 |

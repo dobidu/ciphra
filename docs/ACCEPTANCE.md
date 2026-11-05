@@ -4,7 +4,7 @@
 **Tolerâncias** seguem base 17 §2: nunca bit-exato entre plataformas; bit-exato só na mesma plataforma/flags.
 
 ## QUEDA
-- **AC-Q1 Forma fechada.** Given modo Plana, e ∈ {0,3; 0,8; 0,95}, L ∈ {0,25; 1; 2} s, fs ∈ {44,1; 48; 96} kHz, When o molde é agendado, Then cada golpe k ocorre em round(L(1−e^k)·fs) ± 1 amostra e o número de golpes é ⌊ln(Δt_min/(L(1−e)))/ln e⌋ + 1 (limitado a 256).
+- **AC-Q1 Forma fechada.** Given modo Plana, e ∈ {0,3; 0,8; 0,95}, L ∈ {0,25; 1; 2} s, fs ∈ {44,1; 48; 96} kHz, When o molde é agendado, Then cada golpe k ocorre em round(L(1−e^k)·fs) ± 1 amostra e o número de golpes é k_max + 1 = ⌊ln(Δt_min/(L(1−e)))/ln e⌋ + 2, limitado a [1, 256] (k_max = índice do último golpe, SPEC §3.1; corrigido pela ADR-015).
 - **AC-Q2 Independência de bloco.** Given qualquer configuração, When o mesmo trecho é processado em blocos de 1, 7, 64, 512 e 4096 amostras, Then a lista (offset absoluto, nota, velocity) do MIDI out é idêntica (base 17 §3, item 5).
 - **AC-Q3 Inversão.** Given Inverter = on e gatilho por nota em T, When o rolo toca, Then o último golpe cai em T + L ± 1 amostra e os intervalos são o espelho dos do rolo direto.
 - **AC-Q4 Quantização.** Given q = 1, Then todo golpe está numa posição de grade; Given q ∈ [0,1] qualquer, Then os golpes são estritamente crescentes e nenhum par dista menos que Δt_min.
