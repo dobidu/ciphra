@@ -106,6 +106,8 @@ Por análise dimensional, com geometria e velocidades adimensionais fixas, tempo
 - Variação por golpe (semente determinística por golpe): afinação ±`golpe.var_cents` (padrão 30) **por reamostragem**, início ±`golpe.var_inicio_ms`, passa-baixa de 1 polo TPT (base 10 §4) com corte ligado a v_k·Peso.
 - Correção ao documento de origem: reamostrar desloca altura **e** formantes juntos. Deslocamento de formantes independente exige envelope espectral (LPC/cepstro) e fica fora da v1 (ADR-005).
 - Aliasing: ±30 cents → razão de leitura ≤ 1,0175; a contribuição de alias da Hermite deve ser medida pela `aliasing-auditor` antes do M2 (sem número inventado aqui).
+  `[medido]` medida no plano 03-01 (`.paul/phases/03-golpe/03-01-ALIASING.md`) e mitigada no 03-02 com níveis por oitava da Amostra escolhidos no disparo (dobra ≤ −105,8 dBFS; perda de agudos em pitch-up pendente de escuta).
+- Mapeamento golpe → voz (ADR-016, 2026-11-06): corte fc = lp_base·2^(lp_vel·4·(u − 1)) com u da curva de velocity (§3.5 item 8); ganho = v·Peso·10^(golpe.ganho/20); início = atraso causal U[0, var_inicio_ms]; troca de Amostra com fade de 1 ms de todas as vozes antes de `atualizar()`.
 
 ## 4. TINTA — escrita oculta
 

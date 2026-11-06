@@ -6,7 +6,7 @@
 - Milestone: **M2** · Fase: **03-golpe** (1 de 2 no M2) · Planos: 03-01 (Hermite, Amostra, Voz, golpe_ref.py, auditoria de aliasing) → 03-02 (níveis por oitava, mitigação de aliasing) → 03-03 (PoolVozes, variação por golpe, mapeamento v·Peso, troca de Amostra, revisão RT da fase). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
 - Loop 03-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/03-golpe/03-01-SUMMARY.md`)
 - Loop 03-02: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/03-golpe/03-02-SUMMARY.md`; só Linux local, CI parado)
-- Loop 03-03: `PLAN ✓ (rascunho, ex-03-02; revisar contra os SUMMARYs 03-01/03-02) → APPLY ○ → UNIFY ○`
+- Loop 03-03: `PLAN ✓ (revisado; checkpoint resolvido: ADR-016) → APPLY 🔵 → UNIFY ○`
 - Progresso: M2 [███░░░░░░░] 33% (fase 03 com 2/3 planos)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
@@ -20,7 +20,7 @@
 
 ## Continuidade
 - Retomar por: `phases/03-golpe/03-02-SUMMARY.md` e `phases/03-golpe/03-03-PLAN.md`.
-- Branch atual: `paul/03-02` (a partir de `paul/03-01`; merge em `main` na transição da fase 03).
+- Branch atual: `paul/03-03` (a partir de `paul/03-01`; merge em `main` na transição da fase 03).
 
 ## Métricas
 | Plano | Duração | Tarefas |
@@ -35,7 +35,7 @@
 | 03-02 | ~1h30 | 2/2 (1 com preocupação: perda de agudos em pitch-up; CI não rodou) |
 
 ## Decisões acumuladas
-Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014, 015.
+Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014, 015, 016.
 
 | Decisão | Fase | Impacto |
 |---|---|---|
@@ -51,6 +51,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-06: issue 00-01 C2 fechada sem ADR: triplo buffer "o mais novo vence" vale para estado (Molde, ImageTable); fluxos usam FIFO SPSC | 02 | Sem mudança no AC |
 | 2026-11-06: aliasing do GOLPE — mitigar (Carlos): níveis por oitava pré-filtrados, escolhidos no disparo; fonte 2× se a memória permitir | 03-01 | Amostra vira estrutura de níveis no 03-02; limiar proposto: dobra ≤ −60 dBFS, SAR ≥ 40 dB até 10 kHz |
 | 2026-11-06: níveis por oitava a 8 × o corte, escolha pela dobra audível, AMOSTRA_MAX = 2^17 | 03-02 | Amostra ≈ 2,9 MB por slot; perda de agudos em pitch-up a escutar na fase 04 |
+| 2026-11-06: ADR-016 (Carlos): corte por oitavas na curva da velocity; ganho linear em v·Peso; início = atraso causal U[0, var]; troca de Amostra com fade de 1 ms e atualizar() com pool vazio | 03-03 | `TriploBuffer::temNovo()` em comum/; SPEC §3.6 atualizada |
 | 2026-11-06: ADR-014 mantida (fases pseudoaleatórias; Schroeder sem ganho de pico com imagem real) | 02-02 | ρ₂ com Schroeder (−0,05) a remedir com portador na fase 04 |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
@@ -83,7 +84,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | RT-07 (setColunasPorS/setGanho da TINTA no audio thread), RT-08 (troca de CHAVE: fade de 50 ms e salto de fase), RT-09 (reancoragem lazy com io nulo) | 05 |
 | Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
 | ✓ Fonte da Hermite de 4 pontos: Niemitalo 2001 §6.4, lida (FONTES) | 03 |
-| Lacunas da SPEC §3.6: fórmula do corte com v·Peso, ganho por golpe, semântica de "início ±", troca de Amostra com vozes ativas | 03 (03-03, checkpoint) |
+| ✓ Lacunas da SPEC §3.6 fechadas pela ADR-016 (Carlos, 2026-11-06) | 03 |
 | Perda de agudos em pitch-up pelos níveis de oitava (+12 st: −6 dB em 12 kHz): escuta; meia oitava se incomodar | 04 |
 | Molde Caos precisa vir ordenado por t da FUNDIÇÃO (senão agendarMolde vira O(K²)) | 04 |
 
