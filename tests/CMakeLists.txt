@@ -36,6 +36,7 @@ catch_discover_tests(ciphra_tests_tinta TEST_PREFIX "tinta." DISCOVERY_MODE PRE_
 add_executable(ciphra_tests_golpe
     test_golpe_voz.cpp
     test_golpe_rt.cpp
+    test_golpe_niveis.cpp
 )
 target_include_directories(ciphra_tests_golpe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ciphra_tests_golpe PRIVATE ciphra_core ciphra_warnings Catch2::Catch2WithMain)

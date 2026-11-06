@@ -1,6 +1,7 @@
 #include "Voz.h"
 
 #include "Hermite.h"
+#include "Niveis.h"
 
 #include <cmath>
 #include <numbers>
@@ -41,8 +42,15 @@ void Voz::disparar(const Amostra* amostra, const ParamsVoz& p) noexcept
         const double g = std::tan(std::numbers::pi * p_.corteHz / fs_);
         G_ = g / (1.0 + g);
     }
+    // Nível por oitava escolhido no disparo (plano 03-02; r fixo por golpe, SPEC §3.6): o menor
+    // nível cuja dobra fica fora da banda audível (Niveis.h). fs_L/fs_a é potência de 2 exata,
+    // então no caminho bruto passo = r.
+    nivel_ = nivelPara(p_.razao, fs_, amostra->nNiveis);
+    const Nivel& nv = amostra->niveis[static_cast<std::size_t>(nivel_)];
+    base_ = amostra->base(nivel_);
+    passo_ = p_.razao * (nv.fs / amostra->fs);
     s_ = 0.0;
-    limite_ = static_cast<double>(amostra->comprimento) + 1.0; // a partir daí os 4 pontos são zero
+    limite_ = static_cast<double>(nv.comprimento) + 1.0; // a partir daí os 4 pontos são zero
     k_ = 0;
     fadeRestante_ = 0;
     ativa_ = true;
@@ -58,8 +66,8 @@ void Voz::process(float* saida, int n) noexcept
 {
     if (!ativa_ || n <= 0)
         return;
-    const Amostra& a = *amostra_;
-    const double r = p_.razao;
+    const float* x0 = base_;
+    const double r = passo_;
     const double atraso = p_.atraso;
     const double F = static_cast<double>(fadeAmostras_);
 
@@ -88,7 +96,7 @@ void Voz::process(float* saida, int n) noexcept
         const double fl = std::floor(p);
         const int i = static_cast<int>(fl);
         const double eta = p - fl;
-        const double x = hermite4(a.x(i - 1), a.x(i), a.x(i + 1), a.x(i + 2), eta);
+        const double x = hermite4(x0[i - 1], x0[i], x0[i + 1], x0[i + 2], eta);
 
         double y = x;
         if (filtro_)

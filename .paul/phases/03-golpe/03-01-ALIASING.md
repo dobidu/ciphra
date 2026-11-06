@@ -117,3 +117,33 @@ Justificativa: o portador é ruído percussivo e a tinta fica entre −24 e 0 dB
   - Limiar com fonte psicoacústica (Zwicker & Fastl está na lista de leitura paga).
   - Medição com amostras reais de bateria (FUNDIÇÃO, fase 04).
   - Medição de B + C em conjunto.
+
+## 7. Depois da mitigação (plano 03-02) `[medido]`, 2026-11-06
+
+Implementação em C++: `src/core/golpe/Niveis.{h,cpp}` e `Voz::disparar`. Verificação: teste `golpe.AC-1: dobra ≤ −60 dBFS e SAR ≥ 40 dB com f0 e fe ≤ 10 kHz (C++, depois da mitigação)` em `tests/test_golpe_niveis.cpp`.
+- Mesma métrica da seção 2 (A), com uma diferença: Blackman-Harris de **16 384** pontos em vez de 32 768. Com AMOSTRA_MAX = 2^17, a amostra não cobre 32 768 saídas quando r = 4,35.
+- Grade: 3 combinações de taxa × 6 tons × 9 valores de cents = 162 casos.
+
+**Desenho final** (difere da variante B medida no §4):
+- **Taxas dos níveis:** nível 0 é a fonte 2× (C). Os níveis 1 a 3 são feitos a partir do nível 0, com taxa = 8 × o corte (2·fs_a, fs_a e fs_a/2).
+- **Por que não a variante B:** decimar como nela trazia de volta as imagens da Hermite perto do corte de cada nível (primeira medição do 03-02: SAR de 29 dB).
+- **Escolha do nível:** o menor nível cuja dobra cai fora da banda audível (r·fs·k_L ≤ fs − 20 kHz), e não ⌈log₂ r⌉.
+  - ⌈log₂ r⌉ cortava a banda já com +30 cents.
+  - Com a regra nova, +30 cents a 48/48 continua no nível 0.
+
+| Critério | Antes (Hermite pura, §3) | Depois (C++, níveis) |
+|---|---|---|
+| Pior componente dobrada na banda, tons com f0·ρ ≥ fs/2 | −0,0 dBFS (+12 st, 15 kHz) | **−105,8 dBFS** |
+| Pior SAR com f0 e fe ≤ 10 kHz | 26,4 dB (44,1/48, 10 kHz) | **46,5 dB** (44,1/48, 10 kHz, nível 0) |
+| 10 kHz, +30 cents, 48/48 | 29,0 dB | 48,9 dB |
+| 5 kHz, +30 cents, 48/48 | 48,9 dB | 67,6 dB |
+
+**O que ficou fora do critério (refinado neste plano, desvio D2 do 03-02):**
+- **Tons de f0 > 10 kHz lidos devagar** (pitch-down ou 44,1 → 48): as imagens da Hermite continuam em 28–37 dB de SAR.
+  - Exemplos: f0 = 19 kHz com −24 st, 32 dB; com 44,1 → 48 e −12 st, 28 dB.
+  - Baixar isso pediria nível 0 a 4× (memória 7,5×).
+- **Perda de agudos em pitch-up:** cada nível corta a fonte em fs_a/2^(L+1).
+  - +12 st a 48 kHz: −6 dB em 12 kHz na saída.
+  - +30 cents com 48 → 44,1: nível 1, −6 dB em ≈ 12,2 kHz.
+  - A tabela mostra os tons removidos: SAR baixo com "pico" ≤ −140 dBFS, ou seja, sinal e alias somem juntos.
+  - Pendente de escuta (fase 04). Níveis de meia oitava são a opção se a perda incomodar.
