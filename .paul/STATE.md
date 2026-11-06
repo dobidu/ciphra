@@ -1,14 +1,14 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-06 (fase 02 concluída e transição feita; M1 completo, gate a aprovar); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-06 (gate M1 aprovado; M2 iniciando pela fase 03); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
-- Milestone: **M1 completo** (fases 00, 01, 02) · **Gate M1 aguardando aprovação do Carlos** · Próximo marco: M2 (fase 03-golpe), só depois do gate
+- Milestone: **M2** · Fase: **03-golpe** (1 de 2 no M2) · a planejar. M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
-- Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). Gate M1: critérios cumpridos; aguarda aprovação do Carlos (e confirmação da issue 00-01 C2).
-- Próxima ação única: aprovar o gate M1 (registrar aqui) → `/paul:plan` da fase 03 (M2)
+- Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
+- Próxima ação única: `/paul:plan` da fase 03 (golpe)
 
 ## Git
 - Último commit da fase: `9938bad` feat(02-tinta) em `main` (fast-forward de `paul/02-02`). Branches `paul/02-01` e `paul/02-02` mantidos no remoto.
@@ -41,6 +41,8 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-05: AC-Q2 sem descarte e com BPM constante | 01-02 | Degrau de BPM e descarte testados no AC-Q7/R3a |
 | 2026-11-05: fasor da TINTA em double, renormalizado por bloco (float −46,9 dB) | 02-01 | Custo 0,7 ns/linha/amostra |
 | 2026-11-05: Nyquist da CHAVE = f_{R−1} + δ/2 < fs/2 | 02-01 | UI recusa CHAVE com código AcimaDeNyquist |
+| 2026-11-06: gate M1 aprovado (Carlos) | 02 | M2 liberado |
+| 2026-11-06: issue 00-01 C2 fechada sem ADR: triplo buffer "o mais novo vence" vale para estado (Molde, ImageTable); fluxos usam FIFO SPSC | 02 | Sem mudança no AC |
 | 2026-11-06: ADR-014 mantida (fases pseudoaleatórias; Schroeder sem ganho de pico com imagem real) | 02-02 | ρ₂ com Schroeder (−0,05) a remedir com portador na fase 04 |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
@@ -76,6 +78,5 @@ Nenhum.
 ## Issues adiadas
 | Issue | Origem | Esforço | Revisitar |
 |---|---|---|---|
-| AC-2 "sem perda" × triplo buffer: decisão proposta no 02-02-RT-REPORT (fechar sem ADR; estado, não fluxo) | 00-01 C2 | S | Confirmar no gate M1 |
 | Contagem de alocações em builds com sanitizer | 00-01 C1 | S | Fase 06 |
 | `TriploBuffer::prepare` como contrato (RT-02; RT-03 fechado na fase 01) | 00-01 revisão RT | S | Fase 05 (adaptador) |
