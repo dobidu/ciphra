@@ -19,6 +19,7 @@
 - **AC-4:** 0 alocações em 3400 blocos × 3 fs com 4 vozes (disparos, fins, fades; Amostra por TriploBuffer); `static_assert(noexcept)` de process/disparar/soltar; n ≤ 0 e saída nula (o tempo anda; saída igual à contínua).
 - **Custo:** 5,6 ns/amostra por voz (Hermite + 1 polo).
 - **Golden:** `--check` 32 arquivos, 0 divergências.
+- **CI:** run 42177885660 (`cb2b0ee`, inclui o código de `e37a8c2`; os runs anteriores foram cancelados pelo push seguinte), success: ubuntu 65/65 e `--check` 32 arquivos com 0 divergências; macOS 65/65; TSan 65/65; clap-spike falha informativa, como esperado.
 
 ## Revisão RT da Voz (skill `rt-safety-reviewer`, tarefa 2)
 
