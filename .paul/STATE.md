@@ -1,23 +1,22 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-06 (APPLY do 02-02; antes: 02-01 fechado com UNIFY; antes: fase 01 concluída, UI/UX importada em `docs/ui/`); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-06 (fase 02 concluída e transição feita; M1 completo, gate a aprovar); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
-- Milestone: **M1** · Fase: **02-tinta** (3 de 3 no M1) · Planos: 02-01 (Chave, ImageTable, Colunas, BancoOsc, Positivo; AC-T1, T3) → 02-02 (ρ em C++, AC-T2, fases de Schroeder, revisão RT da fase, gate M1)
+- Milestone: **M1 completo** (fases 00, 01, 02) · **Gate M1 aguardando aprovação do Carlos** · Próximo marco: M2 (fase 03-golpe), só depois do gate
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
-- Loop 02-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/02-tinta/02-01-SUMMARY.md`; AC-T1 e AC-T3 verdes, −130,1 dB)
-- Loop 02-02: `PLAN ✓ (revisado 2026-11-06) → APPLY ✓ → UNIFY ○` (APPLY-LOG e RT-REPORT em `phases/02-tinta/`)
-- Progresso: M1 [████████░░] 83% (fases 00 e 01 completas; fase 02 com 1/2 planos)
-- Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). Gate M1 aguarda aprovação do Carlos na transição da fase 02.
-- Próxima ação única: `/paul:unify .paul/phases/02-tinta/02-02-PLAN.md`
+- Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
+- Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
+- Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). Gate M1: critérios cumpridos; aguarda aprovação do Carlos (e confirmação da issue 00-01 C2).
+- Próxima ação única: aprovar o gate M1 (registrar aqui) → `/paul:plan` da fase 03 (M2)
 
 ## Git
-- Último commit da fase: `c46b4c5` feat(01-queda) em `main` (fast-forward de `paul/01-02`). Branches `paul/01-01` e `paul/01-02` mantidos no remoto.
-- Fase anterior: `de0ae24` feat(00-fundacao).
+- Último commit da fase: feat(02-tinta) em `main` (fast-forward de `paul/02-02`; hash na seção abaixo, preenchida depois do commit). Branches `paul/02-01` e `paul/02-02` mantidos no remoto.
+- Fases anteriores: `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/02-tinta/02-02-APPLY-LOG.md`.
-- Branch atual: `paul/02-02` (merge em `main` só na transição da fase 02, como na fase 01).
+- Retomar por: `phases/02-tinta/02-02-RT-REPORT.md` (checklist do gate M1) e `ROADMAP.md`.
+- Branch atual: `main`.
 
 ## Métricas
 | Plano | Duração | Tarefas |
@@ -27,6 +26,7 @@
 | 01-01 | ~1h | 3/3 (1 checkpoint ADR-015) |
 | 01-02 | ~45 min de APPLY + revisão do plano | 3/3 (RT-04 corrigido no APPLY; 2 execuções de CI) |
 | 02-01 | ~2h (APPLY + CI) | 3/3 (2 desvios de limite do plano, D1/D2; 1 execução de CI) |
+| 02-02 | ~1h30 | 3/3 (1 checkpoint: ADR-014 mantida; 1 execução de CI) |
 
 ## Decisões acumuladas
 Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014, 015.
