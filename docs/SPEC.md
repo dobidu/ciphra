@@ -130,13 +130,13 @@ Para a janela de Hann o lóbulo principal tem 4 bins de largura (base 10 §8). C
 Modular a amplitude de uma linha cria bandas laterais a ±(frequência de modulação). Para não criar linhas fantasmas entre fileiras vizinhas na CHAVE, a banda de todo envelope que multiplica a tinta deve ficar abaixo de δ/2:
 - taxa de colunas c ≤ δ/2 (padrão c = 2 col/s com δ = 11,72 Hz);
 - transição entre colunas em cosseno elevado;
-- envelope do PINCEL/VÉU passa por passa-baixa de 2.ª ordem com corte ≤ δ/4.
+- envelope do PINCEL/VÉU passa por passa-baixa de 2.ª ordem com corte ≤ δ/4. Em tempo real (ADR-018): E_rápido = √LP_{δ/4}{BP_banda(x)²}, E_lento = √LP_{0,1 Hz}{·}, env do VÉU = (1 − p)·E_lento + p·E_rápido (PINCEL p), detector Butterworth de 4.ª ordem causal sobre [f_0, f_{R−1}].
 
 Custo de projeto: uma imagem de 64 colunas a 2 col/s dura 32 s.
 
 ### 4.4 Modos de escrita
 
-**Positivo** (proposta original): y[n] = x[n] + G[n]·Σ_r a_r[n]·sin(2π·f_r·n/fs + φ_r), banco de osciladores em quadratura (rotação de fasor, renormalização por bloco). G(t) do VÉU: G = E_banda(portador)·10^(SMR/20)/RMS_tinta. Fases φ_r pseudoaleatórias com semente, para evitar que R linhas igualmente espaçadas em fase somem um trem de pulsos de período 1/δ. Comparação com fases de Schroeder feita: no Positivo vale a ADR-014 (sem ganho de fator de crista com imagem real); na Substituição vale a ADR-017 (Schroeder φ_r = −π·r(r−1)/R; ρ₂ −0,073 sob portador, plano 04-02). As fases são **por modo**: a ImageTable leva as fases de semente (Positivo); a Substituição calcula as de Schroeder a partir de R (plano 04-03).
+**Positivo** (proposta original): y[n] = x[n] + G[n]·Σ_r a_r[n]·sin(2π·f_r·n/fs + φ_r), banco de osciladores em quadratura (rotação de fasor, renormalização por bloco). G(t) do VÉU: G = E_banda(portador)·10^(SMR/20)/RMS_tinta, com E_banda = env do PINCEL (§4.3) e RMS_tinta global, calculado na construção da ImageTable (ADR-018). Fases φ_r pseudoaleatórias com semente, para evitar que R linhas igualmente espaçadas em fase somem um trem de pulsos de período 1/δ. Comparação com fases de Schroeder feita: no Positivo vale a ADR-014 (sem ganho de fator de crista com imagem real); na Substituição vale a ADR-017 (Schroeder φ_r = −π·r(r−1)/R; ρ₂ −0,073 sob portador, plano 04-02). As fases são **por modo**: a ImageTable leva as fases de semente (Positivo); a Substituição calcula as de Schroeder a partir de R (plano 04-03).
 
 **Entalhe:** y[n] = x[n] − Σ_r E_r[n]·BP_r(x)[n]. Nenhuma energia somada; a imagem aparece escura sobre o ruído.
 

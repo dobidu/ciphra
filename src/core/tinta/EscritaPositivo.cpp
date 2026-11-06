@@ -13,6 +13,7 @@ void EscritaPositivo::prepare(double fs, int maxBlock, int nCanais)
     nCanais_ = std::max(0, nCanais);
     trabalho_ = std::make_unique<double[]>(static_cast<std::size_t>(std::max(1, maxBlock_)));
     linhasBanco_ = 0; // força reconfigurar o banco com o fs novo
+    detLo_ = detHi_ = detDelta_ = 0.0;
     reset();
 }
 
@@ -20,6 +21,7 @@ void EscritaPositivo::reset() noexcept
 {
     n_ = 0;
     env_.invalidar();
+    det_.reset();
     if (linhasBanco_ > 0)
         banco_.reancorar(0);
 }
@@ -34,9 +36,37 @@ bool EscritaPositivo::setColunasPorS(double c) noexcept
     return true;
 }
 
+bool EscritaPositivo::setVeu(double smrDb) noexcept
+{
+    if (!(smrDb >= -36.0) || smrDb > 6.0) // PARAMS tinta.veu
+        return false;
+    smrLin_ = std::pow(10.0, smrDb / 20.0);
+    return true;
+}
+
+bool EscritaPositivo::setPincel(double p) noexcept
+{
+    if (!(p >= 0.0) || p > 1.0) // PARAMS tinta.pincel
+        return false;
+    pincel_ = p;
+    return true;
+}
+
 void EscritaPositivo::aplicarTabela(const ImageTable& t) noexcept
 {
     env_.invalidar(); // amplitudes podem ter mudado: recalcula os pontos de controle
+    // Detector do VÉU na banda da imagem (só muda se a banda mudar; projeto sem alocação).
+    if (t.linhas > 0 && (t.freq[0] != detLo_ || t.freq[t.linhas - 1] != detHi_ || t.delta != detDelta_))
+    {
+        if (det_.configurar(t.freq[0], t.freq[t.linhas - 1], t.delta, fs_))
+        {
+            detLo_ = t.freq[0];
+            detHi_ = t.freq[t.linhas - 1];
+            detDelta_ = t.delta;
+        }
+        else
+            detLo_ = detHi_ = detDelta_ = 0.0;
+    }
     bool mesma = t.linhas == linhasBanco_;
     for (int r = 0; mesma && r < t.linhas; ++r)
         mesma = t.freq[r] == freqBanco_[r] && t.fase[r] == faseBanco_[r];
@@ -85,15 +115,53 @@ void EscritaPositivo::process(float* const* io, int nCanais, int n) noexcept
     }
     banco_.renormalizar();
 
-    const double escala = ganho_ / std::sqrt(static_cast<double>(t->linhas)); // 1/√R, tinta_ref
+    const double invRaizR = 1.0 / std::sqrt(static_cast<double>(t->linhas)); // 1/√R, tinta_ref
     const int nc = std::min(nCanais, nCanais_);
-    for (int ch = 0; ch < nc; ++ch)
+    if (veu_)
     {
-        float* x = io[ch];
-        if (x == nullptr)
-            continue;
-        for (int k = 0; k < n; ++k)
-            x[k] += static_cast<float>(escala * buf[k]);
+        // VÉU (ADR-018): G[n] do detector sobre a média dos canais de entrada, antes de somar a tinta.
+        int ativos = 0;
+        for (int ch = 0; ch < nc; ++ch)
+            ativos += io[ch] != nullptr ? 1 : 0;
+        const bool pronto = det_.configurado() && t->rmsTinta > 0.0 && ativos > 0;
+        const double k = pronto ? smrLin_ / t->rmsTinta * invRaizR : 0.0;
+        const double invAtivos = ativos > 0 ? 1.0 / ativos : 0.0;
+        for (int i2 = 0; i2 < n; ++i2)
+        {
+            double xm = 0.0;
+            for (int ch = 0; ch < nc; ++ch)
+                if (io[ch] != nullptr)
+                    xm += io[ch][i2];
+            double g = 0.0;
+            if (pronto)
+            {
+                det_.amostra(xm * invAtivos);
+                g = ((1.0 - pincel_) * det_.eLento() + pincel_ * det_.eRapido()) * k;
+            }
+            buf[i2] *= g;
+        }
+        if (pronto)
+            det_.limparEstadosPequenos();
+        for (int ch = 0; ch < nc; ++ch)
+        {
+            float* x = io[ch];
+            if (x == nullptr)
+                continue;
+            for (int kk = 0; kk < n; ++kk)
+                x[kk] = static_cast<float>(static_cast<double>(x[kk]) + buf[kk]);
+        }
+    }
+    else
+    {
+        const double escala = ganho_ * invRaizR;
+        for (int ch = 0; ch < nc; ++ch)
+        {
+            float* x = io[ch];
+            if (x == nullptr)
+                continue;
+            for (int k = 0; k < n; ++k)
+                x[k] += static_cast<float>(escala * buf[k]);
+        }
     }
     n_ += n;
 }

@@ -33,6 +33,7 @@ import queda_ref  # noqa: E402
 import tinta_ref  # noqa: E402
 import golpe_ref  # noqa: E402
 import bancobp_ref  # noqa: E402
+import veu_ref  # noqa: E402
 
 RAIZ = os.path.dirname(AQUI)
 DESTINO = os.path.join(RAIZ, "tests", "golden")
@@ -45,6 +46,8 @@ TOL_EXATA = {"exato": True}
 TOL_GOLPE = {"rms_relativo_db": -100.0, "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"}
 TOL_ENTALHE = {"rms_relativo_db": -100.0, "status": "plano 04-01 (AC-2)"}
 TOL_SUBSTITUICAO = {"rms_relativo_db": -100.0, "status": "plano 04-02 (AC-2)"}
+TOL_VEU = {"rms_relativo_db": -100.0, "status": "plano 04-03 (AC-2)"}
+TOL_SOS = {"valor_abs": 1e-12}
 TOL_PORTADOR = {"rms_relativo_db": -140.0, "status": "entrada sintética; só arredondamento de float32"}
 TOL_GOLPE_AMOSTRA = {"rms_relativo_db": -140.0, "status": "entrada sintética; só arredondamento de float32"}
 
@@ -172,6 +175,25 @@ def gerar():
                 "imagem": "rosto(64)"}
     saidas.append((f"tinta_substituicao_rosto64_c2_B4_0a{int(RECORTE_S)}s.f32", yS.astype("<f4").tobytes(),
                    f"f32 mono, {FS} Hz, {n16} amostras", TOL_SUBSTITUICAO, origem_s))
+
+    # ---- TINTA: VÉU causal e PINCEL no Positivo (SPEC §4.3, §4.4; ADR-018; plano 04-03)
+    CPS_VEU, SMR_VEU, P_VEU = 4.0, -12.0, 0.5
+    tinta_v, freqs_v, dur_v = tinta_ref.tinta(rosto, FS, N1, M, F_LO, cols_por_s=CPS_VEU, seed=SEMENTE_FASE)
+    nv = min(n16, tinta_v.size)
+    yV = veu_ref.positivo_veu(car32[:nv], FS, freqs_v, tinta_v[:nv], rosto[::-1, :], SMR_VEU, P_VEU)
+    origem_v = {"funcao": "veu_ref.positivo_veu", "params": {"fs": FS, "n1": N1, "m": M, "f_lo": F_LO,
+                "cols_por_s": CPS_VEU, "smr_db": SMR_VEU, "p": P_VEU, "seed": SEMENTE_FASE,
+                "fc_lento_Hz": veu_ref.FC_LENTO},
+                "entrada": f"tinta_portador_0a{int(2 * RECORTE_S)}s.f32 [0, {nv}) (float32)", "imagem": "rosto(64)",
+                "rms_tinta": veu_ref.rms_tinta_analitico(rosto[::-1, :])}
+    saidas.append((f"tinta_veu_rosto64_c4_smr-12_p05_0a{int(RECORTE_S)}s.f32", yV.astype("<f4").tobytes(),
+                   f"f32 mono, {FS} Hz, {nv} amostras", TOL_VEU, origem_v))
+    # SOS do detector do VÉU (scipy.signal.butter(4, banda)) para o teste do DetectorBanda em C++.
+    corpo_sos = {"banda_Hz": [float(freqs_v[0]), float(freqs_v[-1])],
+                 "sos": {str(fsx): veu_ref.sos_detector(freqs_v, fsx).tolist() for fsx in (44100, 48000, 96000)}}
+    origem_sos = {"funcao": "veu_ref.sos_detector", "params": {"fs": [44100, 48000, 96000]}}
+    corpo_sos["origem"] = origem_sos
+    saidas.append(("tinta_veu_detector_sos.json", _json_bytes(corpo_sos), "json", TOL_SOS, origem_sos))
     return saidas
 
 

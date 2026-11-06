@@ -808,6 +808,52 @@
     "rms_relativo_db": -100.0,
     "status": "plano 04-02 (AC-2)"
    }
+  },
+  {
+   "arquivo": "tinta_veu_rosto64_c4_smr-12_p05_0a16s.f32",
+   "bytes": 3072000,
+   "formato": "f32 mono, 48000 Hz, 768000 amostras",
+   "origem": {
+    "entrada": "tinta_portador_0a32s.f32 [0, 768000) (float32)",
+    "funcao": "veu_ref.positivo_veu",
+    "imagem": "rosto(64)",
+    "params": {
+     "cols_por_s": 4.0,
+     "f_lo": 3000.0,
+     "fc_lento_Hz": 0.1,
+     "fs": 48000,
+     "m": 4,
+     "n1": 16384,
+     "p": 0.5,
+     "seed": 7,
+     "smr_db": -12.0
+    },
+    "rms_tinta": 0.34268300311658295
+   },
+   "sha256": "34dc87706e8ec4ee2834c69fd8fe34658149159e68459d34f9a65397bfe45d24",
+   "tolerancia": {
+    "rms_relativo_db": -100.0,
+    "status": "plano 04-03 (AC-2)"
+   }
+  },
+  {
+   "arquivo": "tinta_veu_detector_sos.json",
+   "bytes": 1534,
+   "formato": "json",
+   "origem": {
+    "funcao": "veu_ref.sos_detector",
+    "params": {
+     "fs": [
+      44100,
+      48000,
+      96000
+     ]
+    }
+   },
+   "sha256": "c9299c4ec6248a0cde224ea1004fdaa1fe82d5351808b47be1862076824779ef",
+   "tolerancia": {
+    "valor_abs": 1e-12
+   }
   }
  ],
  "gerador": "reference/gen_golden.py",
@@ -816,5 +862,5 @@
  "nota_03_01": "golpe_* adicionados pelo plano 03-01; queda_caos_* restaurados do HEAD (o venv muda o último dígito, dentro da tolerância; ver D3 do 02-01)",
  "nota_04_01": "tinta_portador_* e tinta_entalhe_* adicionados pelo plano 04-01; queda_caos_* restaurados do HEAD (ver D3 do 02-01)",
  "nota_04_02": "Plano 04-02: tinta_portador_0a16s.f32 substituído por tinta_portador_0a32s.f32 (os 16 s iniciais são os mesmos; AC-T4 precisa de 32 s); novo tinta_substituicao_rosto64_c2_B4_0a16s.f32. queda_caos_* mantidos de HEAD (regeneração muda ~1e-14; ver nota_04_01).",
- "nota_04_03": "Plano 04-03: tinta_substituicao_* regenerado com fases de Schroeder (ADR-017). queda_caos_* mantidos de HEAD."
+ "nota_04_03": "Plano 04-03: tinta_substituicao_* regenerado com fases de Schroeder (ADR-017); novos tinta_veu_rosto64_c4_smr-12_p05_0a16s.f32 e tinta_veu_detector_sos.json (ADR-018). queda_caos_* mantidos de HEAD."
 }

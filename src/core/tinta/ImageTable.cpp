@@ -41,6 +41,22 @@ bool construir(const float* img, int R, int C, Brilho brilho, const Chave& chave
             saida.a[static_cast<std::size_t>(c) * R_MAX + r] = static_cast<float>(A);
         }
     }
+    // RMS global da tinta Σ_r env_r·sin(·)/√R (VÉU, ADR-018; veu_ref.rms_tinta_analitico): média de env_r²
+    // com o envelope em cosseno elevado (Colunas.h) = meias colunas das pontas + (3/8)(a² + b²) + (1/4)·a·b por
+    // transição, dividida por C; independente de c.
+    double soma = 0.0;
+    for (int r = 0; r < R; ++r)
+    {
+        const double a0 = saida.amp(0, r), aU = saida.amp(C - 1, r);
+        double s = 0.5 * a0 * a0 + 0.5 * aU * aU;
+        for (int c = 0; c + 1 < C; ++c)
+        {
+            const double a = saida.amp(c, r), b = saida.amp(c + 1, r);
+            s += 0.375 * (a * a + b * b) + 0.25 * a * b;
+        }
+        soma += s / C;
+    }
+    saida.rmsTinta = std::sqrt(soma / (2.0 * R));
     return true;
 }
 

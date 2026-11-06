@@ -10,6 +10,7 @@ add_library(ciphra_core STATIC
     tinta/BancoBP.cpp
     tinta/EscritaEntalhe.cpp
     tinta/EscritaSubstituicao.cpp
+    tinta/DetectorBanda.cpp
     golpe/Voz.cpp
     golpe/Niveis.cpp
     golpe/PoolVozes.cpp

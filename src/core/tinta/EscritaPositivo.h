@@ -2,6 +2,7 @@
 
 #include "BancoOsc.h"
 #include "Colunas.h"
+#include "DetectorBanda.h"
 #include "EnvelopeColunas.h"
 #include "ImageTable.h"
 #include "comum/TriploBuffer.h"
@@ -13,10 +14,13 @@
 namespace ciphra::tinta
 {
 
-// Modo de escrita Positivo (SPEC §4.4), sem VÉU nem PINCEL (fase 04):
-//   y[n] = x[n] + G·(1/√R)·Σ_r env_r[n]·sin(2π·f_r·n/fs + φ_r)
-// A escala 1/√R é a de tinta_ref.tinta. Soma a mesma tinta em todos os canais (in-place).
-// Plano 02-01. Detalhes, equações e tabela equação → linha: README-Tinta.md.
+// Modo de escrita Positivo (SPEC §4.4):
+//   y[n] = x[n] + G[n]·(1/√R)·Σ_r env_r[n]·sin(2π·f_r·n/fs + φ_r)
+// A escala 1/√R é a de tinta_ref.tinta. Soma a mesma tinta em todos os canais (in-place). Plano 02-01.
+// G: constante (setGanho) com o VÉU desligado; com o VÉU ligado (plano 04-03, ADR-018),
+//   G[n] = env[n]·10^(SMR/20)/RMS_tinta, env = (1 − p)·E_lento + p·E_rápido (PINCEL p), detector sobre a média
+//   dos canais de entrada (DetectorBanda), RMS_tinta da ImageTable. Oráculo: reference/veu_ref.positivo_veu.
+// Detalhes, equações e tabela equação → linha: README-Tinta.md.
 class EscritaPositivo
 {
 public:
@@ -35,12 +39,19 @@ public:
     // No process, c ainda é limitado a δ/2 da tabela atual (SPEC §4.3, "limite superior imposto").
     bool setColunasPorS(double c) noexcept;
     void setGanho(double g) noexcept { ganho_ = g; }
+    // VÉU (ADR-018). Desligado por padrão (G = setGanho, como no 02-01); a Escrita liga.
+    void ligarVeu(bool ligado) noexcept { veu_ = ligado; }
+    // SMR em dB, PARAMS tinta.veu: −36..+6; fora disso é recusado.
+    bool setVeu(double smrDb) noexcept;
+    // PINCEL p, PARAMS tinta.pincel: 0..1; fora disso é recusado.
+    bool setPincel(double p) noexcept;
 
     // Audio thread. io[ch] pode ser nulo (canal pulado); io nulo ou n = 0 só avança o tempo.
     void process(float* const* io, int nCanais, int n) noexcept;
 
     std::int64_t amostraAtual() const noexcept { return n_; }
     const BancoOsc& banco() const noexcept { return banco_; }
+    const DetectorBanda& detector() const noexcept { return det_; }
 
 private:
     void aplicarTabela(const ImageTable& t) noexcept;
@@ -49,7 +60,12 @@ private:
     int maxBlock_ = 0;
     int nCanais_ = 0;
     double c_ = 2.0;     // tinta.colunas_por_s (ADR-009)
-    double ganho_ = 1.0; // G (VÉU na fase 04)
+    double ganho_ = 1.0; // G com o VÉU desligado
+    bool veu_ = false;
+    double smrLin_ = 0.25118864315095801; // 10^(−12/20), PARAMS tinta.veu padrão
+    double pincel_ = 0.0;                 // PARAMS tinta.pincel padrão
+    DetectorBanda det_;
+    double detLo_ = 0.0, detHi_ = 0.0, detDelta_ = 0.0; // banda que configurou o detector
     std::int64_t n_ = 0; // amostra absoluta desde o reset
 
     comum::TriploBuffer<ImageTable>* imagens_ = nullptr;
