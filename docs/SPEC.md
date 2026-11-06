@@ -136,11 +136,11 @@ Custo de projeto: uma imagem de 64 colunas a 2 col/s dura 32 s.
 
 ### 4.4 Modos de escrita
 
-**Positivo** (proposta original): y[n] = x[n] + G[n]·Σ_r a_r[n]·sin(2π·f_r·n/fs + φ_r), banco de osciladores em quadratura (rotação de fasor, renormalização por bloco). G(t) do VÉU: G = E_banda(portador)·10^(SMR/20)/RMS_tinta. Fases φ_r pseudoaleatórias com semente, para evitar que R linhas igualmente espaçadas em fase somem um trem de pulsos de período 1/δ. **[pendente]** comparar com fases de Schroeder (baixo fator de crista) — fonte a ler.
+**Positivo** (proposta original): y[n] = x[n] + G[n]·Σ_r a_r[n]·sin(2π·f_r·n/fs + φ_r), banco de osciladores em quadratura (rotação de fasor, renormalização por bloco). G(t) do VÉU: G = E_banda(portador)·10^(SMR/20)/RMS_tinta. Fases φ_r pseudoaleatórias com semente, para evitar que R linhas igualmente espaçadas em fase somem um trem de pulsos de período 1/δ. Comparação com fases de Schroeder feita: no Positivo vale a ADR-014 (sem ganho de fator de crista com imagem real); na Substituição vale a ADR-017 (Schroeder φ_r = −π·r(r−1)/R; ρ₂ −0,073 sob portador, plano 04-02).
 
 **Entalhe:** y[n] = x[n] − Σ_r E_r[n]·BP_r(x)[n]. Nenhuma energia somada; a imagem aparece escura sobre o ruído.
 
-**Substituição:** y[n] = x[n] − Σ_r BP_r(x)[n] + √2·Ē[n]·Σ_r E_r[n]·sin(2π·f_r·n/fs + φ_r), com Ē(t) = envelope RMS médio das saídas BP_r (passa-baixa ≤ δ/4). A tinta ocupa o lugar do portador nas próprias faixas estreitas.
+**Substituição:** y[n] = x[n] − Σ_r BP_r(x)[n] + √2·Ē[n]·Σ_r E_r[n]·sin(2π·f_r·n/fs + φ_r), com Ē(t) = envelope RMS médio das saídas BP_r (passa-baixa ≤ δ/4). Em tempo real a LP é **causal** (Butterworth de 2.ª ordem em δ/4, SVF TPT; plano 04-02); a referência usava filtfilt, irrealizável no audio thread (custo medido: ρ₁ −0,002, ρ₂ −0,010). A tinta ocupa o lugar do portador nas próprias faixas estreitas.
 
 BP_r: passa-banda de 2.ª ordem centrado em f_r com banda B (padrão 4 Hz; B ≥ fs/N1 e B ≤ δ/2). Em produção: SVF TPT (base 10 §5) em **double** — Q = f_r/B chega a ~930 na banda padrão (base 13 §6 sobre precisão; base 20 D2 sobre denormais).
 

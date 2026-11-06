@@ -1,24 +1,24 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-06 (APPLY do 04-02: Substituição, AC-T4 verde no C++; CI do GitHub parado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-06 (UNIFY do 04-02: Substituição, AC-T4 verde no C++, ADR-017; CI do GitHub parado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
 - Milestone: **M2** · Fase: **04-acoplamentos** (2 de 2 no M2) · Planos: 04-01 (banco BP SVF TPT, Entalhe, AC-RT4) → 04-02 (Substituição, AC-T4, AC-T6) → 04-03 (VÉU, PINCEL, troca de modo) → 04-04 (Caos + MESA, AC-Q5, Q6) → 04-05 (FUNDIÇÃO, RT da fase, preparo do AC-E1).
-- Loop 04-02: `PLAN ✓ → APPLY ✓ → UNIFY ○` (APPLY-LOG em `phases/04-acoplamentos/04-02-APPLY-LOG.md`; Linux 93/93, TSan local 93/93) (Substituição com Ē causal, AC-T4, AC-T6, Schroeder sob portador). 04-01 ✓ (SUMMARY em `phases/04-acoplamentos/04-01-SUMMARY.md`; evidência só local). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
+- Loop 04-02: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/04-acoplamentos/04-02-SUMMARY.md`; Linux 93/93, TSan local 93/93). Próximo: 04-03 (Substituição com Ē causal, AC-T4, AC-T6, Schroeder sob portador). 04-01 ✓ (SUMMARY em `phases/04-acoplamentos/04-01-SUMMARY.md`; evidência só local). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
-- Progresso: M2 [██████░░░░] 60% (fase 03 completa; fase 04: 1/5 planos)
+- Progresso: M2 [███████░░░] 70% (fase 03 completa; fase 04: 2/5 planos; AC-T4 verde)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: `/paul:unify .paul/phases/04-acoplamentos/04-02-PLAN.md`; destravar o CI (Carlos: Settings → Billing → Actions)
+- Próxima ação única: `/paul:plan` do 04-03 (VÉU, PINCEL, troca de modo com fade, fases de Schroeder pela ADR-017); destravar o CI (Carlos: Settings → Billing → Actions)
 
 ## Git
 - Último commit da fase: `d80aa3a` feat(03-golpe) em `main` (fast-forward de `paul/03-03`, sem CI). Branches `paul/03-01`, `paul/03-02` e `paul/03-03` mantidos no remoto.
 - Fases anteriores: `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/04-acoplamentos/04-02-APPLY-LOG.md`.
+- Retomar por: `phases/04-acoplamentos/04-02-SUMMARY.md`.
 - Branch atual: `paul/04-02` (a partir de `paul/04-01`).
 
 ## Métricas
@@ -34,9 +34,10 @@
 | 03-02 | ~1h30 | 2/2 (1 com preocupação: perda de agudos em pitch-up; CI não rodou) |
 | 03-03 | ~2h | 3/3 (checkpoint ADR-016; emenda RT-12; TSan local; CI não rodou) |
 | 04-01 | ~2h | 2/2 (desvios D1–D6 de critério e método; TSan local; CI não rodou) |
+| 04-02 | ~1h30 | 2/2 (1 preocupação: realimentação externa; 2 decisões no UNIFY; CI não rodou) |
 
 ## Decisões acumuladas
-Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014, 015, 016.
+Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017.
 
 | Decisão | Fase | Impacto |
 |---|---|---|
@@ -57,6 +58,8 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-06: ADR-014 mantida (fases pseudoaleatórias; Schroeder sem ganho de pico com imagem real) | 02-02 | ρ₂ com Schroeder (−0,05) a remedir com portador na fase 04 |
 | 2026-11-06: BP com Q = f_r/B (banda do protótipo analógico; a bilinear alarga até 4,7 %); anti-denormal por limiar 1e-30 por bloco; AC-RT4 julgado por contagem de subnormais | 04-01 | Substituição (04-02) herda o banco; tempo de bloco só no AC-P1 |
 | 2026-11-06: Ē da Substituição causal (sosfilt de butter(2, δ/4)); filtfilt da referência não é realizável. [medido] causal ρ₁ 0,807 / ρ₂ 0,442 / ΔE −2,11 dB × filtfilt 0,810 / 0,452 / −2,12 | 04-02 (plano) | Oráculo causal novo; AC-T4 julgado no C++ |
+| 2026-11-06: ADR-017 (Carlos): fases de Schroeder φ_r = −π·r(r−1)/R no modo Substituição (ρ₂ 0,442 → 0,369 sob portador, ρ₁ igual); ADR-014 segue no Positivo | 04-02 | Fases da ImageTable por modo; golden da Substituição regenerado no 04-03 |
+| 2026-11-06: realimentação externa da Substituição diverge → teto de Ē relativo à energia de entrada na banda (Carlos) | 04-02 | Plano na fase 05 |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
 ## Decisões pendentes (Carlos)
@@ -79,7 +82,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | Moldes Caos do oráculo não monotônicos em e_base (revisar antes de AC-Q5/Q6) | 04 |
 | Licenças Eigen, pocketfft, LTFAT/PHASERET | 07 |
 | ✓ Fases de Schroeder: fórmula por fontes secundárias (FONTES); texto integral de Schroeder 1970 não lido (paywall). ADR-014 mantida | 02 |
-| ✓ ρ₂ com fases de Schroeder sob portador: 0,369 contra 0,442 (−0,073), ρ₁ igual (04-02). Decisão do Carlos: manter ADR-014 ou nova ADR | 04 |
+| ✓ ρ₂ com fases de Schroeder sob portador: 0,369 contra 0,442 (−0,073), ρ₁ igual (04-02) → ADR-017 aceita; implementar no 04-03 | 04 |
 | Protocolo ABX (fonte) | 04 |
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
 | Nota MIDI dos golpes de gatilho Transporte (`NOTA_TRANSPORTE = 36` provisória) e BPM sem host (120) — lacunas da SPEC §3.5 | 05 |
@@ -87,7 +90,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | RT-10 (estado do 1 polo subnormal em cauda longa: FTZ no adaptador); RT-11 fechado (ADR-016); RT-12 fechado (emenda da ADR-016: descarta golpes durante a troca); RT-13 (setParametros/ligarAmostras do pool no audio thread) | 03/05 |
 | RT-07 (setColunasPorS/setGanho da TINTA no audio thread), RT-08 (troca de CHAVE: fade de 50 ms e salto de fase), RT-09 (reancoragem lazy com io nulo) | 05 |
 | RT-14 (setColunasPorS/setBanda do Entalhe e da Substituição no audio thread), RT-15 (troca de linhas/fases/B/δ zera BP e LP e reancora fasores: fade de 50 ms) | 05 |
-| Substituição com realimentação externa diverge (ganho de laço > 1 na banda; 04-02 C1): teto de Ē ou documentar | 05 |
+| Substituição com realimentação externa diverge (04-02 C1): teto de Ē relativo à energia de entrada na banda (decidido pelo Carlos); fonte ou medição no plano | 05 |
 | Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
 | ✓ Fonte da Hermite de 4 pontos: Niemitalo 2001 §6.4, lida (FONTES) | 03 |
 | ✓ Lacunas da SPEC §3.6 fechadas pela ADR-016 (Carlos, 2026-11-06) | 03 |
