@@ -228,3 +228,124 @@ TEST_CASE("03-02: custo da voz com níveis (informativo)", "[golpe][rt][custo]")
                                      << ms * 1e6 / static_cast<double>(n2) << " ns por amostra original)");
     CHECK(amostras > 0);
 }
+
+// ---- plano 03-03: PoolVozes (AC-4) ----
+#include "golpe/PoolVozes.h"
+
+#include <atomic>
+#include <thread>
+
+static_assert(noexcept(std::declval<golpe::PoolVozes&>().process(nullptr, 0, nullptr, 0)));
+
+namespace
+{
+std::vector<float> amostraBruta(int fs)
+{
+    const auto a = teste::amostraGolden(fs);
+    std::vector<float> v(static_cast<std::size_t>(a->comprimento));
+    for (int i = 0; i < a->comprimento; ++i)
+        v[static_cast<std::size_t>(i)] = a->x(i);
+    return v;
+}
+} // namespace
+
+TEST_CASE("03-03 AC-4: pool com 32+ vozes, troca de Amostra, 0 alocações em 10 000 blocos", "[golpe][rt][pool]")
+{
+    const auto s48 = amostraBruta(48000);
+    const auto s44 = amostraBruta(44100);
+    auto tb = std::make_unique<comum::TriploBuffer<golpe::Amostra>>();
+    {
+        auto vazio = std::make_unique<golpe::Amostra>();
+        tb->prepare(*vazio);
+    }
+    REQUIRE(golpe::construirNiveis(s48.data(), static_cast<int>(s48.size()), 48000.0, tb->escrita()));
+    tb->publicar();
+
+    golpe::PoolVozes pool;
+    pool.prepare(48000.0, 4096);
+    pool.ligarAmostras(tb.get());
+    golpe::ParamsGolpe gp;
+    gp.afinacaoSt = 7.0;
+    gp.varCents = 100.0;
+    gp.varInicioMs = 10.0;
+    pool.setParametros(gp);
+
+    std::vector<queda::EventoGolpe> ev(64);
+    std::vector<float> y(4096);
+    int maxAtivas = 0;
+    std::uint64_t antes = 0, depois = 0;
+    {
+        teste::ScopedThreadRt rt;
+        antes = teste::alocacoesRt();
+        for (int i = 0; i < 10000; ++i)
+        {
+            const int n = 1 + (i * 53) % 4096;
+            int ne = 0;
+            for (int k = 0; k < 64 && k * 37 < n; ++k, ++ne)
+            {
+                ev[static_cast<std::size_t>(k)].offset = k * 37;
+                ev[static_cast<std::size_t>(k)].v = 0.1f + 0.01f * static_cast<float>(k % 80);
+            }
+            if (i % 997 == 0)
+            {
+                // Troca de Amostra: no código real o escritor é outra thread (teste TSan abaixo).
+                const auto& s = (i / 997) % 2 ? s44 : s48;
+                golpe::construirNiveis(s.data(), static_cast<int>(s.size()), (i / 997) % 2 ? 44100.0 : 48000.0,
+                                       tb->escrita());
+                tb->publicar();
+            }
+            pool.process(ev.data(), ne, y.data(), n);
+            maxAtivas = std::max(maxAtivas, pool.ativas());
+        }
+        depois = teste::alocacoesRt();
+    }
+    WARN("[medido] pool: golpes " << pool.golpes() << ", roubos " << pool.roubos() << ", descartados "
+                                  << pool.descartados() << ", máximo de vozes ativas " << maxAtivas);
+    if constexpr (teste::guardaAtiva)
+        CHECK(depois == antes);
+    CHECK(maxAtivas <= golpe::PoolVozes::SLOTS);
+    CHECK(pool.roubos() > 0);
+    for (float s : y)
+        REQUIRE(std::isfinite(s));
+}
+
+TEST_CASE("03-03 AC-4: troca de Amostra com escritor em outra thread (TSan)", "[golpe][rt][pool][tsan]")
+{
+    const auto s48 = amostraBruta(48000);
+    auto tb = std::make_unique<comum::TriploBuffer<golpe::Amostra>>();
+    {
+        auto vazio = std::make_unique<golpe::Amostra>();
+        tb->prepare(*vazio);
+    }
+    REQUIRE(golpe::construirNiveis(s48.data(), static_cast<int>(s48.size()), 48000.0, tb->escrita()));
+    tb->publicar();
+
+    golpe::PoolVozes pool;
+    pool.prepare(48000.0, 256);
+    pool.ligarAmostras(tb.get());
+    pool.setParametros(golpe::ParamsGolpe{});
+
+    std::atomic<bool> fim{false};
+    std::thread escritor([&] {
+        int k = 0;
+        while (!fim.load(std::memory_order_relaxed))
+        {
+            auto& w = tb->escrita();
+            golpe::construirNiveis(s48.data(), static_cast<int>(s48.size()), (k++ % 2) ? 44100.0 : 48000.0, w);
+            tb->publicar();
+        }
+    });
+    std::array<queda::EventoGolpe, 4> ev{};
+    for (int k = 0; k < 4; ++k)
+    {
+        ev[static_cast<std::size_t>(k)].offset = k * 60;
+        ev[static_cast<std::size_t>(k)].v = 0.7f;
+    }
+    std::vector<float> y(256);
+    for (int i = 0; i < 3000; ++i)
+        pool.process(ev.data(), 4, y.data(), 256);
+    fim = true;
+    escritor.join();
+    for (float s : y)
+        REQUIRE(std::isfinite(s));
+}

@@ -37,6 +37,7 @@ add_executable(ciphra_tests_golpe
     test_golpe_voz.cpp
     test_golpe_rt.cpp
     test_golpe_niveis.cpp
+    test_golpe_pool.cpp
 )
 target_include_directories(ciphra_tests_golpe PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ciphra_tests_golpe PRIVATE ciphra_core ciphra_warnings Catch2::Catch2WithMain)

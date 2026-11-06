@@ -1,25 +1,25 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-06 (03-02 fechado com UNIFY; CI parado em startup_failure); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-06 (APPLY do 03-03: pool, ADR-016, revisão RT da fase; CI parado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
 - Milestone: **M2** · Fase: **03-golpe** (1 de 2 no M2) · Planos: 03-01 (Hermite, Amostra, Voz, golpe_ref.py, auditoria de aliasing) → 03-02 (níveis por oitava, mitigação de aliasing) → 03-03 (PoolVozes, variação por golpe, mapeamento v·Peso, troca de Amostra, revisão RT da fase). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
 - Loop 03-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/03-golpe/03-01-SUMMARY.md`)
 - Loop 03-02: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/03-golpe/03-02-SUMMARY.md`; só Linux local, CI parado)
-- Loop 03-03: `PLAN ✓ (revisado; checkpoint resolvido: ADR-016) → APPLY 🔵 → UNIFY ○`
+- Loop 03-03: `PLAN ✓ → APPLY ✓ → UNIFY ○` (APPLY-LOG e RT-REPORT em `phases/03-golpe/`; RT-12 pede decisão)
 - Progresso: M2 [███░░░░░░░] 33% (fase 03 com 2/3 planos)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: destravar o CI (Carlos: conferir Settings → Billing → Actions), depois revisar e rodar `/paul:apply .paul/phases/03-golpe/03-03-PLAN.md`
+- Próxima ação única: decidir RT-12 e rodar `/paul:unify .paul/phases/03-golpe/03-03-PLAN.md`; destravar o CI (Carlos: Settings → Billing → Actions)
 
 ## Git
 - Último commit da fase: `9938bad` feat(02-tinta) em `main` (fast-forward de `paul/02-02`). Branches `paul/02-01` e `paul/02-02` mantidos no remoto.
 - Fases anteriores: `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/03-golpe/03-02-SUMMARY.md` e `phases/03-golpe/03-03-PLAN.md`.
+- Retomar por: `phases/03-golpe/03-03-APPLY-LOG.md` e `03-03-RT-REPORT.md`.
 - Branch atual: `paul/03-03` (a partir de `paul/03-01`; merge em `main` na transição da fase 03).
 
 ## Métricas
@@ -80,7 +80,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
 | Nota MIDI dos golpes de gatilho Transporte (`NOTA_TRANSPORTE = 36` provisória) e BPM sem host (120) — lacunas da SPEC §3.5 | 05 |
 | RT-05 (note-ons > 64/bloco sem contador), RT-06 (setParametros/ligarMoldes só no audio thread/prepare), RT-02 no adaptador | 05 |
-| RT-10 (estado do 1 polo subnormal em cauda longa: FTZ no adaptador), RT-11 (tempo de vida da Amostra: política de troca no 03-03) | 03/05 |
+| RT-10 (estado do 1 polo subnormal em cauda longa: FTZ no adaptador); RT-11 fechado (ADR-016); RT-12 (troca de Amostra adiável com golpes densos: decisão); RT-13 (setParametros/ligarAmostras do pool no audio thread) | 03/05 |
 | RT-07 (setColunasPorS/setGanho da TINTA no audio thread), RT-08 (troca de CHAVE: fade de 50 ms e salto de fase), RT-09 (reancoragem lazy com io nulo) | 05 |
 | Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
 | ✓ Fonte da Hermite de 4 pontos: Niemitalo 2001 §6.4, lida (FONTES) | 03 |

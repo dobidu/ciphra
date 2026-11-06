@@ -64,6 +64,12 @@ public:
 
     const T& leitura() const noexcept { return slots[leitura_]; }
 
+    // Há publicação que o leitor ainda não pegou? Só lê o estado (não troca de slot), para o leitor
+    // terminar de usar o slot atual antes de `atualizar()` (ADR-016: troca de Amostra no GOLPE).
+    // Acquire, como o exchange de `atualizar()`. Pode mudar de false para true a qualquer momento;
+    // de true para false só pelo próprio leitor.
+    bool temNovo() const noexcept { return (estado.load(std::memory_order_acquire) & bitNovo) != 0; }
+
 private:
     static constexpr std::uint32_t mascaraIndice = 0x3u;
     static constexpr std::uint32_t bitNovo = 0x4u;

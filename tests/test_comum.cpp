@@ -295,3 +295,43 @@ TEST_CASE("propriedades.h roda sobre um módulo linear", "[comum][propriedades]"
     cfg.linear = true;
     teste::verificarPropriedades<AdaptadorGanho>(g, cfg);
 }
+
+TEST_CASE("TriploBuffer::temNovo: avisa sem trocar de slot (ADR-016)", "[comum][triplo]")
+{
+    comum::TriploBuffer<Carga> tb;
+    Carga modelo;
+    modelo.dados.assign(8, 0);
+    tb.prepare(modelo);
+    CHECK_FALSE(tb.temNovo());
+    tb.escrita().seq = 1;
+    tb.publicar();
+    CHECK(tb.temNovo());
+    CHECK(tb.leitura().seq == 0); // temNovo não troca
+    CHECK(tb.temNovo());
+    REQUIRE(tb.atualizar());
+    CHECK(tb.leitura().seq == 1);
+    CHECK_FALSE(tb.temNovo());
+
+    // Com escritor em outra thread: depois de temNovo() == true, atualizar() entrega publicação nova.
+    std::atomic<bool> fim{false};
+    std::thread escritor([&] {
+        for (std::uint64_t s = 2; s < 20002; ++s)
+        {
+            tb.escrita().seq = s;
+            tb.publicar();
+        }
+        fim = true;
+    });
+    std::uint64_t ultimo = 1;
+    bool falhou = false;
+    while (!fim.load() || tb.temNovo())
+        if (tb.temNovo())
+        {
+            if (!tb.atualizar() || tb.leitura().seq <= ultimo)
+                falhou = true;
+            ultimo = tb.leitura().seq;
+        }
+    escritor.join();
+    CHECK_FALSE(falhou);
+    CHECK(ultimo == 20001);
+}
