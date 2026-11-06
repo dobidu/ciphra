@@ -1,25 +1,25 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-06 (APPLY do 03-02: níveis por oitava; dobra ≤ −106 dBFS); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-06 (03-02 fechado com UNIFY; CI parado em startup_failure); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
 - Milestone: **M2** · Fase: **03-golpe** (1 de 2 no M2) · Planos: 03-01 (Hermite, Amostra, Voz, golpe_ref.py, auditoria de aliasing) → 03-02 (níveis por oitava, mitigação de aliasing) → 03-03 (PoolVozes, variação por golpe, mapeamento v·Peso, troca de Amostra, revisão RT da fase). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
 - Loop 03-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/03-golpe/03-01-SUMMARY.md`)
-- Loop 03-02: `PLAN ✓ → APPLY ✓ → UNIFY ○` (APPLY-LOG em `phases/03-golpe/03-02-APPLY-LOG.md`)
-- Loop 03-03: `PLAN ✓ (rascunho, ex-03-02) → APPLY ○ → UNIFY ○`
-- Progresso: M2 [█▌░░░░░░░░] 17% (fase 03 com 1/3 planos)
+- Loop 03-02: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/03-golpe/03-02-SUMMARY.md`; só Linux local, CI parado)
+- Loop 03-03: `PLAN ✓ (rascunho, ex-03-02; revisar contra os SUMMARYs 03-01/03-02) → APPLY ○ → UNIFY ○`
+- Progresso: M2 [███░░░░░░░] 33% (fase 03 com 2/3 planos)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: `/paul:unify .paul/phases/03-golpe/03-02-PLAN.md`
+- Próxima ação única: destravar o CI (Carlos: conferir Settings → Billing → Actions), depois revisar e rodar `/paul:apply .paul/phases/03-golpe/03-03-PLAN.md`
 
 ## Git
 - Último commit da fase: `9938bad` feat(02-tinta) em `main` (fast-forward de `paul/02-02`). Branches `paul/02-01` e `paul/02-02` mantidos no remoto.
 - Fases anteriores: `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/03-golpe/03-02-APPLY-LOG.md`.
+- Retomar por: `phases/03-golpe/03-02-SUMMARY.md` e `phases/03-golpe/03-03-PLAN.md`.
 - Branch atual: `paul/03-02` (a partir de `paul/03-01`; merge em `main` na transição da fase 03).
 
 ## Métricas
@@ -32,6 +32,7 @@
 | 02-01 | ~2h (APPLY + CI) | 3/3 (2 desvios de limite do plano, D1/D2; 1 execução de CI) |
 | 02-02 | ~1h30 | 3/3 (1 checkpoint: ADR-014 mantida; 1 execução de CI) |
 | 03-01 | ~2h | 3/3 (1 checkpoint: aliasing = mitigar; 1 execução de CI) |
+| 03-02 | ~1h30 | 2/2 (1 com preocupação: perda de agudos em pitch-up; CI não rodou) |
 
 ## Decisões acumuladas
 Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014, 015.
@@ -49,6 +50,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-06: gate M1 aprovado (Carlos) | 02 | M2 liberado |
 | 2026-11-06: issue 00-01 C2 fechada sem ADR: triplo buffer "o mais novo vence" vale para estado (Molde, ImageTable); fluxos usam FIFO SPSC | 02 | Sem mudança no AC |
 | 2026-11-06: aliasing do GOLPE — mitigar (Carlos): níveis por oitava pré-filtrados, escolhidos no disparo; fonte 2× se a memória permitir | 03-01 | Amostra vira estrutura de níveis no 03-02; limiar proposto: dobra ≤ −60 dBFS, SAR ≥ 40 dB até 10 kHz |
+| 2026-11-06: níveis por oitava a 8 × o corte, escolha pela dobra audível, AMOSTRA_MAX = 2^17 | 03-02 | Amostra ≈ 2,9 MB por slot; perda de agudos em pitch-up a escutar na fase 04 |
 | 2026-11-06: ADR-014 mantida (fases pseudoaleatórias; Schroeder sem ganho de pico com imagem real) | 02-02 | ρ₂ com Schroeder (−0,05) a remedir com portador na fase 04 |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
