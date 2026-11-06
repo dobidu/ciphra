@@ -31,6 +31,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, AQUI)
 import queda_ref  # noqa: E402
 import tinta_ref  # noqa: E402
+import golpe_ref  # noqa: E402
 
 RAIZ = os.path.dirname(AQUI)
 DESTINO = os.path.join(RAIZ, "tests", "golden")
@@ -39,6 +40,9 @@ TOL_QUEDA = {"tempo_amostras": 1, "valor_abs": 1e-6}
 TOL_TINTA = {"rms_relativo_db": -80.0, "status": "confirmada no plano 02-01 (AC-T3)"}
 TOL_LINHAS = {"valor_abs": 1e-12}
 TOL_EXATA = {"exato": True}
+# GOLPE (plano 03-01): float32 contra double; −100 dB é o limite do AC-2 do 03-01 (a confirmar no APPLY).
+TOL_GOLPE = {"rms_relativo_db": -100.0, "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"}
+TOL_GOLPE_AMOSTRA = {"rms_relativo_db": -140.0, "status": "entrada sintética; só arredondamento de float32"}
 
 FS = 48000          # fs_ref (SPEC §4.1)
 N1, M = 16384, 4    # ADR-008: N1 = 16384, m = 4 (δ = 11,72 Hz)
@@ -121,6 +125,22 @@ def gerar():
                 "params": {"fs": FS, "n1": N1, "m": M, "f_lo": F_LO, "seed": SEMENTE_FASE, "R": int(R)}}
     corpo = {"origem": origem_l, "freqs": [float(f) for f in freqs], "fases": [float(f) for f in fases]}
     saidas.append(("tinta_linhas_rosto64.json", _json_bytes(corpo), "json", TOL_LINHAS, origem_l))
+
+    # ---- GOLPE: amostras de teste e casos da voz (SPEC §3.6; plano 03-01)
+    amostras = {}
+    for fsa in (48000, 44100):
+        a = golpe_ref.amostra_teste(fsa)
+        amostras[fsa] = a
+        saidas.append((f"golpe_amostra_{fsa // 1000}k.f32", a.astype("<f4").tobytes(),
+                       f"f32 mono, {fsa} Hz, {a.size} amostras", TOL_GOLPE_AMOSTRA,
+                       {"funcao": "golpe_ref.amostra_teste", "params": {"fs_amostra": fsa}}))
+    for i, (fs, fsa, cents, atraso, corte, ganho, fade_em) in enumerate(golpe_ref.CASOS):
+        n = int(golpe_ref.DUR_S * fs)
+        y = golpe_ref.voz(amostras[fsa], fsa, fs, cents, atraso, corte, ganho, n, fade_em=fade_em)
+        origem = {"funcao": "golpe_ref.voz", "params": {"fs": fs, "fs_amostra": fsa, "cents": cents,
+                  "atraso": atraso, "corte": corte, "ganho": ganho, "fade_em": fade_em, "n": n}}
+        saidas.append((f"golpe_voz_c{i}.f32", y.astype("<f4").tobytes(), f"f32 mono, {fs} Hz, {n} amostras",
+                       TOL_GOLPE, origem))
     return saidas
 
 

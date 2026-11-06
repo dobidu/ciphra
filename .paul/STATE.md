@@ -75,7 +75,7 @@ Nenhum.
 | RT-05 (note-ons > 64/bloco sem contador), RT-06 (setParametros/ligarMoldes só no audio thread/prepare), RT-02 no adaptador | 05 |
 | RT-07 (setColunasPorS/setGanho da TINTA no audio thread), RT-08 (troca de CHAVE: fade de 50 ms e salto de fase), RT-09 (reancoragem lazy com io nulo) | 05 |
 | Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
-| Fonte primária da Hermite de 4 pontos (Niemitalo 2001?) | 03 |
+| ✓ Fonte da Hermite de 4 pontos: Niemitalo 2001 §6.4, lida (FONTES) | 03 |
 | Lacunas da SPEC §3.6: fórmula do corte com v·Peso, ganho por golpe, semântica de "início ±", troca de Amostra com vozes ativas | 03 (03-02, checkpoint) |
 | Molde Caos precisa vir ordenado por t da FUNDIÇÃO (senão agendarMolde vira O(K²)) | 04 |
 

@@ -7,6 +7,7 @@ add_library(ciphra_core STATIC
     tinta/ImageTable.cpp
     tinta/BancoOsc.cpp
     tinta/EscritaPositivo.cpp
+    golpe/Voz.cpp
 )
 target_include_directories(ciphra_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 target_compile_features(ciphra_core PUBLIC cxx_std_20)

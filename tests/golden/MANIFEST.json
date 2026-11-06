@@ -495,9 +495,249 @@
    "tolerancia": {
     "valor_abs": 1e-12
    }
+  },
+  {
+   "arquivo": "golpe_amostra_48k.f32",
+   "bytes": 23040,
+   "formato": "f32 mono, 48000 Hz, 5760 amostras",
+   "origem": {
+    "funcao": "golpe_ref.amostra_teste",
+    "params": {
+     "fs_amostra": 48000
+    }
+   },
+   "sha256": "c57c5fa9189d6037e59dd21bf73475300bac49d2ecf44825c5e5a5526ef3ea59",
+   "tolerancia": {
+    "rms_relativo_db": -140.0,
+    "status": "entrada sintética; só arredondamento de float32"
+   }
+  },
+  {
+   "arquivo": "golpe_amostra_44k.f32",
+   "bytes": 21168,
+   "formato": "f32 mono, 44100 Hz, 5292 amostras",
+   "origem": {
+    "funcao": "golpe_ref.amostra_teste",
+    "params": {
+     "fs_amostra": 44100
+    }
+   },
+   "sha256": "24438935bd5ebbfeceae85d745106c53b486647e3e130fe14c3f919c69d8a422",
+   "tolerancia": {
+    "rms_relativo_db": -140.0,
+    "status": "entrada sintética; só arredondamento de float32"
+   }
+  },
+  {
+   "arquivo": "golpe_voz_c0.f32",
+   "bytes": 57600,
+   "formato": "f32 mono, 48000 Hz, 14400 amostras",
+   "origem": {
+    "funcao": "golpe_ref.voz",
+    "params": {
+     "atraso": 0.0,
+     "cents": 0.0,
+     "corte": 0.0,
+     "fade_em": null,
+     "fs": 48000,
+     "fs_amostra": 48000,
+     "ganho": 1.0,
+     "n": 14400
+    }
+   },
+   "sha256": "fa4e7297f68cf92f4ab72375d2cbf45189394b5accaa7ec9e2844ab056363645",
+   "tolerancia": {
+    "rms_relativo_db": -100.0,
+    "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"
+   }
+  },
+  {
+   "arquivo": "golpe_voz_c1.f32",
+   "bytes": 57600,
+   "formato": "f32 mono, 48000 Hz, 14400 amostras",
+   "origem": {
+    "funcao": "golpe_ref.voz",
+    "params": {
+     "atraso": 37.5,
+     "cents": -30.0,
+     "corte": 12000.0,
+     "fade_em": null,
+     "fs": 48000,
+     "fs_amostra": 48000,
+     "ganho": 1.0,
+     "n": 14400
+    }
+   },
+   "sha256": "9236d67526f649b477b1124af21e1562192b34f09d29028188956ab118bcadfb",
+   "tolerancia": {
+    "rms_relativo_db": -100.0,
+    "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"
+   }
+  },
+  {
+   "arquivo": "golpe_voz_c2.f32",
+   "bytes": 57600,
+   "formato": "f32 mono, 48000 Hz, 14400 amostras",
+   "origem": {
+    "funcao": "golpe_ref.voz",
+    "params": {
+     "atraso": 0.0,
+     "cents": 30.0,
+     "corte": 200.0,
+     "fade_em": null,
+     "fs": 48000,
+     "fs_amostra": 48000,
+     "ganho": 1.0,
+     "n": 14400
+    }
+   },
+   "sha256": "b23a0e26449683f974b12fb1df6a96c5086609b2e9e6082d811ceefe170f3b94",
+   "tolerancia": {
+    "rms_relativo_db": -100.0,
+    "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"
+   }
+  },
+  {
+   "arquivo": "golpe_voz_c3.f32",
+   "bytes": 57600,
+   "formato": "f32 mono, 48000 Hz, 14400 amostras",
+   "origem": {
+    "funcao": "golpe_ref.voz",
+    "params": {
+     "atraso": 0.0,
+     "cents": -1200.0,
+     "corte": 12000.0,
+     "fade_em": null,
+     "fs": 48000,
+     "fs_amostra": 48000,
+     "ganho": 1.0,
+     "n": 14400
+    }
+   },
+   "sha256": "11f4bd4d19089ae407c446710dd723f5412cf61ad5c9b09a97c7fed5184f03e6",
+   "tolerancia": {
+    "rms_relativo_db": -100.0,
+    "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"
+   }
+  },
+  {
+   "arquivo": "golpe_voz_c4.f32",
+   "bytes": 57600,
+   "formato": "f32 mono, 48000 Hz, 14400 amostras",
+   "origem": {
+    "funcao": "golpe_ref.voz",
+    "params": {
+     "atraso": 10.0,
+     "cents": 1200.0,
+     "corte": 0.0,
+     "fade_em": null,
+     "fs": 48000,
+     "fs_amostra": 48000,
+     "ganho": 0.5,
+     "n": 14400
+    }
+   },
+   "sha256": "05ce3d5d1336e742d20210d9800724cc659c4d9ba361987c937191f9bfe2bc80",
+   "tolerancia": {
+    "rms_relativo_db": -100.0,
+    "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"
+   }
+  },
+  {
+   "arquivo": "golpe_voz_c5.f32",
+   "bytes": 57600,
+   "formato": "f32 mono, 48000 Hz, 14400 amostras",
+   "origem": {
+    "funcao": "golpe_ref.voz",
+    "params": {
+     "atraso": 0.0,
+     "cents": 2400.0,
+     "corte": 12000.0,
+     "fade_em": null,
+     "fs": 48000,
+     "fs_amostra": 48000,
+     "ganho": 1.0,
+     "n": 14400
+    }
+   },
+   "sha256": "dbb75c65141cb2bb4d96d0f9940defc43a6a6599e1e716bf729444f10a07656b",
+   "tolerancia": {
+    "rms_relativo_db": -100.0,
+    "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"
+   }
+  },
+  {
+   "arquivo": "golpe_voz_c6.f32",
+   "bytes": 52920,
+   "formato": "f32 mono, 44100 Hz, 13230 amostras",
+   "origem": {
+    "funcao": "golpe_ref.voz",
+    "params": {
+     "atraso": 0.0,
+     "cents": 30.0,
+     "corte": 12000.0,
+     "fade_em": null,
+     "fs": 44100,
+     "fs_amostra": 48000,
+     "ganho": 1.0,
+     "n": 13230
+    }
+   },
+   "sha256": "e1510cc844c9fc8fb657fda3876b64bb3023c76e7a5097bdc70cc782bb18c088",
+   "tolerancia": {
+    "rms_relativo_db": -100.0,
+    "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"
+   }
+  },
+  {
+   "arquivo": "golpe_voz_c7.f32",
+   "bytes": 115200,
+   "formato": "f32 mono, 96000 Hz, 28800 amostras",
+   "origem": {
+    "funcao": "golpe_ref.voz",
+    "params": {
+     "atraso": 37.5,
+     "cents": -30.0,
+     "corte": 200.0,
+     "fade_em": null,
+     "fs": 96000,
+     "fs_amostra": 44100,
+     "ganho": 1.0,
+     "n": 28800
+    }
+   },
+   "sha256": "9fab3b3c9d3d75c13977573ade3e47b43e0ea3f87095c65823c24cbd6ba1ce91",
+   "tolerancia": {
+    "rms_relativo_db": -100.0,
+    "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"
+   }
+  },
+  {
+   "arquivo": "golpe_voz_c8.f32",
+   "bytes": 57600,
+   "formato": "f32 mono, 48000 Hz, 14400 amostras",
+   "origem": {
+    "funcao": "golpe_ref.voz",
+    "params": {
+     "atraso": 0.0,
+     "cents": 0.0,
+     "corte": 12000.0,
+     "fade_em": 2000,
+     "fs": 48000,
+     "fs_amostra": 44100,
+     "ganho": 1.0,
+     "n": 14400
+    }
+   },
+   "sha256": "96888d0f0d3d7358910ba367b896c711a67b82ea63895c6bbb16355210969599",
+   "tolerancia": {
+    "rms_relativo_db": -100.0,
+    "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"
+   }
   }
  ],
  "gerador": "reference/gen_golden.py",
  "nota": "SHA-256 vale para a mesma plataforma; entre plataformas vale a tolerância (base 17 §2).",
- "nota_02_01": "Plano 02-01: tinta_* regenerados (venv numpy 1.26.4, scipy 1.17.1); queda_* mantidos do 00-01 (o venv muda só o último dígito de alguns floats dos moldes Caos, dentro da tolerância)."
+ "nota_02_01": "Plano 02-01: tinta_* regenerados (venv numpy 1.26.4, scipy 1.17.1); queda_* mantidos do 00-01 (o venv muda só o último dígito de alguns floats dos moldes Caos, dentro da tolerância).",
+ "nota_03_01": "golpe_* adicionados pelo plano 03-01; queda_caos_* restaurados do HEAD (o venv muda o último dígito, dentro da tolerância; ver D3 do 02-01)"
 }

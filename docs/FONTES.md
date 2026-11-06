@@ -73,6 +73,14 @@ Conclusão para a ADR-012: a via clap-juce-extensions é **viável** com JUCE 9.
 - **Linhas deslocadas** f_r = (k₀ + m·r)·Δf: nenhuma fonte trata explicitamente. `[recomendação]` o envelope complexo só depende das amplitudes, fases e espaçamento; o deslocamento k₀ é translação em frequência, então usa-se o índice relativo r. `[medido]` CF do sinal real com k₀ ≫ R tende a √2·CF do envelope (~1,9 com R = 64).
 - `[medido]` no cenário do AC-T2 (scratchpad, 2026-11-06): ver `phases/02-tinta/02-02-APPLY-LOG.md`.
 
+## Hermite de 4 pontos (plano 03-01), verificado em 2026-11-06
+- **Primária, lida integralmente:** O. Niemitalo, *Polynomial Interpolators for High-Quality Resampling of Oversampled Audio*, revised version, out. 2001 (autopublicado; a capa permite distribuir e usar livremente). http://yehar.com/blog/wp-content/uploads/2009/08/deip.pdf (URL original citada no texto, http://www.student.oulu.fi/~oniemita/DSP/INDEX.HTM, fora do ar).
+  - `[fato]` §6.4 pp. 42–43: "4-point, 3rd-order Hermite", x-form: c0 = y0; c1 = ½(y1 − y−1); c2 = y−1 − (5/2)y0 + 2y1 − ½y2; c3 = ½(y2 − y−1) + (3/2)(y0 − y1); avaliação de Horner. Igual a `src/core/golpe/Hermite.h` e `reference/golpe_ref.hermite4`.
+  - `[fato]` §2.3 p. 11: resposta ao impulso por partes (spline de Catmull-Rom, α = −½); passa pelos pontos; §2.3 p. 12: C¹ por construção.
+  - `[fato]` §5.4 p. 31 e §7 p. 60: "modified SNR" (com oversampling ideal) 23,5 dB a 2×, 44,2 dB a 4×; sem oversampling o texto não dá número (§3 p. 18). Por isso o aliasing da leitura é medido no projeto (`03-01-ALIASING.md`).
+  - `[medido]` exata até polinômios de grau 2 (teste AC-1); o paper não afirma isso em texto.
+- **Confirmação:** musicdsp.org "Hermite interpollation" (entrada de 2002; variantes de L. de Soras e J. McCartney com os mesmos coeficientes). Nenhum código copiado.
+
 ## Pendentes de leitura (não citar como fato até ler)
 - M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.
