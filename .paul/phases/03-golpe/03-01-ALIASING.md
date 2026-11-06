@@ -106,6 +106,10 @@ Justificativa: o portador é ruído percussivo e a tinta fica entre −24 e 0 dB
    - A `Amostra` vira uma estrutura de níveis.
    - Verificação: repetir `measure_aliasing_golpe.py` no C++ depois da mudança.
 
+## Decisão
+
+**Carlos, 2026-11-06: mitigar.** Níveis por oitava (B) no plano 03-02, construídos fora do audio thread e escolhidos no disparo; a fonte 2× (C) entra se o orçamento de memória permitir (decidir no 03-02 com o tamanho da Amostra). Verificação: repetir a medição no C++ depois da mudança.
+
 ## 6. Fontes e pendências
 
 - Fontes: Niemitalo 2001 (§3, §6.4; FONTES); base 10 §7; base 13 §1, §2, §8 (adaptada: a tabela não cobre reamostragem).

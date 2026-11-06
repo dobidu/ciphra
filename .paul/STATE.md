@@ -1,23 +1,23 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-06 (fase 03 planejada: 03-01 e 03-02; gate M1 aprovado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-06 (APPLY do 03-01; aliasing: mitigar no 03-02); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
 - Milestone: **M2** · Fase: **03-golpe** (1 de 2 no M2) · Planos: 03-01 (Hermite, Amostra, Voz, golpe_ref.py, auditoria de aliasing) → 03-02 (PoolVozes, variação por golpe, mapeamento v·Peso, troca de Amostra, revisão RT da fase). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
-- Loop 03-01: `PLAN ✓ → APPLY ○ → UNIFY ○` (aguarda aprovação)
+- Loop 03-01: `PLAN ✓ → APPLY ✓ → UNIFY ○` (APPLY-LOG e ALIASING em `phases/03-golpe/`)
 - Progresso: M2 [░░░░░░░░░░] 0% (fase 03 com 0/2 planos)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: aprovar e rodar `/paul:apply .paul/phases/03-golpe/03-01-PLAN.md`
+- Próxima ação única: `/paul:unify .paul/phases/03-golpe/03-01-PLAN.md`
 
 ## Git
 - Último commit da fase: `9938bad` feat(02-tinta) em `main` (fast-forward de `paul/02-02`). Branches `paul/02-01` e `paul/02-02` mantidos no remoto.
 - Fases anteriores: `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/03-golpe/03-01-PLAN.md`.
+- Retomar por: `phases/03-golpe/03-01-APPLY-LOG.md`.
 - Branch atual: `paul/03-01`.
 
 ## Métricas
@@ -45,6 +45,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-05: Nyquist da CHAVE = f_{R−1} + δ/2 < fs/2 | 02-01 | UI recusa CHAVE com código AcimaDeNyquist |
 | 2026-11-06: gate M1 aprovado (Carlos) | 02 | M2 liberado |
 | 2026-11-06: issue 00-01 C2 fechada sem ADR: triplo buffer "o mais novo vence" vale para estado (Molde, ImageTable); fluxos usam FIFO SPSC | 02 | Sem mudança no AC |
+| 2026-11-06: aliasing do GOLPE — mitigar (Carlos): níveis por oitava pré-filtrados, escolhidos no disparo; fonte 2× se a memória permitir | 03-01 | Amostra vira estrutura de níveis no 03-02; limiar proposto: dobra ≤ −60 dBFS, SAR ≥ 40 dB até 10 kHz |
 | 2026-11-06: ADR-014 mantida (fases pseudoaleatórias; Schroeder sem ganho de pico com imagem real) | 02-02 | ρ₂ com Schroeder (−0,05) a remedir com portador na fase 04 |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
@@ -73,6 +74,7 @@ Nenhum.
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
 | Nota MIDI dos golpes de gatilho Transporte (`NOTA_TRANSPORTE = 36` provisória) e BPM sem host (120) — lacunas da SPEC §3.5 | 05 |
 | RT-05 (note-ons > 64/bloco sem contador), RT-06 (setParametros/ligarMoldes só no audio thread/prepare), RT-02 no adaptador | 05 |
+| RT-10 (estado do 1 polo subnormal em cauda longa: FTZ no adaptador), RT-11 (tempo de vida da Amostra: política de troca no 03-02) | 03/05 |
 | RT-07 (setColunasPorS/setGanho da TINTA no audio thread), RT-08 (troca de CHAVE: fade de 50 ms e salto de fase), RT-09 (reancoragem lazy com io nulo) | 05 |
 | Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
 | ✓ Fonte da Hermite de 4 pontos: Niemitalo 2001 §6.4, lida (FONTES) | 03 |
