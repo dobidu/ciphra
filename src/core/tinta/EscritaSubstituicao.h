@@ -18,6 +18,7 @@ namespace ciphra::tinta
 // Modo de escrita Substituição, padrão da v1 (SPEC §4.4; ADR-009). Plano 04-02.
 //   y[n] = x[n] − Σ_r BP_r(x)[n] + √2·Ē[n]·Σ_r E_r[n]·sin(2π·f_r·n/fs + φ_r)
 //   Ē[n] = √(max(LP{(1/R)·Σ_r BP_r(x)²}[n], 0) + 1e-20), LP = Butterworth de 2.ª ordem com corte δ/4
+// φ_r = fases de Schroeder −π·r(r−1)/R mod 2π (ADR-017, plano 04-03), calculadas de R; t.fase não é usada.
 // LP causal (PassaBaixaTPT). A referência (gravura_ref, varredura_ref) usa sosfiltfilt, que não é
 // realizável no audio thread; o oráculo é bancobp_ref.substituicao(causal=True). O 1e-20 sob a raiz é
 // o da referência (mantido para a igualdade com o golden).
@@ -55,7 +56,7 @@ private:
     BancoBP bp_;
     BancoOsc osc_;
     PassaBaixaTPT lp_;
-    // Assinatura da configuração: R, f_r, φ_r, B efetiva, δ.
+    // Assinatura da configuração: R, f_r, B efetiva, δ; faseBanco_ = fases de Schroeder em uso.
     int linhasBanco_ = 0;
     double bBanco_ = 0.0;
     double deltaBanco_ = 0.0;

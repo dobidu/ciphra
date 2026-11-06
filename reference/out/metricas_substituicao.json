@@ -13,17 +13,25 @@
       3758.28125
     ],
     "nfft_banda": 2097152,
-    "fases": "default_rng(7).uniform(0, 2π, R)"
+    "fases": "bancobp_ref.fases_schroeder(R) (ADR-017); semente: default_rng(7).uniform(0, 2π, R)"
   },
   "AC-T4_filtfilt": {
-    "rho_chave_N1": 0.8096053321659548,
-    "rho_comum_N2": 0.451459845954638,
+    "rho_chave_N1": 0.8123334265447532,
+    "rho_comum_N2": 0.37457811869004587,
     "delta_energia_banda_dB": {
-      "filtfilt_butter4": -2.121205490567268,
-      "fft_bins": -1.926286184455455
+      "filtfilt_butter4": -2.1172667765291187,
+      "fft_bins": -1.9237285963615958
     }
   },
   "AC-T4_causal": {
+    "rho_chave_N1": 0.8096284952645206,
+    "rho_comum_N2": 0.3691272931835388,
+    "delta_energia_banda_dB": {
+      "filtfilt_butter4": -2.113475591283999,
+      "fft_bins": -1.922602659297433
+    }
+  },
+  "AC-T4_causal_fases_semente": {
     "rho_chave_N1": 0.8071985750018196,
     "rho_comum_N2": 0.4418353959379427,
     "delta_energia_banda_dB": {
@@ -32,16 +40,11 @@
     }
   },
   "AC-T6_mp3_128k": {
-    "rho_chave_N1": 0.7957410666069881,
-    "queda_rho1": 0.011457508394831506
+    "rho_chave_N1": 0.7971202401910922,
+    "queda_rho1": 0.012508255073428454
   },
   "AC-T6_aac_128k": {
-    "rho_chave_N1": 0.7943062810529159,
-    "queda_rho1": 0.012892293948903677
-  },
-  "schroeder_causal": {
-    "rho_chave_N1": 0.8096284952645206,
-    "rho_comum_N2": 0.3691272931835388,
-    "delta_rho2_vs_pseudoaleatorias": -0.07270810275440387
+    "rho_chave_N1": 0.7982379962781337,
+    "queda_rho1": 0.011390498986386888
   }
 }

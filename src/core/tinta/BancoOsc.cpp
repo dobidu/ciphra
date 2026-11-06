@@ -8,12 +8,17 @@ namespace ciphra::tinta
 
 void BancoOsc::configurar(const ImageTable& t, double fs, std::int64_t n) noexcept
 {
+    configurar(t, fs, n, t.fase.data());
+}
+
+void BancoOsc::configurar(const ImageTable& t, double fs, std::int64_t n, const double* fases) noexcept
+{
     fs_ = fs;
     linhas_ = t.linhas;
     for (int r = 0; r < linhas_; ++r)
     {
         omega_[r] = 2.0 * std::numbers::pi * t.freq[r] / fs; // ω_r = 2π f_r/fs (SPEC §4.4)
-        fase_[r] = t.fase[r];
+        fase_[r] = fases[r];
         wr_[r] = std::cos(omega_[r]);
         wi_[r] = std::sin(omega_[r]);
     }

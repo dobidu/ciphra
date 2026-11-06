@@ -51,7 +51,7 @@ void EscritaSubstituicao::aplicarTabela(const ImageTable& t) noexcept
     const double b = std::min(B_, 0.5 * t.delta); // SPEC §4.4: B ≤ δ/2
     bool mesma = t.linhas == linhasBanco_ && b == bBanco_ && t.delta == deltaBanco_;
     for (int r = 0; mesma && r < t.linhas; ++r)
-        mesma = t.freq[r] == freqBanco_[r] && t.fase[r] == faseBanco_[r];
+        mesma = t.freq[r] == freqBanco_[r]; // fases de Schroeder dependem só de R (ADR-017)
     if (mesma)
         return; // só amplitudes: filtros e fasores seguem contínuos
     // Linhas, fases, B ou δ novos: coeficientes novos e estados zerados (descontinuidade, RT-15;
@@ -63,15 +63,13 @@ void EscritaSubstituicao::aplicarTabela(const ImageTable& t) noexcept
     }
     bp_.reset();
     lp_.reset();
-    osc_.configurar(t, fs_, n_);
+    fasesSchroeder(t.linhas, faseBanco_.data()); // ADR-017: a Substituição ignora t.fase
+    osc_.configurar(t, fs_, n_, faseBanco_.data());
     linhasBanco_ = t.linhas;
     bBanco_ = b;
     deltaBanco_ = t.delta;
     for (int r = 0; r < t.linhas; ++r)
-    {
         freqBanco_[r] = t.freq[r];
-        faseBanco_[r] = t.fase[r];
-    }
 }
 
 void EscritaSubstituicao::process(float* const* io, int nCanais, int n) noexcept

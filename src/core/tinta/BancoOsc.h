@@ -21,6 +21,9 @@ public:
     // Fora do caminho quente (troca de tabela, reset): define ω_r e reancora os fasores na
     // amostra absoluta n. Custo: R pares sin/cos.
     void configurar(const ImageTable& t, double fs, std::int64_t n) noexcept;
+    // Idem com fases explícitas (R valores em rad) no lugar de t.fase: modos com fases próprias
+    // (Substituição, ADR-017). Plano 04-03.
+    void configurar(const ImageTable& t, double fs, std::int64_t n, const double* fases) noexcept;
     void reancorar(std::int64_t n) noexcept;
 
     // Soma da tinta em `len` amostras: saida[i] = Σ_r (env0_r + (k0 + i)·denv_r)·sin_r[n + i],

@@ -3,7 +3,8 @@
 
 Grava reference/out/metricas_substituicao.json com:
   AC-T4  ρ₁ (N1), ρ₂ (N2) e ΔE na banda para Ē filtfilt (como gravura_ref/varredura_ref) e Ē causal
-         (bancobp_ref.substituicao, o que o C++ realiza). ΔE por dois métodos:
+         (bancobp_ref.substituicao, o que o C++ realiza). Desde o plano 04-03 (ADR-017) o caso principal
+         ("AC-T4_causal") usa fases de Schroeder; as fases de semente ficam em "AC-T4_causal_fases_semente". ΔE por dois métodos:
            - "filtfilt_butter4": Butterworth de 4.ª ordem [f_0 − 20, f_{R−1} + 20] por sosfiltfilt (gravura_ref);
            - "fft_bins": Σ|X_k|² nos bins da mesma faixa, FFT do sinal inteiro com zero-padding até 2^21
              (o critério do teste C++, sem filtro de fase zero).
@@ -60,23 +61,19 @@ def main():
     res = {"params": {"fs": FS, "N1": N1, "N2": N2, "m": M, "B": B, "cols_por_s": CPS, "R": int(R), "dur_s": dur,
                       "banda_Hz": [float(f_lo), float(f_hi)], "nfft_banda": NFFT_BANDA,
                       "fases": f"default_rng({SEMENTE}).uniform(0, 2π, R)"}}
-    y_ff = BB.substituicao(car, FS, freqs, B, I, CPS, fases, causal=False)
+    fases_sch = BB.fases_schroeder(R)
+    res["params"]["fases"] = "bancobp_ref.fases_schroeder(R) (ADR-017); semente: " + res["params"]["fases"]
+    y_ff = BB.substituicao(car, FS, freqs, B, I, CPS, fases_sch, causal=False)
     res["AC-T4_filtfilt"] = metricas(y_ff)
-    y_c = BB.substituicao(car, FS, freqs, B, I, CPS, fases, causal=True)
+    y_c = BB.substituicao(car, FS, freqs, B, I, CPS, fases_sch, causal=True)
     res["AC-T4_causal"] = metricas(y_c)
+    res["AC-T4_causal_fases_semente"] = metricas(BB.substituicao(car, FS, freqs, B, I, CPS, fases, causal=True))
 
     for cod, args, ext in [("mp3_128k", ["-c:a", "libmp3lame", "-b:a", "128k"], "mp3"),
                            ("aac_128k", ["-c:a", "aac", "-b:a", "128k"], "m4a")]:
         yc = T.codec(y_c, FS, args, ext)
         r1 = T.rho(T.legivel(yc, FS, N1, freqs, dur, C), I)
         res[f"AC-T6_{cod}"] = {"rho_chave_N1": r1, "queda_rho1": res["AC-T4_causal"]["rho_chave_N1"] - r1}
-
-    r = np.arange(R)
-    fases_sch = np.mod(-np.pi * r * (r - 1) / R, 2 * np.pi)
-    y_s = BB.substituicao(car, FS, freqs, B, I, CPS, fases_sch, causal=True)
-    m_s = metricas(y_s)
-    res["schroeder_causal"] = {"rho_chave_N1": m_s["rho_chave_N1"], "rho_comum_N2": m_s["rho_comum_N2"],
-                               "delta_rho2_vs_pseudoaleatorias": m_s["rho_comum_N2"] - res["AC-T4_causal"]["rho_comum_N2"]}
 
     os.makedirs(T.OUT, exist_ok=True)
     with open(os.path.join(T.OUT, "metricas_substituicao.json"), "w", encoding="utf-8") as f:

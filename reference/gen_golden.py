@@ -164,10 +164,11 @@ def gerar():
                 "imagem": "rosto(64)"}
     saidas.append((f"tinta_entalhe_rosto64_c2_B4_0a{int(RECORTE_S)}s.f32", yE.astype("<f4").tobytes(),
                    f"f32 mono, {FS} Hz, {n16} amostras", TOL_ENTALHE, origem_e))
-    yS = bancobp_ref.substituicao(car32, FS, freqs_e, B_PADRAO, rosto[::-1, :], COLS_POR_S, fases, causal=True)
+    yS = bancobp_ref.substituicao(car32, FS, freqs_e, B_PADRAO, rosto[::-1, :], COLS_POR_S,
+                                  bancobp_ref.fases_schroeder(R), causal=True)  # ADR-017 (plano 04-03)
     origem_s = {"funcao": "bancobp_ref.substituicao", "params": {"fs": FS, "n1": N1, "m": M, "f_lo": F_LO, "B": B_PADRAO,
                 "cols_por_s": COLS_POR_S, "causal": True, "lp_envelope": "butter(2, δ/4)"},
-                "fases": "tinta_linhas_rosto64.json", "entrada": f"tinta_portador_0a{int(2 * RECORTE_S)}s.f32 [0, {n16}) (float32)",
+                "fases": "bancobp_ref.fases_schroeder(R) (ADR-017)", "entrada": f"tinta_portador_0a{int(2 * RECORTE_S)}s.f32 [0, {n16}) (float32)",
                 "imagem": "rosto(64)"}
     saidas.append((f"tinta_substituicao_rosto64_c2_B4_0a{int(RECORTE_S)}s.f32", yS.astype("<f4").tobytes(),
                    f"f32 mono, {FS} Hz, {n16} amostras", TOL_SUBSTITUICAO, origem_s))

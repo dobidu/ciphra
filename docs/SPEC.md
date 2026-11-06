@@ -136,7 +136,7 @@ Custo de projeto: uma imagem de 64 colunas a 2 col/s dura 32 s.
 
 ### 4.4 Modos de escrita
 
-**Positivo** (proposta original): y[n] = x[n] + G[n]·Σ_r a_r[n]·sin(2π·f_r·n/fs + φ_r), banco de osciladores em quadratura (rotação de fasor, renormalização por bloco). G(t) do VÉU: G = E_banda(portador)·10^(SMR/20)/RMS_tinta. Fases φ_r pseudoaleatórias com semente, para evitar que R linhas igualmente espaçadas em fase somem um trem de pulsos de período 1/δ. Comparação com fases de Schroeder feita: no Positivo vale a ADR-014 (sem ganho de fator de crista com imagem real); na Substituição vale a ADR-017 (Schroeder φ_r = −π·r(r−1)/R; ρ₂ −0,073 sob portador, plano 04-02).
+**Positivo** (proposta original): y[n] = x[n] + G[n]·Σ_r a_r[n]·sin(2π·f_r·n/fs + φ_r), banco de osciladores em quadratura (rotação de fasor, renormalização por bloco). G(t) do VÉU: G = E_banda(portador)·10^(SMR/20)/RMS_tinta. Fases φ_r pseudoaleatórias com semente, para evitar que R linhas igualmente espaçadas em fase somem um trem de pulsos de período 1/δ. Comparação com fases de Schroeder feita: no Positivo vale a ADR-014 (sem ganho de fator de crista com imagem real); na Substituição vale a ADR-017 (Schroeder φ_r = −π·r(r−1)/R; ρ₂ −0,073 sob portador, plano 04-02). As fases são **por modo**: a ImageTable leva as fases de semente (Positivo); a Substituição calcula as de Schroeder a partir de R (plano 04-03).
 
 **Entalhe:** y[n] = x[n] − Σ_r E_r[n]·BP_r(x)[n]. Nenhuma energia somada; a imagem aparece escura sobre o ruído.
 

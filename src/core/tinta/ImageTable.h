@@ -51,4 +51,8 @@ bool construir(const float* img, int R, int C, Brilho brilho, const Chave& chave
 // tinta_ref (plano 02-01). Os testes de fidelidade injetam as fases do golden.
 void fasesDeSemente(std::uint64_t semente, int R, double* saida) noexcept;
 
+// Fases de Schroeder φ_r = −π·r(r−1)/R reduzidas a [0, 2π) (ADR-017: modo Substituição; FONTES
+// "Fases de Schroeder"; bancobp_ref.fases_schroeder). Plano 04-03.
+void fasesSchroeder(int R, double* saida) noexcept;
+
 } // namespace ciphra::tinta

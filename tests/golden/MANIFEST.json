@@ -789,7 +789,7 @@
    "formato": "f32 mono, 48000 Hz, 768000 amostras",
    "origem": {
     "entrada": "tinta_portador_0a32s.f32 [0, 768000) (float32)",
-    "fases": "tinta_linhas_rosto64.json",
+    "fases": "bancobp_ref.fases_schroeder(R) (ADR-017)",
     "funcao": "bancobp_ref.substituicao",
     "imagem": "rosto(64)",
     "params": {
@@ -803,7 +803,7 @@
      "n1": 16384
     }
    },
-   "sha256": "8785d2e904a673c95a6d75bb67ea1d93ef13213e8a61d08c4df40a8d42ea1530",
+   "sha256": "5b16599d2836fc8acd23e4284f207d420a936880d4d823675760ee717221c653",
    "tolerancia": {
     "rms_relativo_db": -100.0,
     "status": "plano 04-02 (AC-2)"
@@ -815,5 +815,6 @@
  "nota_02_01": "Plano 02-01: tinta_* regenerados (venv numpy 1.26.4, scipy 1.17.1); queda_* mantidos do 00-01 (o venv muda só o último dígito de alguns floats dos moldes Caos, dentro da tolerância).",
  "nota_03_01": "golpe_* adicionados pelo plano 03-01; queda_caos_* restaurados do HEAD (o venv muda o último dígito, dentro da tolerância; ver D3 do 02-01)",
  "nota_04_01": "tinta_portador_* e tinta_entalhe_* adicionados pelo plano 04-01; queda_caos_* restaurados do HEAD (ver D3 do 02-01)",
- "nota_04_02": "Plano 04-02: tinta_portador_0a16s.f32 substituído por tinta_portador_0a32s.f32 (os 16 s iniciais são os mesmos; AC-T4 precisa de 32 s); novo tinta_substituicao_rosto64_c2_B4_0a16s.f32. queda_caos_* mantidos de HEAD (regeneração muda ~1e-14; ver nota_04_01)."
+ "nota_04_02": "Plano 04-02: tinta_portador_0a16s.f32 substituído por tinta_portador_0a32s.f32 (os 16 s iniciais são os mesmos; AC-T4 precisa de 32 s); novo tinta_substituicao_rosto64_c2_B4_0a16s.f32. queda_caos_* mantidos de HEAD (regeneração muda ~1e-14; ver nota_04_01).",
+ "nota_04_03": "Plano 04-03: tinta_substituicao_* regenerado com fases de Schroeder (ADR-017). queda_caos_* mantidos de HEAD."
 }

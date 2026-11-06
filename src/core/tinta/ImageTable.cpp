@@ -51,4 +51,17 @@ void fasesDeSemente(std::uint64_t semente, int R, double* saida) noexcept
         saida[r] = prng.uniforme01() * 2.0 * std::numbers::pi; // [0, 2π), ADR-014
 }
 
+void fasesSchroeder(int R, double* saida) noexcept
+{
+    const double doisPi = 2.0 * std::numbers::pi;
+    for (int r = 0; r < R; ++r)
+    {
+        const double rd = static_cast<double>(r);
+        double f = std::fmod(-std::numbers::pi * rd * (rd - 1.0) / static_cast<double>(R), doisPi);
+        if (f < 0.0)
+            f += doisPi; // np.mod: resultado em [0, 2π)
+        saida[r] = f;
+    }
+}
+
 } // namespace ciphra::tinta

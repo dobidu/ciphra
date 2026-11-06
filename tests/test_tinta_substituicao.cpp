@@ -21,11 +21,12 @@ namespace
 constexpr double kPi = 3.14159265358979323846;
 constexpr std::int64_t k16s = 16 * 48000;
 
-// Métricas do oráculo causal (reference/out/metricas_substituicao.json, "AC-T4_causal"), gravadas por
-// reference/substituicao_ref.py em 2026-11-06 (venv numpy 1.26.4, scipy 1.17.1), portador de 32 s.
-constexpr double kRho1 = 0.8071985750018196;
-constexpr double kRho2 = 0.4418353959379427;
-constexpr double kDeltaEfft = -1.9173836039570702; // dB, soma de bins, FFT de 2^21 pontos
+// Métricas do oráculo causal com fases de Schroeder (ADR-017; reference/out/metricas_substituicao.json,
+// "AC-T4_causal"), gravadas por reference/substituicao_ref.py em 2026-11-06 (plano 04-03; venv numpy 1.26.4,
+// scipy 1.17.1), portador de 32 s. Com as fases de semente (04-02): 0,8072 / 0,4418 / −1,9174 dB.
+constexpr double kRho1 = 0.8096284952645206;
+constexpr double kRho2 = 0.3691272931835388;
+constexpr double kDeltaEfft = -1.922602659297433; // dB, soma de bins, FFT de 2^21 pontos
 constexpr std::size_t kNfftBanda = std::size_t{1} << 21;
 
 // Oráculo da LP: scipy.signal.butter(2, fc) pela bilinear com pré-distorção no corte, forma direta II
@@ -88,6 +89,21 @@ double energiaBanda(const std::vector<float>& x, double fs, double fLo, double f
     return e;
 }
 } // namespace
+
+TEST_CASE("fasesSchroeder igual a bancobp_ref.fases_schroeder (ADR-017)", "[tinta][substituicao]")
+{
+    std::vector<double> f(64);
+    tinta::fasesSchroeder(64, f.data());
+    for (int r = 0; r < 64; ++r)
+    {
+        double ref = std::fmod(-kPi * r * (r - 1) / 64.0, 2 * kPi);
+        if (ref < 0)
+            ref += 2 * kPi;
+        CHECK(std::fabs(f[static_cast<std::size_t>(r)] - ref) <= 1e-12);
+        CHECK(f[static_cast<std::size_t>(r)] >= 0.0);
+        CHECK(f[static_cast<std::size_t>(r)] < 2 * kPi);
+    }
+}
 
 TEST_CASE("PassaBaixaTPT igual a butter(2, fc) (≤ −100 dB) e recusa fora da faixa", "[tinta][substituicao]")
 {

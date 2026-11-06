@@ -54,6 +54,12 @@ def entalhe(x, fs, freqs, B, img_rows, cols_por_s):
     return x - np.sum(E * bp, axis=0)
 
 
+def fases_schroeder(R):
+    """ADR-017 (plano 04-03): φ_r = −π·r(r−1)/R mod 2π (FONTES "Fases de Schroeder")."""
+    r = np.arange(R)
+    return np.mod(-np.pi * r * (r - 1) / R, 2 * np.pi)
+
+
 def sos_lp_envelope(freqs, fs):
     """LP do envelope da Substituição: butter(2, δ/4) (gravura_ref, varredura_ref: df·m/4 = δ/4)."""
     delta = float(freqs[1] - freqs[0])
