@@ -3,15 +3,16 @@
 **Atualizado.** 2026-11-06 (03-01 fechado com UNIFY; aliasing: mitigar no 03-02); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
-- Milestone: **M2** · Fase: **03-golpe** (1 de 2 no M2) · Planos: 03-01 (Hermite, Amostra, Voz, golpe_ref.py, auditoria de aliasing) → 03-02 (PoolVozes, variação por golpe, mapeamento v·Peso, troca de Amostra, revisão RT da fase). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
+- Milestone: **M2** · Fase: **03-golpe** (1 de 2 no M2) · Planos: 03-01 (Hermite, Amostra, Voz, golpe_ref.py, auditoria de aliasing) → 03-02 (níveis por oitava, mitigação de aliasing) → 03-03 (PoolVozes, variação por golpe, mapeamento v·Peso, troca de Amostra, revisão RT da fase). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
 - Loop 03-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/03-golpe/03-01-SUMMARY.md`)
-- Loop 03-02: `PLAN ✓ (rascunho; revisar contra o 03-01-SUMMARY) → APPLY ○ → UNIFY ○`
-- Progresso: M2 [██░░░░░░░░] 25% (fase 03 com 1/2 planos)
+- Loop 03-02: `PLAN ✓ (2026-11-06; mitigação de aliasing) → APPLY ○ → UNIFY ○`
+- Loop 03-03: `PLAN ✓ (rascunho, ex-03-02) → APPLY ○ → UNIFY ○`
+- Progresso: M2 [█▌░░░░░░░░] 17% (fase 03 com 1/3 planos)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: revisar e rodar `/paul:apply .paul/phases/03-golpe/03-02-PLAN.md`
+- Próxima ação única: `/paul:apply .paul/phases/03-golpe/03-02-PLAN.md`
 
 ## Git
 - Último commit da fase: `9938bad` feat(02-tinta) em `main` (fast-forward de `paul/02-02`). Branches `paul/02-01` e `paul/02-02` mantidos no remoto.
@@ -19,7 +20,7 @@
 
 ## Continuidade
 - Retomar por: `phases/03-golpe/03-01-SUMMARY.md` e `phases/03-golpe/03-02-PLAN.md`.
-- Branch atual: `paul/03-01` (merge em `main` na transição da fase 03).
+- Branch atual: `paul/03-02` (a partir de `paul/03-01`; merge em `main` na transição da fase 03).
 
 ## Métricas
 | Plano | Duração | Tarefas |
@@ -76,11 +77,11 @@ Nenhum.
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
 | Nota MIDI dos golpes de gatilho Transporte (`NOTA_TRANSPORTE = 36` provisória) e BPM sem host (120) — lacunas da SPEC §3.5 | 05 |
 | RT-05 (note-ons > 64/bloco sem contador), RT-06 (setParametros/ligarMoldes só no audio thread/prepare), RT-02 no adaptador | 05 |
-| RT-10 (estado do 1 polo subnormal em cauda longa: FTZ no adaptador), RT-11 (tempo de vida da Amostra: política de troca no 03-02) | 03/05 |
+| RT-10 (estado do 1 polo subnormal em cauda longa: FTZ no adaptador), RT-11 (tempo de vida da Amostra: política de troca no 03-03) | 03/05 |
 | RT-07 (setColunasPorS/setGanho da TINTA no audio thread), RT-08 (troca de CHAVE: fade de 50 ms e salto de fase), RT-09 (reancoragem lazy com io nulo) | 05 |
 | Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
 | ✓ Fonte da Hermite de 4 pontos: Niemitalo 2001 §6.4, lida (FONTES) | 03 |
-| Lacunas da SPEC §3.6: fórmula do corte com v·Peso, ganho por golpe, semântica de "início ±", troca de Amostra com vozes ativas | 03 (03-02, checkpoint) |
+| Lacunas da SPEC §3.6: fórmula do corte com v·Peso, ganho por golpe, semântica de "início ±", troca de Amostra com vozes ativas | 03 (03-03, checkpoint) |
 | Molde Caos precisa vir ordenado por t da FUNDIÇÃO (senão agendarMolde vira O(K²)) | 04 |
 
 ## Issues adiadas
