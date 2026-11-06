@@ -4,13 +4,13 @@
 
 **Veredito:** aprovado com S3. Nenhum S1 ou S2.
 - RT-11 (tempo de vida da Amostra) está **fechado** pela política da ADR-016. TSan local passou com o escritor em outra thread.
-- RT-12 é novo (S3): o pool pode adiar a troca de Amostra indefinidamente.
+- RT-12, novo, foi achado e **fechado** nesta revisão: a ADR-016 foi emendada para descartar os golpes durante a troca.
 - QUEDA e TINTA não mudaram desde a fase 02 (`git diff 9938bad..HEAD -- src/core/queda src/core/tinta` vazio), e o relatório da fase 02 vale.
 - `comum/` mudou em um ponto: `TriploBuffer::temNovo()`, um load acquire.
 
 **Evidência de CI:** o GitHub Actions está em `startup_failure` desde `b4db33c` (bloqueio em STATE). Evidência local, 2026-11-06:
-- Linux gcc 13.3: 79/79.
-- TSan com clang 18 (`build-tsan`, `CIPHRA_TSAN=ON`): 79/79 e 0 "WARNING: ThreadSanitizer".
+- Linux gcc 13.3: 80/80.
+- TSan com clang 18 (`build-tsan`, `CIPHRA_TSAN=ON`): 80/80 e 0 "WARNING: ThreadSanitizer" (rodado de novo depois da emenda RT-12).
 - macOS: sem evidência.
 
 ## Escopo e pontos de entrada
@@ -74,13 +74,11 @@ RT-10 [S3] src/core/golpe/Voz.cpp:104 — estado do 1 polo subnormal em cauda lo
 RT-11 [S3] src/core/golpe/Voz.h — tempo de vida da Amostra — FECHADO
   ADR-016 item 4 + TriploBuffer::temNovo(): atualizar() só com o pool vazio. TSan local limpo.
 
-RT-12 [S3] src/core/golpe/PoolVozes.cpp:83 — troca de Amostra pode ser adiada indefinidamente
-  Com a troca pendente, golpes novos ainda disparam (com a amostra antiga) e soltam na hora; cada um
-  vive até 1 ms + atraso. Com golpes mais densos que ~1 por ms (4 rolos perto de Δt_min), o pool
-  pode nunca estar vazio no início de um bloco, e a troca não acontece enquanto durar a rajada.
-  Não glitcha; o efeito é funcional. Regra: 20 §C3 (troca de estado deve ser limitada no tempo).
-  Correção proposta: durante a troca pendente, descartar e contar os golpes novos (troca garantida
-  em ≤ 1 ms + 1 bloco). Isso emenda o item 4 da ADR-016 e é decisão do Carlos.
+RT-12 [S3] src/core/golpe/PoolVozes.cpp:42 — troca de Amostra adiável com golpes densos — FECHADO
+  Achado: com a troca pendente, golpes novos tocavam a amostra antiga e mantinham o pool ocupado;
+  com golpes mais densos que ~1/ms a troca podia não acontecer. Regra: 20 §C3.
+  Correção aplicada (Carlos, 2026-11-06, emenda da ADR-016): golpes com a troca pendente são
+  descartados e contados. [medido] golpe a cada 10 amostras, blocos de 64: troca em 2 blocos.
 
 RT-13 [S3] src/core/golpe/PoolVozes.h setParametros()/ligarAmostras() — contrato de thread
   par_ e amostras_ não são atômicos (mesmo padrão de RT-06/RT-07). O adaptador chama setParametros
@@ -95,7 +93,7 @@ Herdados sem mudança: RT-02, RT-05, RT-06 (QUEDA) e RT-07, RT-08, RT-09 (TINTA)
 |---|---|---|---|---|
 | S1 | 0 | 0 | 0 | 0 |
 | S2 | 0 | 0 | 0 | 0 |
-| S3 abertos | 3 | 3 | 3 (RT-10, RT-12, RT-13) | 9 |
+| S3 abertos | 3 | 3 | 2 (RT-10, RT-13) | 8 |
 
 ## Caixas-pretas não auditadas
 
@@ -109,4 +107,3 @@ Herdados sem mudança: RT-02, RT-05, RT-06 (QUEDA) e RT-07, RT-08, RT-09 (TINTA)
   - TSan e macOS no CI quando o GitHub Actions voltar.
   - RADSan (fase 06).
   - FTZ com o adaptador (fase 05).
-  - Teste de inanição da troca, se a correção de RT-12 for aceita.

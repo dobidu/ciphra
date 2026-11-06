@@ -39,6 +39,13 @@ void PoolVozes::disparar(const queda::EventoGolpe& e) noexcept
     const std::uint64_t k = indice_++; // índice conta todos os golpes, inclusive descartados (AC-2)
     if (!par_.ligado || amostras_ == nullptr)
         return;
+    if (trocaPendente_)
+    {
+        // ADR-016 item 4 (emenda RT-12): durante a troca, golpes novos são descartados e contados,
+        // para o pool esvaziar em ≤ 1 ms e a troca acontecer no bloco seguinte.
+        descartados_.fetch_add(1, std::memory_order_relaxed);
+        return;
+    }
     const Amostra& a = amostras_->leitura();
     if (a.comprimento < 1)
         return; // nada publicado ainda
@@ -79,8 +86,6 @@ void PoolVozes::disparar(const queda::EventoGolpe& e) noexcept
     auto& v = vozes_[static_cast<std::size_t>(livre)];
     v.disparar(&a, p);
     ordem_[static_cast<std::size_t>(livre)] = k;
-    if (trocaPendente_)
-        v.soltar(); // ADR-016 item 4: golpe durante a troca usa a amostra antiga e já solta
 }
 
 void PoolVozes::tocar(float* saida, int n) noexcept

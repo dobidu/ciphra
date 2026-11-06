@@ -18,8 +18,9 @@ namespace ciphra::golpe
 //    extras de fade. Sem slot livre, o golpe é descartado e contado (base 20 C5).
 //  - Disparo sample-accurate no offset do EventoGolpe (o bloco é segmentado nos disparos).
 //  - Variação por golpe pela semente e pelo índice do golpe desde o reset (Variacao.h).
-//  - Troca de Amostra (ADR-016 item 4): com publicação nova, todas as vozes soltam (fade de 1 ms);
-//    `atualizar()` só no início de um bloco com o pool vazio, porque o slot antigo volta ao escritor.
+//  - Troca de Amostra (ADR-016 item 4, com a emenda RT-12): com publicação nova, todas as vozes
+//    soltam (fade de 1 ms) e golpes novos são descartados e contados; `atualizar()` no início do
+//    primeiro bloco com o pool vazio (≤ 1 ms + 1 bloco), porque o slot antigo volta ao escritor.
 class PoolVozes
 {
 public:

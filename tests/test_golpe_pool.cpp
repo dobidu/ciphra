@@ -232,12 +232,14 @@ TEST_CASE("AC-4: troca de Amostra solta todas as vozes e só atualiza com o pool
     REQUIRE(golpe::construirNiveis(src.data(), nova->comprimento, 44100.0, amostras->escrita()));
     amostras->publicar();
 
-    // Bloco 1: troca pendente, vozes soltam; leitura continua na antiga; golpe novo usa a antiga e solta.
+    // Bloco 1: troca pendente, vozes soltam; leitura continua na antiga; golpe novo é descartado (RT-12).
     std::array<queda::EventoGolpe, 1> um{evento(5, 1.0f)};
+    const auto descartadosAntes = pool.descartados();
     pool.process(um.data(), 1, y.data(), 16); // 16 < 48 amostras de fade
     CHECK(pool.trocaPendente());
     CHECK(&amostras->leitura() == antiga);
-    CHECK(pool.ativas() == 5);
+    CHECK(pool.ativas() == 4);
+    CHECK(pool.descartados() == descartadosAntes + 1);
     pool.process(nullptr, 0, y.data(), 16);
     CHECK(pool.trocaPendente()); // fade ainda não acabou
     CHECK(&amostras->leitura() == antiga);
@@ -247,4 +249,35 @@ TEST_CASE("AC-4: troca de Amostra solta todas as vozes e só atualiza com o pool
     pool.process(nullptr, 0, y.data(), 16); // início do bloco: pool vazio → atualizar()
     CHECK_FALSE(pool.trocaPendente());
     CHECK(amostras->leitura().fs == 44100.0);
+}
+
+TEST_CASE("AC-4 (RT-12): troca acontece em ≤ 1 ms + 1 bloco mesmo com golpe a cada 10 amostras", "[golpe][pool]")
+{
+    auto amostras = amostrasPublicadas(48000);
+    golpe::PoolVozes pool;
+    pool.prepare(48000.0, 64);
+    pool.ligarAmostras(amostras.get());
+    golpe::ParamsGolpe gp;
+    pool.setParametros(gp);
+    std::vector<float> y(64, 0.0f);
+    std::array<queda::EventoGolpe, 7> ev{};
+    for (int k = 0; k < 7; ++k)
+        ev[static_cast<std::size_t>(k)] = evento(k * 10, 0.8f);
+    for (int i = 0; i < 20; ++i)
+        pool.process(ev.data(), 7, y.data(), 64); // pool cheio de vozes
+    REQUIRE(pool.ativas() > 0);
+
+    const auto nova = teste::amostraGolden(44100);
+    std::vector<float> src(static_cast<std::size_t>(nova->comprimento));
+    for (int i = 0; i < nova->comprimento; ++i)
+        src[static_cast<std::size_t>(i)] = nova->x(i);
+    REQUIRE(golpe::construirNiveis(src.data(), nova->comprimento, 44100.0, amostras->escrita()));
+    amostras->publicar();
+
+    int blocos = 0;
+    for (; blocos < 100 && amostras->leitura().fs != 44100.0; ++blocos)
+        pool.process(ev.data(), 7, y.data(), 64);
+    WARN("[medido] troca com golpes a cada 10 amostras: " << blocos << " blocos de 64");
+    // Fade de 48 amostras (1 ms) cabe em 1 bloco de 64; a troca acontece no início do 2.º ou 3.º.
+    CHECK(blocos <= 3);
 }

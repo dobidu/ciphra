@@ -29,12 +29,13 @@ Tabela mostrada na pergunta (lp_base 12 kHz, lp_vel 0,5):
 |---|---|---|---|---|
 | 0 | `TriploBuffer::temNovo()` | DONE | AC-4 (pré-requisito) | PASS |
 | 1 | PoolVozes e Variacao com testes | DONE | AC-1 a AC-4 | PASS depois de 1 ajuste de teste (bloco do AC-1 longo demais para ver o fade) |
-| 2 | Revisão RT da fase 03 | DONE_WITH_CONCERNS | AC-4 | Aprovado com S3; RT-12 pede decisão |
+| 2 | Revisão RT da fase 03 | DONE | AC-4 | Aprovado com S3; RT-12 achado e fechado (emenda da ADR-016, Carlos: descartar) |
 
 ## Evidência `[medido]`, 2026-11-06
 
-- **Linux** (WSL2, gcc 13.3, RelWithDebInfo): `ctest` **79/79**; `nm | grep -c juce::` = 0.
-- **TSan local** (clang 18, `build-tsan`, `CIPHRA_TSAN=ON`): **79/79**, 0 avisos do ThreadSanitizer.
+- **Linux** (WSL2, gcc 13.3, RelWithDebInfo): `ctest` **80/80** (com o teste de RT-12); `nm | grep -c juce::` = 0.
+- **TSan local** (clang 18, `build-tsan`, `CIPHRA_TSAN=ON`): **80/80**, 0 avisos do ThreadSanitizer.
+- **RT-12 (emenda):** golpe a cada 10 amostras com troca pendente, blocos de 64: troca em 2 blocos; golpes durante a troca descartados e contados.
 - **AC-1:**
   - 33 golpes em 128 amostras: roubos = 1, descartados = 0, 33 vozes ativas (32 audíveis + 1 em fade); 32 depois do fade.
   - 20 golpes em 20 amostras com o pool cheio: roubos = 10, descartados = 12 (contados).
@@ -67,5 +68,5 @@ Tabela mostrada na pergunta (lp_base 12 kHz, lp_vel 0,5):
 
 ## Preocupações
 
-- **RT-12 (S3):** com golpes mais densos que ~1/ms durante uma troca pendente, a troca pode ser adiada indefinidamente. A correção proposta, descartar os golpes durante a troca, emenda a ADR-016 e é decisão do Carlos.
+- RT-12 resolvido (Carlos, 2026-11-06: descartar os golpes durante a troca; ADR-016 emendada; SPEC §3.6 e README atualizados).
 - **macOS e TSan no CI:** sem evidência desde o 03-02.
