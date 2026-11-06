@@ -1,21 +1,23 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-05 (fase 01 concluída e transição feita; UI/UX importada em `docs/ui/`); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-05 (02-01 fechado com UNIFY; antes: fase 01 concluída, UI/UX importada em `docs/ui/`); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
 - Milestone: **M1** · Fase: **02-tinta** (3 de 3 no M1) · Planos: 02-01 (Chave, ImageTable, Colunas, BancoOsc, Positivo; AC-T1, T3) → 02-02 (ρ em C++, AC-T2, fases de Schroeder, revisão RT da fase, gate M1)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
-- Loop 02-01: `PLAN ✓ (revisado 2026-11-05; o plano original de 4 tarefas, commit 8891630, foi dividido em 02-01 e 02-02) → APPLY ✓ → UNIFY ○` (APPLY-LOG em `phases/02-tinta/02-01-APPLY-LOG.md`)
-- Progresso: M1 [██████░░░░] 67% (fases 00 e 01 completas; fase 02 a planejar)
-- Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. Faltam AC-T1–T3 e a revisão RT da TINTA.
-- Próxima ação única: `/paul:unify .paul/phases/02-tinta/02-01-PLAN.md`
+- Loop 02-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/02-tinta/02-01-SUMMARY.md`; AC-T1 e AC-T3 verdes, −130,1 dB)
+- Loop 02-02: `PLAN ✓ (aguarda revisão) → APPLY ○ → UNIFY ○`
+- Progresso: M1 [████████░░] 83% (fases 00 e 01 completas; fase 02 com 1/2 planos)
+- Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1 e AC-T3 verdes (02-01). Faltam AC-T2 e a revisão RT da fase 02 (02-02).
+- Próxima ação única: `/paul:apply .paul/phases/02-tinta/02-02-PLAN.md` (revisar o plano antes)
 
 ## Git
 - Último commit da fase: `c46b4c5` feat(01-queda) em `main` (fast-forward de `paul/01-02`). Branches `paul/01-01` e `paul/01-02` mantidos no remoto.
 - Fase anterior: `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/02-tinta/02-01-APPLY-LOG.md`.
+- Retomar por: `phases/02-tinta/02-01-SUMMARY.md` e `phases/02-tinta/02-02-PLAN.md`.
+- Branch atual: `paul/02-01` (merge em `main` só na transição da fase 02, como na fase 01).
 
 ## Métricas
 | Plano | Duração | Tarefas |
@@ -24,6 +26,7 @@
 | 00-02 | ~1h30 | 4/4 (1 com preocupações; 3 execuções de CI) |
 | 01-01 | ~1h | 3/3 (1 checkpoint ADR-015) |
 | 01-02 | ~45 min de APPLY + revisão do plano | 3/3 (RT-04 corrigido no APPLY; 2 execuções de CI) |
+| 02-01 | ~2h (APPLY + CI) | 3/3 (2 desvios de limite do plano, D1/D2; 1 execução de CI) |
 
 ## Decisões acumuladas
 Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014, 015.
@@ -36,6 +39,8 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-05: ADR-012 CLAP condicionado ao clap-validator na fase 06 | 00-02 | CLAP entra no build na fase 05 |
 | 2026-11-05: ADR-015 AC-Q1 = k_max + 1 golpes | 01-01 | Testes de contagem usam ⌊x⌋ + 2 |
 | 2026-11-05: AC-Q2 sem descarte e com BPM constante | 01-02 | Degrau de BPM e descarte testados no AC-Q7/R3a |
+| 2026-11-05: fasor da TINTA em double, renormalizado por bloco (float −46,9 dB) | 02-01 | Custo 0,7 ns/linha/amostra |
+| 2026-11-05: Nyquist da CHAVE = f_{R−1} + δ/2 < fs/2 | 02-01 | UI recusa CHAVE com código AcimaDeNyquist |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
 ## Decisões pendentes (Carlos)
