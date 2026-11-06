@@ -29,7 +29,7 @@
 | `std::clamp`, `std::min`, `std::max` | STL | Aritmética |
 | `TriploBuffer<Amostra>::temNovo`, `atualizar`, `leitura` | `comum/TriploBuffer.h` | Um load acquire; um exchange; sem laço |
 | `ativas()` | `PoolVozes.cpp` | 40 slots, só leitura de bool |
-| `disparar` (por evento, ≤ 113 por bloco pelo orçamento R3a) | `PoolVozes.cpp:39` | Duas varreduras de 40 slots; `variar`; `Voz::disparar` |
+| `disparar` (por evento, ≤ 113 por bloco pelo orçamento R3a) | `PoolVozes.cpp:37` | Duas varreduras de 40 slots; `variar`; `Voz::disparar` |
 | `variar` → `comum::Prng`, `corteDoGolpe` | `Variacao.h` | SplitMix64 (aritmética); `log10`, `exp2`, `pow`, `clamp` uma vez por golpe |
 | `Voz::disparar` → `nivelPara`, `tan`, `isfinite` | `Voz.cpp`, `Niveis.cpp` | Laço de até 4 níveis; `tan` uma vez por golpe |
 | `Voz::soltar` | `Voz.cpp` | Inteiros |
