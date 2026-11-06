@@ -32,6 +32,7 @@ sys.path.insert(0, AQUI)
 import queda_ref  # noqa: E402
 import tinta_ref  # noqa: E402
 import golpe_ref  # noqa: E402
+import bancobp_ref  # noqa: E402
 
 RAIZ = os.path.dirname(AQUI)
 DESTINO = os.path.join(RAIZ, "tests", "golden")
@@ -42,6 +43,8 @@ TOL_LINHAS = {"valor_abs": 1e-12}
 TOL_EXATA = {"exato": True}
 # GOLPE (plano 03-01): float32 contra double; −100 dB é o limite do AC-2 do 03-01 (a confirmar no APPLY).
 TOL_GOLPE = {"rms_relativo_db": -100.0, "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"}
+TOL_ENTALHE = {"rms_relativo_db": -100.0, "status": "plano 04-01 (AC-2)"}
+TOL_PORTADOR = {"rms_relativo_db": -140.0, "status": "entrada sintética; só arredondamento de float32"}
 TOL_GOLPE_AMOSTRA = {"rms_relativo_db": -140.0, "status": "entrada sintética; só arredondamento de float32"}
 
 FS = 48000          # fs_ref (SPEC §4.1)
@@ -141,6 +144,23 @@ def gerar():
                   "atraso": atraso, "corte": corte, "ganho": ganho, "fade_em": fade_em, "n": n}}
         saidas.append((f"golpe_voz_c{i}.f32", y.astype("<f4").tobytes(), f"f32 mono, {fs} Hz, {n} amostras",
                        TOL_GOLPE, origem))
+
+    # ---- TINTA: portador de referência e modo Entalhe (SPEC §4.4; plano 04-01)
+    n16 = int(RECORTE_S * FS)
+    car = tinta_ref.rolo_portador(FS, 2 * RECORTE_S)[:n16]   # mesmo portador de gravura_ref (32 s), recorte de 16 s
+    origem_c = {"funcao": "tinta_ref.rolo_portador", "params": {"fs": FS, "dur": 2 * RECORTE_S, "L": 1.0, "e": 0.8, "seed": 3},
+                "recorte": [0, n16]}
+    saidas.append((f"tinta_portador_0a{int(RECORTE_S)}s.f32", car.astype("<f4").tobytes(), f"f32 mono, {FS} Hz, {n16} amostras",
+                   TOL_PORTADOR, origem_c))
+    car32 = car.astype("<f4").astype(np.float64)      # o C++ lê o portador em float32
+    R = rosto.shape[0]
+    freqs_e = (int(round(F_LO / (FS / N1))) + M * np.arange(R)) * (FS / N1)
+    B_PADRAO = 4.0                                     # tinta.banda_bp padrão (PARAMS)
+    yE = bancobp_ref.entalhe(car32, FS, freqs_e, B_PADRAO, rosto[::-1, :], COLS_POR_S)
+    origem_e = {"funcao": "bancobp_ref.entalhe", "params": {"fs": FS, "n1": N1, "m": M, "f_lo": F_LO, "B": B_PADRAO,
+                "cols_por_s": COLS_POR_S}, "entrada": f"tinta_portador_0a{int(RECORTE_S)}s.f32 (float32)", "imagem": "rosto(64)"}
+    saidas.append((f"tinta_entalhe_rosto64_c2_B4_0a{int(RECORTE_S)}s.f32", yE.astype("<f4").tobytes(),
+                   f"f32 mono, {FS} Hz, {n16} amostras", TOL_ENTALHE, origem_e))
     return saidas
 
 

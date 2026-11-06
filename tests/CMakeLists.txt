@@ -26,6 +26,8 @@ add_executable(ciphra_tests_tinta
     test_tinta_positivo.cpp
     test_tinta_rt.cpp
     test_tinta_legibilidade.cpp
+    test_tinta_bancobp.cpp
+    test_tinta_entalhe.cpp
 )
 target_include_directories(ciphra_tests_tinta PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ciphra_tests_tinta PRIVATE ciphra_core ciphra_warnings Catch2::Catch2WithMain)

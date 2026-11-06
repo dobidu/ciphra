@@ -2,16 +2,24 @@
 #include "rt_alloc_guard.h"
 #include "tinta_teste.h"
 
+#include "tinta/BancoBP.h"
+#include "tinta/EscritaEntalhe.h"
 #include "tinta/EscritaPositivo.h"
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
 #include <thread>
 #include <type_traits>
 #include <vector>
+
+#if defined(__x86_64__) || defined(_M_X64)
+#include <xmmintrin.h>
+#endif
 
 using namespace ciphra;
 
@@ -174,5 +182,160 @@ TEST_CASE("Custo informativo do Positivo (ns por amostra)", "[tinta][rt][custo]"
         WARN("[medido] R = " << R << ": " << porAmostra << " ns/amostra, " << porAmostra / R
                                       << " ns/linha/amostra");
         CHECK(porAmostra > 0.0);
+    }
+}
+
+// ---- plano 04-01: denormais no banco BP (AC-3 = AC-RT4) e RT do Entalhe (AC-4) ----
+
+namespace
+{
+// Liga/desliga FTZ+DAZ só no teste (base 20 D1; R8: MXCSR 0x8040 em x86, FPCR bit 24 em arm64).
+// No plugin isso é juce::ScopedNoDenormals no adaptador (fase 05).
+struct FtzEscopo
+{
+    explicit FtzEscopo(bool ligar)
+    {
+#if defined(__x86_64__) || defined(_M_X64)
+        antes = _mm_getcsr();
+        _mm_setcsr(ligar ? (antes | 0x8040u) : (antes & ~0x8040u));
+#elif defined(__aarch64__)
+        std::uint64_t f;
+        asm volatile("mrs %0, fpcr" : "=r"(f));
+        antes = f;
+        f = ligar ? (f | (1ull << 24)) : (f & ~(1ull << 24));
+        asm volatile("msr fpcr, %0" : : "r"(f));
+#endif
+    }
+    ~FtzEscopo()
+    {
+#if defined(__x86_64__) || defined(_M_X64)
+        _mm_setcsr(static_cast<unsigned>(antes));
+#elif defined(__aarch64__)
+        asm volatile("msr fpcr, %0" : : "r"(antes));
+#endif
+    }
+    std::uint64_t antes = 0;
+};
+} // namespace
+
+TEST_CASE("04-01 AC-3 (= AC-RT4): impulso + 60 s de silêncio sem estados subnormais, FTZ on/off", "[tinta][rt][denormal]")
+{
+    std::array<double, tinta::R_MAX> f{}, peso{};
+    for (int r = 0; r < tinta::R_MAX; ++r)
+    {
+        f[static_cast<std::size_t>(r)] = 3000.0 + 11.71875 * r; // 128 linhas, δ padrão
+        peso[static_cast<std::size_t>(r)] = 1.0;
+    }
+    for (double fs : {48000.0, 96000.0})
+        for (double B : {1.0, 4.0, 11.71875 / 2})
+            for (bool protegido : {false, true})
+                for (bool ftz : {true, false})
+                {
+                    FtzEscopo escopo(ftz);
+                    tinta::BancoBP bp;
+                    REQUIRE(bp.configurar(f.data(), tinta::R_MAX, B, fs));
+                    constexpr int kBloco = 512;
+                    const int blocos = static_cast<int>(60.0 * fs / kBloco);
+                    std::vector<double> tempo(static_cast<std::size_t>(blocos));
+                    volatile double sorvedouro = 0.0;
+                    int maxSubnormais = 0;
+                    for (int b = 0; b < blocos; ++b)
+                    {
+                        const auto t0 = std::chrono::steady_clock::now();
+                        double acc = 0.0;
+                        for (int i = 0; i < kBloco; ++i)
+                            acc += bp.amostraPonderada(0, (b == 0 && i == 0) ? 1.0 : 0.0, peso.data());
+                        if (protegido)
+                            bp.limparEstadosPequenos(0);
+                        sorvedouro = sorvedouro + acc;
+                        tempo[static_cast<std::size_t>(b)] =
+                            std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - t0).count();
+                        if (!ftz)
+                            maxSubnormais = std::max(maxSubnormais, bp.estadosSubnormais(0));
+                    }
+                    auto mediana = [&](int a) {
+                        std::vector<double> v(tempo.begin() + a, tempo.begin() + a + 200);
+                        std::nth_element(v.begin(), v.begin() + 100, v.end());
+                        return v[100];
+                    };
+                    double pior = 0.0;
+                    for (int a = 10; a + 200 <= blocos; a += 100)
+                        pior = std::max(pior, mediana(a));
+                    WARN("[medido] fs " << fs << " B " << B << (protegido ? " com proteção" : " sem proteção") << " FTZ "
+                                        << (ftz ? "on" : "off") << ": início " << mediana(10) << " µs, pior janela " << pior
+                                        << " µs; estados subnormais (máx.) " << maxSubnormais << " de " << 2 * tinta::R_MAX);
+                    // Critério determinístico: com a proteção, nenhum estado subnormal mesmo sem FTZ. O tempo
+                    // por bloco fica informativo (no WSL é bimodal, ~65 × ~138 µs, sem relação com denormais).
+                    if (protegido && !ftz)
+                        CHECK(maxSubnormais == 0);
+                }
+}
+
+static_assert(noexcept(std::declval<tinta::EscritaEntalhe&>().process(nullptr, 0, 0)));
+
+TEST_CASE("04-01 AC-4: Entalhe sem alocação, com troca de tabela e nulos; custo", "[tinta][rt][entalhe]")
+{
+    for (double fs : {44100.0, 48000.0, 96000.0})
+        for (int canais : {1, 2})
+        {
+            auto t1 = teste::tabelaRosto(tinta::Brilho::Linear);
+            auto t2 = teste::tabelaRosto(tinta::Brilho::Log);
+            auto tb = teste::publicar(*t1);
+            tinta::EscritaEntalhe e;
+            e.prepare(fs, 4096, canais);
+            e.ligarImagem(tb.get());
+            std::vector<float> l(4096, 0.1f), r(4096, -0.1f);
+            float* io[2] = {l.data(), r.data()};
+            std::uint64_t antes = 0, depois = 0;
+            {
+                teste::ScopedThreadRt rt;
+                antes = teste::alocacoesRt();
+                for (int i = 0; i < 10000 / 6 + 1; ++i)
+                {
+                    if (i == 700)
+                    {
+                        tb->escrita() = *t2;
+                        tb->publicar();
+                    }
+                    const int n = 1 + (i * 37) % 4096;
+                    e.process(io, canais, n);
+                    if (i % 97 == 0)
+                    {
+                        e.process(nullptr, canais, n);
+                        float* meio[2] = {nullptr, r.data()};
+                        e.process(meio, canais, n);
+                        e.process(io, canais, 0);
+                    }
+                }
+                depois = teste::alocacoesRt();
+            }
+            if constexpr (teste::guardaAtiva)
+                CHECK(depois == antes);
+            for (float s : l)
+                REQUIRE(std::isfinite(s));
+        }
+
+    for (int R : {64, 128})
+    {
+        auto t = std::make_unique<tinta::ImageTable>();
+        std::vector<float> img(static_cast<std::size_t>(R) * 64, 0.5f);
+        std::vector<double> fases(static_cast<std::size_t>(R), 0.0);
+        tinta::Chave k = teste::chavePadrao();
+        k.linhas = R;
+        REQUIRE(tinta::construir(img.data(), R, 64, tinta::Brilho::Linear, k, fases.data(), *t));
+        auto tb = teste::publicar(*t);
+        tinta::EscritaEntalhe e;
+        e.prepare(48000.0, 512, 2);
+        e.ligarImagem(tb.get());
+        std::vector<float> l(512, 0.1f), r(512, 0.1f);
+        float* io[2] = {l.data(), r.data()};
+        const int blocos = 2000;
+        const auto t0 = std::chrono::steady_clock::now();
+        for (int b = 0; b < blocos; ++b)
+            e.process(io, 2, 512);
+        const double ns = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() /
+                          (blocos * 512.0);
+        WARN("[medido] Entalhe R = " << R << ", 2 canais: " << ns << " ns/amostra ("
+                                     << 100.0 * ns * 48000.0 / 1e9 << " % de um núcleo a 48 kHz)");
     }
 }

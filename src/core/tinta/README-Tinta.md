@@ -1,4 +1,4 @@
-# TINTA — núcleo do modo Positivo (plano 02-01)
+# TINTA — modos Positivo (plano 02-01) e Entalhe (plano 04-01)
 
 Escrita da imagem em linhas espectrais finas, sem portador e com ganho constante (SPEC §4.1–4.4, §4.6). VÉU, PINCEL, Entalhe, Substituição e o banco de BP são da fase 04.
 
@@ -31,6 +31,37 @@ Fontes: SPEC §4 e §5; `reference/tinta_ref.py` (`tinta`, `rosto`); `reference/
 13. Reancoragem (troca de tabela, tempo sem buffer): z = e^{j((ω_r·n mod 2π) + φ_r)}.
 14. Renormalização por bloco: z ← z·(1,5 − 0,5·|z|²).
 15. y[n] = x[n] + G·(1/√R)·Σ_r env_r[n]·sin(ω_r·n + φ_r) (SPEC §4.4 com G constante; escala de tinta_ref).
+
+## Banco BP e Entalhe (plano 04-01)
+
+Arquivos: `BancoBP.{h,cpp}` (audio; `configurar` na troca de tabela), `EnvelopeColunas.h` (pontos de controle extraídos do Positivo, mesma conta), `EscritaEntalhe.{h,cpp}` (audio). Oráculo: `reference/bancobp_ref.py`.
+
+16. SVF TPT (base 10 §5; Zavalishin cap. 4, Simper): g = tan(π·f_r/fs), k = B/f_r; a1 = 1/(1 + g(g + k)), a2 = g·a1, a3 = g·a2; v3 = x − ic2; v1 = a1·ic1 + a2·v3; v2 = ic2 + a2·ic1 + a3·v3; ic1 ← 2v1 − ic1; ic2 ← 2v2 − ic2; BP = k·v1 (ganho 1 em f_r). Estado e coeficientes em double.
+17. Mesma H(z) do oráculo: bilinear com pré-distorção em f_r de k·s/(s² + k·s + 1); b = [kg, 0, −kg]/a0, a = [1, 2(g² − 1)/a0, (1 − kg + g²)/a0], a0 = 1 + kg + g².
+18. Entalhe (SPEC §4.4): y = x − Σ_r E_r·BP_r(x), E_r do EnvelopeColunas (grade de 32 amostras); B ← min(B, δ/2); um banco por canal (≤ 2).
+19. Anti-denormal (AC-RT4): no fim de cada bloco, estados com |valor| < 1e-30 viram 0 (`limparEstadosPequenos`). O offset DC de −200 dB (base 13 §5) não protege: o BP tem zeros em DC e em Nyquist.
+
+| Eq. | Arquivo:linha |
+|---|---|
+| 16 | `BancoBP.cpp:24`–`29` (coeficientes); `BancoBP.h:60`–`65` (amostra) |
+| 18 | `EscritaEntalhe.cpp:88` (envelope), `97` (pesos), `104` (subtração) |
+| 19 | `BancoBP.h:37`; `EscritaEntalhe.cpp:110` |
+
+`[medido]` (2026-11-06, WSL2, gcc 13.3):
+
+| Medida | Valor | Limite |
+|---|---|---|
+| BancoBP × oráculo (64 linhas × 3 fs × B ∈ {1; 4; δ/2}) | pior −218,9 dB | ≤ −100 dB |
+| Ganho em f_r | \|g − 1\| ≤ 3,6e-8 | ≤ 1e-6 |
+| Largura de −3 dB × previsão da bilinear | ≤ 0,012 % | ≤ 0,5 % |
+| Largura de −3 dB × B nominal | até 4,7 % (44,1 kHz, linha de cima) | registrado (B é a banda do protótipo analógico, como Q = f_r/B em gravura_ref) |
+| Diferença para `iirpeak` (gravura_ref) | ≈ −30 dB | registrado (projeto de banda diferente) |
+| Entalhe × golden de 16 s | −152,0 dB | ≤ −100 dB |
+| Entalhe: blocos {1, 7, 64, 4096, variável} × 512 | max \|Δ\| = 0 | ≤ 1e-6 |
+| ρ₁ / ρ₂ do Entalhe (16 s, sinal invertido) | 0,5419 / −0,0033 (Δ ≤ 4e-8 do oráculo) | ≤ 1e-3 |
+| Denormais: 60 s de silêncio, R = 128, FTZ off, sem proteção | 256/256 estados subnormais; pior janela 238–251 µs | — |
+| Idem com proteção | 0 estados subnormais; pior janela ≤ 139 µs (teto do ruído do WSL, bimodal 65/138 µs) | 0 subnormais |
+| Custo do Entalhe, 2 canais | R = 64: 202 ns/amostra (0,97 % de um núcleo a 48 kHz); R = 128: 326 ns (1,56 %) | informativo |
 
 ## Equação → linha
 
@@ -76,6 +107,8 @@ O erro do envelope linear é o da cota analítica h²/8·max|w''|, com h = 32·c
 SPEC §4.6 estima 4 mult + 2 add por linha por amostra no fasor; aqui há também 1 FMA do envelope e 1 FMA da soma (~10 flop/linha/amostra). O laço interno corre em r com estrutura de arrays. É teste informativo (`tests/test_tinta_rt.cpp`); o benchmark p99,9 é da fase 06.
 
 ## Limites conhecidos
+
+- Entalhe: troca de linhas (CHAVE) zera o estado do banco (descontinuidade, como RT-08; fade na fase 05). A largura real de −3 dB difere de B pela bilinear (até 4,7 % a 44,1 kHz).
 
 - **Fases ≠ numpy:** a mesma semente não dá as fases de `tinta_ref` (o C++ usa SplitMix64, não PCG64). Os testes de fidelidade injetam as fases do golden (`tests/golden/tinta_linhas_rosto64.json`).
 - **Troca de CHAVE no meio do áudio:** se R, f_r ou φ_r mudam, os fasores são reconfigurados no início do bloco (R pares sin/cos, sem alocação), com descontinuidade de fase. O fade de 50 ms do `tinta.modo` é da fase 05.

@@ -19,7 +19,7 @@ void EscritaPositivo::prepare(double fs, int maxBlock, int nCanais)
 void EscritaPositivo::reset() noexcept
 {
     n_ = 0;
-    gAtual_ = -1;
+    env_.invalidar();
     if (linhasBanco_ > 0)
         banco_.reancorar(0);
 }
@@ -36,7 +36,7 @@ bool EscritaPositivo::setColunasPorS(double c) noexcept
 
 void EscritaPositivo::aplicarTabela(const ImageTable& t) noexcept
 {
-    gAtual_ = -1; // amplitudes podem ter mudado: recalcula os pontos de controle
+    env_.invalidar(); // amplitudes podem ter mudado: recalcula os pontos de controle
     bool mesma = t.linhas == linhasBanco_;
     for (int r = 0; mesma && r < t.linhas; ++r)
         mesma = t.freq[r] == freqBanco_[r] && t.fase[r] == faseBanco_[r];
@@ -49,20 +49,6 @@ void EscritaPositivo::aplicarTabela(const ImageTable& t) noexcept
         freqBanco_[r] = t.freq[r];
         faseBanco_[r] = t.fase[r];
     }
-}
-
-void EscritaPositivo::pontosDeControle(const ImageTable& t, double c, std::int64_t g) noexcept
-{
-    // Reaproveita env(g) do segmento anterior quando a grade avança um passo.
-    if (gAtual_ >= 0 && g == gAtual_ + PASSO_CONTROLE && c == cAtual_)
-        envA_ = envB_;
-    else
-        envelopeExato(t, c, fs_, g, envA_.data());
-    envelopeExato(t, c, fs_, g + PASSO_CONTROLE, envB_.data());
-    for (int r = 0; r < t.linhas; ++r)
-        denv_[r] = (envB_[r] - envA_[r]) * (1.0 / PASSO_CONTROLE);
-    gAtual_ = g;
-    cAtual_ = c;
 }
 
 void EscritaPositivo::process(float* const* io, int nCanais, int n) noexcept
@@ -91,11 +77,10 @@ void EscritaPositivo::process(float* const* io, int nCanais, int n) noexcept
     {
         const std::int64_t abs = n_ + i;
         const std::int64_t g = abs - (abs % PASSO_CONTROLE); // grade absoluta (n ≥ 0)
-        if (g != gAtual_ || c != cAtual_)
-            pontosDeControle(*t, c, g);
+        env_.pontos(*t, c, fs_, g);
         const int k0 = static_cast<int>(abs - g);
         const int len = std::min(n - i, PASSO_CONTROLE - k0);
-        banco_.gerar(envA_.data(), denv_.data(), k0, len, buf + i);
+        banco_.gerar(env_.envA(), env_.denv(), k0, len, buf + i);
         i += len;
     }
     banco_.renormalizar();

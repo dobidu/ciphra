@@ -2,6 +2,7 @@
 
 #include "BancoOsc.h"
 #include "Colunas.h"
+#include "EnvelopeColunas.h"
 #include "ImageTable.h"
 #include "comum/TriploBuffer.h"
 
@@ -43,7 +44,6 @@ public:
 
 private:
     void aplicarTabela(const ImageTable& t) noexcept;
-    void pontosDeControle(const ImageTable& t, double c, std::int64_t g) noexcept;
 
     double fs_ = 48000.0;
     int maxBlock_ = 0;
@@ -60,12 +60,8 @@ private:
     std::array<double, R_MAX> freqBanco_{};
     std::array<double, R_MAX> faseBanco_{};
 
-    // Pontos de controle do envelope: envA = env(g), denv = (env(g + 32) − envA)/32.
-    std::int64_t gAtual_ = -1;
-    double cAtual_ = 0.0;
-    std::array<double, R_MAX> envA_{};
-    std::array<double, R_MAX> envB_{};
-    std::array<double, R_MAX> denv_{};
+    // Pontos de controle do envelope (EnvelopeColunas, extraído no plano 04-01).
+    EnvelopeColunas env_;
 
     std::unique_ptr<double[]> trabalho_; // maxBlock amostras, alocado em prepare
 };
