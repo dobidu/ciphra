@@ -13,7 +13,7 @@
 
 ## Evidência `[medido]`, 2026-11-06, Linux x86_64 (WSL2), gcc 13.3, RelWithDebInfo
 
-- `ctest --test-dir build`: verde (15 casos em `ciphra_tests_golpe`, 6 novos); `nm -C libciphra_core.a | grep -c juce::` = 0.
+- `ctest --test-dir build`: **71/71** (15 casos em `ciphra_tests_golpe`, 6 novos); `gen_golden.py --check` 32 arquivos, 0 divergências; `nm -C libciphra_core.a | grep -c juce::` = 0.
 - **AC-1:** 162 casos (3 combinações de taxa × 6 tons × 9 cents), tabela completa em `aliasing/saida_cpp_03-02.txt`.
   - Dobra na banda: pior −105,8 dBFS (limite −60 dBFS).
   - SAR com f0 e fe ≤ 10 kHz: pior 46,5 dB (limite 40 dB).
@@ -28,6 +28,11 @@
   - Independência de bloco com níveis (3 fs × 9 r × 5 tamanhos de bloco): max |Δ| = 0.
   - Custo da voz com níveis de 6,2 a 7,6 ns/amostra, contra 6,2 a 7,8 no caminho bruto (mesma máquina, 3 rodadas; variação da máquina maior que a diferença).
   - `construirNiveis` ≈ 0,4 µs por amostra original (≈ 53 ms para 2^17), fora do audio thread.
+
+- **CI: não rodou.** Desde `b4db33c`, todo run termina em `startup_failure` sem nenhum job: runs 42182740314 e 42185005575 (push), 42185220440 (dispatch em `paul/03-02`) e 42185278538 (dispatch em `paul/03-01`, que antes passava em 42180333515).
+  - O `ci.yml` não mudou, e o githubstatus mostra Actions "operational".
+  - Hipótese `[pendente]`: limite de minutos ou de gasto das Actions na conta (repositório privado). Não verifiquei: a API de billing pede o escopo `user`.
+  - Linux local: verde. macOS e TSan: sem evidência neste plano.
 
 ## Revisão RT da mudança (skill `rt-safety-reviewer`)
 

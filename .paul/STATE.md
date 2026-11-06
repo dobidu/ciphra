@@ -58,7 +58,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 - Busca formal de marca CIPHRA (USPTO/EUIPO/INPI) antes do release público.
 
 ## Bloqueios
-Nenhum.
+- **CI do GitHub Actions em `startup_failure` desde 2026-11-06 (`b4db33c`)**, em qualquer ref e com o workflow sem mudança. Hipótese: limite de minutos/gasto da conta (não verificado; a API de billing pede o escopo `user`). Até resolver, macOS e TSan ficam sem evidência para o 03-02.
 
 ## Pendências de verificação (resolver na fase indicada; nunca afirmar antes)
 | Pendência | Fase |
