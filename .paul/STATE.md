@@ -13,8 +13,8 @@
 - Próxima ação única: `/paul:plan` da fase 04 (acoplamentos); antes, destravar o CI (Carlos: Settings → Billing → Actions) e rodá-lo em `main`
 
 ## Git
-- Último commit da fase: `9938bad` feat(02-tinta) em `main` (fast-forward de `paul/02-02`). Branches `paul/02-01` e `paul/02-02` mantidos no remoto.
-- Fases anteriores: `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
+- Último commit da fase: `d80aa3a` feat(03-golpe) em `main` (fast-forward de `paul/03-03`, sem CI). Branches `paul/03-01`, `paul/03-02` e `paul/03-03` mantidos no remoto.
+- Fases anteriores: `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
 - Retomar por: `phases/03-golpe/03-03-SUMMARY.md` e `ROADMAP.md`.
