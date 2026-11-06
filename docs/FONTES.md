@@ -63,8 +63,18 @@ Conclusão para a ADR-012: a via clap-juce-extensions é **viável** com JUCE 9.
   - **Diferença em relação a F7:** `getIsPlaying`, `getIsRecording` e `getIsLooping` devolvem `bool`, não `Optional` (`:376–391`).
   - `AudioPlayHead::getPosition()` devolve `Optional<PositionInfo>` (`:537`). SPEC §3.5 continua válida: tratar a ausência do `PositionInfo` inteiro e de cada campo.
 
+## Fases de Schroeder (plano 02-02), verificado em 2026-11-06
+- **Primária:** M. R. Schroeder, "Synthesis of low-peak-factor signals and binary sequences with low autocorrelation", *IEEE Trans. Information Theory*, IT-16(1), pp. 85–89, jan. 1970, DOI 10.1109/TIT.1970.1054411 — `institucional`. `[fato]` registro bibliográfico (IEEE Xplore 1054411, dblp). **Texto integral não lido** (paywall); só o resumo: fórmula de fases para fator de crista baixo e variante binária.
+- **Secundárias lidas (fórmula):**
+  - Remley et al. (NIST), "Phase Detrending for Measured Multisine Signals", Example 3 e Tabela 3: φ_k = −π·k(k−1)/N, k = 1..N, amplitudes iguais, espaçamento Δf constante; atribuída a Pintelon & Schoukens (2001). https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=31320
+  - Ojarand & Min, "Recent Advances in Crest Factor Minimization of Multisine", *Elektronika ir Elektrotechnika* 23(2), 2017, DOI 10.5755/j01.eie.23.2.18001, §I.A eq. (2)–(3): forma geral Φ_i = Φ_1 − 2π·Σ_{l<i}(i−l)·p_l (p_l potência relativa); a forma quadrática só vale com potências iguais.
+  - Shibasaki et al., ICTSS 2018, Figs. 24–30: CF ≈ 1,70–1,89 (N = 4..128) com amplitudes planas; fases aleatórias ≈ 4.
+- **Pendentes (não citar como fato):** Boyd, "Multitone signals with low crest factor", *IEEE Trans. Circuits Syst.* CAS-33(10), 1986, DOI 10.1109/TCS.1986.1085837 (PDF escaneado, não extraído); Pintelon & Schoukens, *System Identification*, IEEE Press, 2001 (seção não verificada).
+- **Linhas deslocadas** f_r = (k₀ + m·r)·Δf: nenhuma fonte trata explicitamente. `[recomendação]` o envelope complexo só depende das amplitudes, fases e espaçamento; o deslocamento k₀ é translação em frequência, então usa-se o índice relativo r. `[medido]` CF do sinal real com k₀ ≫ R tende a √2·CF do envelope (~1,9 com R = 64).
+- `[medido]` no cenário do AC-T2 (scratchpad, 2026-11-06): ver `phases/02-tinta/02-02-APPLY-LOG.md`.
+
 ## Pendentes de leitura (não citar como fato até ler)
-- M. R. Schroeder, sinais de baixo fator de crista (fases de Schroeder), *IEEE Trans. Information Theory*, 1970 — `institucional`.
+- M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.
 - ISO/IEC 11172-3, anexo de modelos psicoacústicos — `paga`; necessário se o VÉU virar modelo de mascaramento real.
 - Metodologia ABX/MUSHRA (ITU-R BS.1534 para MUSHRA) — `aberta` (ITU).
