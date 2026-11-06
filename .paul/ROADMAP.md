@@ -13,10 +13,10 @@ Progresso: 3 de 3 fases concluídas [██████████] 100% — **
 **Gate M1.** Todos os ACs acima verdes em Linux e macOS; relatório `rt-safety-reviewer` sem S1/S2 nos dois núcleos. **Estado (2026-11-06):** critérios cumpridos (checklist em `phases/02-tinta/02-02-RT-REPORT.md`, CI run 42167507080); **aprovado pelo Carlos em 2026-11-06**, com a issue 00-01 C2 fechada sem ADR.
 
 ## M2 — Fusão
-Progresso: 0 de 2 fases [███░░░░░░░] 33% (03-01 ✅, 03-02 ✅) — em andamento
+Progresso: 1 de 2 fases [█████░░░░░] 50% (fase 03 ✅) — em andamento
 | Fase | Nome | Entrega | ACs |
 |---|---|---|---|
-| 03 | golpe 🔵 em andamento (03-01 ✅, 03-02 ✅, 03-03 ○) | Pool de 32 vozes, Hermite, variação por golpe, Peso, auditoria de aliasing da leitura | AC-RT1, relatório `aliasing-auditor` |
+| 03 | golpe ✅ concluída em 2026-11-06 (3/3 planos; evidência só local, CI parado) | Pool de 32 vozes, Hermite, variação por golpe, Peso, auditoria de aliasing da leitura | AC-RT1, relatório `aliasing-auditor` |
 | 04 | acoplamentos | Banco BP (SVF TPT double), Entalhe, Substituição, VÉU, PINCEL, FUNDIÇÃO com Caos e MESA | AC-Q5, Q6, T4, T6, RT4 |
 
 **Gate M2.** AC-T4 verde e AC-E1 executado (resultado registrado, ADR se negativo).

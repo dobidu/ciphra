@@ -33,13 +33,14 @@ Carlos (dobidu) em produção e live; produtores de IDM/eletrônica experimental
 | 00 (2026-11-05) | Infraestrutura de AC-RT1: guarda de alocação, TSan, primitivas RT com 0 alocações e 0 data races; CI Linux/macOS (VST3/AU/Standalone); golden files com tolerância. Nenhum R1–R10 completo ainda, porque a fase 00 é fundação. |
 | 01 (2026-11-05) | **R2 ✓** (AC-Q2–Q4, Q7 contra host simulado; AC-Q7 em ≥ 3 hosts reais fica para as fases 05/06). **R1 parcial:** superfície Plana ✓ (AC-Q1); Caos e AC-Q5 na fase 04. **R3 parcial:** AC-Q8 ✓ e `EventoGolpe` pronto; bytes MIDI no adaptador (fase 05) e voz interna (fase 03). **R3a ✓** no núcleo (B = 113, descarte contado). Revisão RT do QUEDA: aprovado com S3. |
 | 02 (2026-11-06) | **R4 parcial:** CHAVE validada (AC-T1 ✓) e modo Positivo sem portador igual ao oráculo (AC-T3 ✓, −130,1 dB) e legível com a CHAVE (AC-T2 ✓, ρ₁ = 0,9964 em C++); Entalhe, Substituição, VÉU e AC-T4 na fase 04. **R7 parcial:** AC-RT1/RT2 do Positivo ✓; revisão RT da fase 02 aprovada com S3 (QUEDA e TINTA sem S1/S2). **Todos os ACs do gate M1 verdes em Linux e macOS.** |
+| 03 (2026-11-06) | **R3 parcial → voz interna ✓:** GOLPE com Hermite de 4 pontos (= oráculo golpe_ref), 1 polo TPT, níveis por oitava contra aliasing (dobra ≤ −105,8 dBFS), pool de 32 vozes com roubo e variação determinística por golpe (ADR-016), ligado ao Agendador com saída idêntica em qualquer bloco; bytes MIDI no adaptador (fase 05). **R7 parcial:** 0 alocações no pool; troca de Amostra sem data race (TSan local); revisão RT da fase 03 aprovada com S3. CI do GitHub parado desde `b4db33c` (evidência só local). |
 
 **Requisitos emergentes (fase 00):**
 - [x] R3a: orçamento de bytes de MIDI out por bloco, com descarte contado (S2; base 20 C5). Núcleo na fase 01 (B = ⌊2048/18⌋ = 113); o adaptador desconta o MIDI de entrada repassado (fase 05).
 - [ ] R11: segundo alvo CIPHRA-Q, só MIDI, com `IS_MIDI_EFFECT` (ADR-003).
 
 ## Decisões-chave
-Registro completo em `docs/DECISIONS.md`. Fase 00: ADR-001 GPLv3, ADR-002 nome CIPHRA (códigos Lavd/Cphr), ADR-003 dois alvos, ADR-012 CLAP condicionado (todas em 2026-11-05). Fase 01: ADR-015 AC-Q1 = k_max + 1 golpes; AC-Q2 sem descarte e com BPM constante (revisão do plano 01-02); `NOTA_TRANSPORTE` e BPM sem host como `[pendente]` até a fase 05. Fase 02: fasor da TINTA em double renormalizado por bloco; Nyquist da CHAVE = f_{R−1} + δ/2 < fs/2; ADR-014 mantida (fases pseudoaleatórias; Schroeder sem ganho de pico com imagem real, 2026-11-06).
+Registro completo em `docs/DECISIONS.md`. Fase 00: ADR-001 GPLv3, ADR-002 nome CIPHRA (códigos Lavd/Cphr), ADR-003 dois alvos, ADR-012 CLAP condicionado (todas em 2026-11-05). Fase 01: ADR-015 AC-Q1 = k_max + 1 golpes; AC-Q2 sem descarte e com BPM constante (revisão do plano 01-02); `NOTA_TRANSPORTE` e BPM sem host como `[pendente]` até a fase 05. Fase 02: fasor da TINTA em double renormalizado por bloco; Nyquist da CHAVE = f_{R−1} + δ/2 < fs/2; ADR-014 mantida (fases pseudoaleatórias; Schroeder sem ganho de pico com imagem real, 2026-11-06). Fase 03: aliasing da leitura mitigado com níveis por oitava (AMOSTRA_MAX = 2^17); ADR-016 (mapeamento golpe → voz e troca de Amostra, com a emenda RT-12).
 
 ## Restrições
 - Toda regra de `CLAUDE.md` §Regras inegociáveis (fontes, RT safety, vocabulário).
@@ -59,9 +60,11 @@ Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo
 | Legibilidade insuficiente sob portador denso | alta | médio | c menor; LUPA com normalização por fileira; GRAVURA (M4) |
 | clap-juce-extensions incompatível com JUCE 9 | baixa (S1: compila em Linux e macOS) | baixo | clap-validator obrigatório na fase 06; se falhar, CLAP sai da v1 (ADR-012) |
 | Colisão de nome/marca CIPHRA | baixa (F18) | médio | Busca formal USPTO/EUIPO/INPI antes do release público |
+| Perda de agudos em pitch-up pelos níveis de oitava | média | baixo | escuta na fase 04; níveis de meia oitava se incomodar |
+| CI do GitHub Actions parado (conta) | — | médio | TSan e Linux locais; destravar billing/limite |
 | Precisão dos BP de alto Q (Q ≈ 930) | média | médio | double; teste de estabilidade sob modulação de B; AC-RT4 |
 | Codecs com perdas apagam a tinta | média | médio | medir (AC-T6); documentar FLAC como meio canônico |
 | Transporte de hosts com PPQ/tempo ausente | baixa | médio | contador interno e validação do host (RT-04, fase 01); AC-Q7 provado em host simulado, falta ≥ 3 hosts reais |
 
 ---
-*Última atualização: 2026-11-06, após a fase 02 (M1 completo, gate a aprovar)*
+*Última atualização: 2026-11-06, após a fase 03*
