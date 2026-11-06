@@ -17,7 +17,7 @@ Progresso: 1 de 2 fases [█████░░░░░] 50% (fase 03 ✅) — e
 | Fase | Nome | Entrega | ACs |
 |---|---|---|---|
 | 03 | golpe ✅ concluída em 2026-11-06 (3/3 planos; evidência só local, CI parado) | Pool de 32 vozes, Hermite, variação por golpe, Peso, auditoria de aliasing da leitura | AC-RT1, relatório `aliasing-auditor` |
-| 04 | acoplamentos | Banco BP (SVF TPT double), Entalhe, Substituição, VÉU, PINCEL, FUNDIÇÃO com Caos e MESA | AC-Q5, Q6, T4, T6, RT4 |
+| 04 | acoplamentos 🔵 em planejamento (04-01 ○ de 5 planos) | Banco BP (SVF TPT double), Entalhe, Substituição, VÉU, PINCEL, FUNDIÇÃO com Caos e MESA | AC-Q5, Q6, T4, T6, RT4 |
 
 **Gate M2.** AC-T4 verde e AC-E1 executado (resultado registrado, ADR se negativo).
 
