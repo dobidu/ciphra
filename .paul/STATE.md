@@ -11,7 +11,7 @@
 - Próxima ação única: aprovar o gate M1 (registrar aqui) → `/paul:plan` da fase 03 (M2)
 
 ## Git
-- Último commit da fase: feat(02-tinta) em `main` (fast-forward de `paul/02-02`; hash na seção abaixo, preenchida depois do commit). Branches `paul/02-01` e `paul/02-02` mantidos no remoto.
+- Último commit da fase: `9938bad` feat(02-tinta) em `main` (fast-forward de `paul/02-02`). Branches `paul/02-01` e `paul/02-02` mantidos no remoto.
 - Fases anteriores: `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
