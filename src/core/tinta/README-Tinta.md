@@ -1,4 +1,4 @@
-# TINTA — modos Positivo (plano 02-01) e Entalhe (plano 04-01)
+# TINTA — modos Positivo (plano 02-01), Entalhe (plano 04-01) e Substituição (plano 04-02)
 
 Escrita da imagem em linhas espectrais finas, sem portador e com ganho constante (SPEC §4.1–4.4, §4.6). VÉU, PINCEL, Entalhe, Substituição e o banco de BP são da fase 04.
 
@@ -62,6 +62,37 @@ Arquivos: `BancoBP.{h,cpp}` (audio; `configurar` na troca de tabela), `EnvelopeC
 | Denormais: 60 s de silêncio, R = 128, FTZ off, sem proteção | 256/256 estados subnormais; pior janela 238–251 µs | — |
 | Idem com proteção | 0 estados subnormais; pior janela ≤ 139 µs (teto do ruído do WSL, bimodal 65/138 µs) | 0 subnormais |
 | Custo do Entalhe, 2 canais | R = 64: 202 ns/amostra (0,97 % de um núcleo a 48 kHz); R = 128: 326 ns (1,56 %) | informativo |
+
+## Substituição (plano 04-02)
+
+Arquivos: `PassaBaixaTPT.h` (LP do envelope Ē), `EscritaSubstituicao.{h,cpp}` (audio). Oráculo: `reference/bancobp_ref.substituicao` (causal); métricas em `reference/substituicao_ref.py` → `reference/out/metricas_substituicao.json`.
+
+20. Substituição (SPEC §4.4; ADR-009): y = x − Σ_r BP_r(x) + √2·Ē·Σ_r E_r·sin(2π·f_r·n/fs + φ_r). Banco BP por canal (eq. 16), tinta do BancoOsc (fasor double, mesma de todos os canais).
+21. Ē = √(max(LP{(1/R)·Σ_r BP_r²}, 0) + 1e-20); LP = SVF TPT passa-baixa com k = √2 (Butterworth), g = tan(π·fc/fs), fc = δ/4. Mesma H(z) de `scipy.signal.butter(2, δ/4)`. O 1e-20 é o da referência.
+22. **Causal.** gravura_ref/varredura_ref filtram Ē com `sosfiltfilt` (fase zero, irrealizável no audio thread); o C++ e o oráculo usam o mesmo filtro só no sentido direto. Custo em legibilidade `[medido]`: ρ₁ 0,8096 → 0,8072, ρ₂ 0,4515 → 0,4418.
+23. Troca de linhas, fases, B ou δ: banco BP, LP e fasores reconfigurados e zerados (RT-15). Anti-denormal da LP: o mesmo limiar da eq. 19.
+
+| Eq. | Arquivo:linha |
+|---|---|
+| 20 | `EscritaSubstituicao.cpp:104` (tinta), `121` (BP por linha), `130` (saída) |
+| 21 | `PassaBaixaTPT.h:32`–`34` (coeficientes), `48`–`57` (amostra); `EscritaSubstituicao.cpp:128`–`129` |
+| 23 | `EscritaSubstituicao.cpp:135`–`136` |
+
+`[medido]` (2026-11-06, WSL2, gcc 13.3):
+
+| Medida | Valor | Limite |
+|---|---|---|
+| PassaBaixaTPT × butter(2) (3 fs × fc ∈ {δ/4; 100; 5000} Hz) | pior −173,3 dB | ≤ −100 dB |
+| Substituição × golden de 16 s | −152,1 dB | ≤ −100 dB |
+| Blocos {1, 7, 64, 4096, variável} × 512 | max \|Δ\| = 4,7e-10 | ≤ 1e-6 |
+| AC-T4, 32 s, rosto64, B = 4, c = 2: ρ₁ / ρ₂ | 0,8072 / 0,4418 (Δ ≤ 4e-8 do oráculo causal) | ≥ 0,78 / ≤ 0,50 |
+| ΔE na banda [f_0 − 20, f_{R−1} + 20] (soma de bins, FFT 2^21) | −1,92 dB (Δ 9e-8 do oráculo); butter4 filtfilt da referência: −2,11 dB | \|ΔE\| ≤ 3 dB |
+| AC-T6 (oráculo): ρ₁ após MP3 / AAC 128k | 0,7957 / 0,7943 (queda 0,011 / 0,013) | meta ≤ 0,05 (informativo no M2) |
+| Fases de Schroeder sob portador (oráculo) | ρ₁ 0,8096, ρ₂ 0,3691 (−0,073 contra as pseudoaleatórias) | informativo (ADR-014) |
+| Denormais: impulso + 60 s, 2 canais, FTZ off (48 e 96 kHz) | 0 estados subnormais no BP e na LP; LP sem proteção: 2/2 subnormais | 0 |
+| Custo, 2 canais | R = 64: 198 ns/amostra (0,95 % de um núcleo a 48 kHz); R = 128: 395 ns (1,90 %) | informativo |
+
+Limite: realimentar a saída na entrada (laço externo sem atenuação) diverge. A tinta reposta só sai pelo BP depois do transitório (~1/(π·B) ≈ 80 ms com B = 4 Hz), e o ganho do laço na banda passa de 1. Não é contrato de `process`; registrado para a fase 05.
 
 ## Equação → linha
 

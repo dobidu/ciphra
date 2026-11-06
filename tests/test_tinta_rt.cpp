@@ -5,6 +5,8 @@
 #include "tinta/BancoBP.h"
 #include "tinta/EscritaEntalhe.h"
 #include "tinta/EscritaPositivo.h"
+#include "tinta/EscritaSubstituicao.h"
+#include "tinta/PassaBaixaTPT.h"
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -338,4 +340,130 @@ TEST_CASE("04-01 AC-4: Entalhe sem alocação, com troca de tabela e nulos; cust
         WARN("[medido] Entalhe R = " << R << ", 2 canais: " << ns << " ns/amostra ("
                                      << 100.0 * ns * 48000.0 / 1e9 << " % de um núcleo a 48 kHz)");
     }
+}
+
+// ---- plano 04-02: RT da Substituição (AC-4 = AC-RT1, AC-RT2, AC-RT4) ----
+
+static_assert(noexcept(std::declval<tinta::EscritaSubstituicao&>().process(nullptr, 0, 0)));
+
+TEST_CASE("04-02 AC-4: Substituição sem alocação, com troca de tabela e nulos; custo", "[tinta][rt][substituicao]")
+{
+    for (double fs : {44100.0, 48000.0, 96000.0})
+        for (int canais : {1, 2})
+        {
+            auto t1 = teste::tabelaRosto(tinta::Brilho::Linear);
+            auto t2 = teste::tabelaRosto(tinta::Brilho::Log);
+            auto tb = teste::publicar(*t1);
+            tinta::EscritaSubstituicao e;
+            e.prepare(fs, 4096, canais);
+            e.ligarImagem(tb.get());
+            std::vector<float> l(4096, 0.1f), r(4096, -0.1f);
+            float* io[2] = {l.data(), r.data()};
+            std::uint64_t antes = 0, depois = 0;
+            {
+                teste::ScopedThreadRt rt;
+                antes = teste::alocacoesRt();
+                for (int i = 0; i < 10000 / 6 + 1; ++i)
+                {
+                    if (i == 700)
+                    {
+                        tb->escrita() = *t2;
+                        tb->publicar();
+                    }
+                    const int n = 1 + (i * 37) % 4096;
+                    // Entrada nova a cada bloco: realimentar a saída na entrada é um laço com ganho > 1 na
+                    // banda (a tinta só sai pelo BP depois do transitório de ~1/(π·B)); ver APPLY-LOG 04-02.
+                    std::fill(l.begin(), l.end(), 0.1f);
+                    std::fill(r.begin(), r.end(), -0.1f);
+                    e.process(io, canais, n);
+                    if (i % 97 == 0)
+                    {
+                        e.process(nullptr, canais, n);
+                        float* meio[2] = {nullptr, r.data()};
+                        e.process(meio, canais, n);
+                        e.process(io, canais, 0);
+                    }
+                }
+                depois = teste::alocacoesRt();
+            }
+            if constexpr (teste::guardaAtiva)
+                CHECK(depois == antes);
+            for (float s : l)
+                REQUIRE(std::isfinite(s));
+            for (float s : r)
+                REQUIRE(std::isfinite(s));
+        }
+
+    for (int R : {64, 128})
+    {
+        auto t = std::make_unique<tinta::ImageTable>();
+        std::vector<float> img(static_cast<std::size_t>(R) * 64, 0.5f);
+        std::vector<double> fases(static_cast<std::size_t>(R), 0.0);
+        tinta::Chave k = teste::chavePadrao();
+        k.linhas = R;
+        REQUIRE(tinta::construir(img.data(), R, 64, tinta::Brilho::Linear, k, fases.data(), *t));
+        auto tb = teste::publicar(*t);
+        tinta::EscritaSubstituicao e;
+        e.prepare(48000.0, 512, 2);
+        e.ligarImagem(tb.get());
+        std::vector<float> l(512, 0.1f), r(512, 0.1f);
+        float* io[2] = {l.data(), r.data()};
+        const int blocos = 2000;
+        const auto t0 = std::chrono::steady_clock::now();
+        for (int b = 0; b < blocos; ++b)
+        {
+            std::fill(l.begin(), l.end(), 0.1f);
+            std::fill(r.begin(), r.end(), 0.1f);
+            e.process(io, 2, 512);
+        }
+        const double ns = std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count() /
+                          (blocos * 512.0);
+        WARN("[medido] Substituição R = " << R << ", 2 canais: " << ns << " ns/amostra ("
+                                          << 100.0 * ns * 48000.0 / 1e9 << " % de um núcleo a 48 kHz)");
+    }
+}
+
+TEST_CASE("04-02 AC-4 (= AC-RT4): Substituição, impulso + 60 s de silêncio sem estados subnormais com FTZ off",
+          "[tinta][rt][substituicao][denormal]")
+{
+    FtzEscopo semFtz(false);
+    for (double fs : {48000.0, 96000.0})
+    {
+        auto tb = teste::publicar(*teste::tabelaRosto());
+        tinta::EscritaSubstituicao e;
+        e.prepare(fs, 512, 2);
+        e.ligarImagem(tb.get());
+        std::vector<float> l(512), r(512);
+        float* io[2] = {l.data(), r.data()};
+        const int blocos = static_cast<int>(60.0 * fs / 512);
+        int maxBP = 0, maxLP = 0;
+        for (int b = 0; b < blocos; ++b)
+        {
+            std::fill(l.begin(), l.end(), 0.0f);
+            std::fill(r.begin(), r.end(), 0.0f);
+            if (b == 0)
+                l[0] = r[0] = 1.0f;
+            e.process(io, 2, 512);
+            for (int ch = 0; ch < 2; ++ch)
+            {
+                maxBP = std::max(maxBP, e.banco().estadosSubnormais(ch));
+                maxLP = std::max(maxLP, e.passaBaixa().estadosSubnormais(ch));
+            }
+        }
+        WARN("[medido] Substituição fs " << fs << ", FTZ off, 60 s: estados subnormais máx. BP " << maxBP << ", LP " << maxLP);
+        CHECK(maxBP == 0);
+        CHECK(maxLP == 0);
+    }
+
+    // Informativo: a LP de Ē sem a proteção, mesma excitação (o quadrado do impulso filtrado).
+    tinta::PassaBaixaTPT lp;
+    REQUIRE(lp.configurar(11.71875 / 4, 48000.0));
+    int sub = 0;
+    for (int i = 0; i < 60 * 48000; ++i)
+    {
+        lp.amostra(0, i == 0 ? 1.0 : 0.0);
+        if (i % 512 == 511)
+            sub = std::max(sub, lp.estadosSubnormais(0));
+    }
+    WARN("[medido] PassaBaixaTPT sem proteção, impulso + 60 s, FTZ off: estados subnormais máx. " << sub << " de 2");
 }

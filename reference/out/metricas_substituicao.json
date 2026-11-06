@@ -1,0 +1,47 @@
+{
+  "params": {
+    "fs": 48000,
+    "N1": 16384,
+    "N2": 1024,
+    "m": 4,
+    "B": 4.0,
+    "cols_por_s": 2.0,
+    "R": 64,
+    "dur_s": 32.0,
+    "banda_Hz": [
+      2980.0,
+      3758.28125
+    ],
+    "nfft_banda": 2097152,
+    "fases": "default_rng(7).uniform(0, 2π, R)"
+  },
+  "AC-T4_filtfilt": {
+    "rho_chave_N1": 0.8096053321659548,
+    "rho_comum_N2": 0.451459845954638,
+    "delta_energia_banda_dB": {
+      "filtfilt_butter4": -2.121205490567268,
+      "fft_bins": -1.926286184455455
+    }
+  },
+  "AC-T4_causal": {
+    "rho_chave_N1": 0.8071985750018196,
+    "rho_comum_N2": 0.4418353959379427,
+    "delta_energia_banda_dB": {
+      "filtfilt_butter4": -2.110382904701102,
+      "fft_bins": -1.9173836039570702
+    }
+  },
+  "AC-T6_mp3_128k": {
+    "rho_chave_N1": 0.7957410666069881,
+    "queda_rho1": 0.011457508394831506
+  },
+  "AC-T6_aac_128k": {
+    "rho_chave_N1": 0.7943062810529159,
+    "queda_rho1": 0.012892293948903677
+  },
+  "schroeder_causal": {
+    "rho_chave_N1": 0.8096284952645206,
+    "rho_comum_N2": 0.3691272931835388,
+    "delta_rho2_vs_pseudoaleatorias": -0.07270810275440387
+  }
+}

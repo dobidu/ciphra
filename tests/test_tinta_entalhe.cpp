@@ -45,9 +45,11 @@ std::vector<float> renderEntalhe(const std::vector<float>& portador, const std::
 
 TEST_CASE("AC-2: Entalhe igual ao golden de bancobp_ref (≤ −100 dB) e independente de bloco", "[tinta][entalhe]")
 {
-    const auto portador = teste::lerF32("tinta_portador_0a16s.f32");
+    // Portador de 32 s desde o plano 04-02; o Entalhe usa os 16 s iniciais (iguais aos do 04-01).
+    auto portador = teste::lerF32("tinta_portador_0a32s.f32");
     const auto golden = teste::lerF32("tinta_entalhe_rosto64_c2_B4_0a16s.f32");
-    REQUIRE(portador.size() == static_cast<std::size_t>(k16s));
+    REQUIRE(portador.size() == static_cast<std::size_t>(2 * k16s));
+    portador.resize(static_cast<std::size_t>(k16s));
     REQUIRE(golden.size() == portador.size());
 
     const auto y = renderEntalhe(portador, [](int) { return 512; });

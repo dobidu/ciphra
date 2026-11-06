@@ -8,7 +8,8 @@ Implementações de referência em double (NumPy/SciPy) que (a) validaram a viab
 | `queda_ref.py` | molde Plano (forma fechada), molde Caos (eventos, custo fixo), agendamento, velocity — SPEC §3 | `out/queda_ref.json` |
 | `tinta_ref.py` | modo Positivo, portador de rolos, métricas ρ₁/ρ₂, teste com MP3/AAC (ffmpeg) — SPEC §4.4–4.5 | `out/metricas.json`, `out/tinta_demo.wav`, `out/chave_vs_comum.png` |
 | `golpe_ref.py` | voz do GOLPE: amostra de teste, Hermite de 4 pontos, 1 polo TPT, fade de 1 ms — SPEC §3.6 (plano 03-01) | golden `tests/golden/golpe_*` via `gen_golden.py` |
-| `bancobp_ref.py` | banco BP com a H(z) do SVF TPT (bilinear pré-distorcida em f_r) e modo Entalhe — SPEC §4.4 (plano 04-01) | golden `tests/golden/tinta_portador_*`, `tinta_entalhe_*` via `gen_golden.py` |
+| `bancobp_ref.py` | banco BP com a H(z) do SVF TPT (bilinear pré-distorcida em f_r), modos Entalhe e Substituição (Ē causal) — SPEC §4.4 (planos 04-01, 04-02) | golden `tests/golden/tinta_portador_*`, `tinta_entalhe_*`, `tinta_substituicao_*` via `gen_golden.py` |
+| `substituicao_ref.py` | métricas da Substituição: AC-T4 (Ē filtfilt × causal), AC-T6 (MP3/AAC 128k), ρ₂ com fases de Schroeder sob portador (plano 04-02) | `out/metricas_substituicao.json` |
 | `gravura_ref.py` | modos Entalhe e Substituição com banco de BP — SPEC §4.4 | `out/metricas_gravura.json`, `out/entalhe_*` |
 | `varredura_ref.py` | efeito da taxa de colunas no modo Substituição | `out/metricas_varredura.json`, `out/substituicao_*` |
 

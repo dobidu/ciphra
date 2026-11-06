@@ -14,9 +14,14 @@ gravura_ref.banco_bp usa scipy.signal.iirpeak (projeto com a banda pré-distorci
 diferença para este oráculo é medida e registrada (plano 04-01, AC-1), não é critério.
 
 Entalhe (SPEC §4.4): y = x − Σ_r E_r(t)·BP_r(x), E_r = envelope de coluna de gravura_ref.env_colunas.
+
+Substituição (SPEC §4.4; plano 04-02): y = x − Σ_r BP_r(x) + √2·Ē·Σ_r E_r·sin(2π·f_r·t + φ_r), com
+Ē = √(LP{(1/R)·Σ_r BP_r²} + 1e-20) e LP = Butterworth de 2.ª ordem com corte δ/4 (δ = f_1 − f_0), como
+gravura_ref/varredura_ref. A referência filtra com sosfiltfilt (fase zero, não causal, irrealizável no
+audio thread); aqui o padrão é causal (sosfilt, o mesmo filtro só no sentido direto). Ver plano 04-02.
 """
 import numpy as np
-from scipy.signal import sosfilt
+from scipy.signal import butter, sosfilt, sosfiltfilt
 
 
 def sos_bp(f0, B, fs):
@@ -47,6 +52,29 @@ def entalhe(x, fs, freqs, B, img_rows, cols_por_s):
     bp = banco_bp(x, fs, freqs, B)
     E = env_colunas(img_rows, x.size, fs, cols_por_s)
     return x - np.sum(E * bp, axis=0)
+
+
+def sos_lp_envelope(freqs, fs):
+    """LP do envelope da Substituição: butter(2, δ/4) (gravura_ref, varredura_ref: df·m/4 = δ/4)."""
+    delta = float(freqs[1] - freqs[0])
+    return butter(2, delta / 4.0, fs=fs, output="sos")
+
+
+def substituicao(x, fs, freqs, B, img_rows, cols_por_s, fases, causal=True, devolver_env=False):
+    x = np.asarray(x, dtype=np.float64)
+    R = len(freqs)
+    bp = banco_bp(x, fs, freqs, B)
+    E = env_colunas(img_rows, x.size, fs, cols_por_s)
+    p = np.sum(bp ** 2, axis=0) / R
+    sos = sos_lp_envelope(freqs, fs)
+    lp = sosfilt(sos, p) if causal else sosfiltfilt(sos, p)
+    env = np.sqrt(lp.clip(0) + 1e-20)
+    t = np.arange(x.size) / fs
+    ink = np.zeros(x.size)
+    for r in range(R):
+        ink += E[r] * np.sin(2 * np.pi * freqs[r] * t + fases[r])
+    y = x - np.sum(bp, axis=0) + np.sqrt(2) * env * ink
+    return (y, env) if devolver_env else y
 
 
 if __name__ == "__main__":
