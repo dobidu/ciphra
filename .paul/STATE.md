@@ -1,22 +1,24 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-06 (gate M1 aprovado; M2 iniciando pela fase 03); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-06 (fase 03 planejada: 03-01 e 03-02; gate M1 aprovado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
-- Milestone: **M2** · Fase: **03-golpe** (1 de 2 no M2) · a planejar. M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
+- Milestone: **M2** · Fase: **03-golpe** (1 de 2 no M2) · Planos: 03-01 (Hermite, Amostra, Voz, golpe_ref.py, auditoria de aliasing) → 03-02 (PoolVozes, variação por golpe, mapeamento v·Peso, troca de Amostra, revisão RT da fase). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
+- Loop 03-01: `PLAN ✓ → APPLY ○ → UNIFY ○` (aguarda aprovação)
+- Progresso: M2 [░░░░░░░░░░] 0% (fase 03 com 0/2 planos)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: `/paul:plan` da fase 03 (golpe)
+- Próxima ação única: aprovar e rodar `/paul:apply .paul/phases/03-golpe/03-01-PLAN.md`
 
 ## Git
 - Último commit da fase: `9938bad` feat(02-tinta) em `main` (fast-forward de `paul/02-02`). Branches `paul/02-01` e `paul/02-02` mantidos no remoto.
 - Fases anteriores: `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/02-tinta/02-02-RT-REPORT.md` (checklist do gate M1) e `ROADMAP.md`.
-- Branch atual: `main`.
+- Retomar por: `phases/03-golpe/03-01-PLAN.md`.
+- Branch atual: `paul/03-01`.
 
 ## Métricas
 | Plano | Duração | Tarefas |
@@ -73,6 +75,8 @@ Nenhum.
 | RT-05 (note-ons > 64/bloco sem contador), RT-06 (setParametros/ligarMoldes só no audio thread/prepare), RT-02 no adaptador | 05 |
 | RT-07 (setColunasPorS/setGanho da TINTA no audio thread), RT-08 (troca de CHAVE: fade de 50 ms e salto de fase), RT-09 (reancoragem lazy com io nulo) | 05 |
 | Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
+| Fonte primária da Hermite de 4 pontos (Niemitalo 2001?) | 03 |
+| Lacunas da SPEC §3.6: fórmula do corte com v·Peso, ganho por golpe, semântica de "início ±", troca de Amostra com vozes ativas | 03 (03-02, checkpoint) |
 | Molde Caos precisa vir ordenado por t da FUNDIÇÃO (senão agendarMolde vira O(K²)) | 04 |
 
 ## Issues adiadas
