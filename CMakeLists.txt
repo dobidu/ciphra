@@ -12,6 +12,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(CIPHRA_BUILD_PLUGIN "Constrói o alvo de plugin (requer JUCE)" ON)
 option(CIPHRA_BUILD_TESTS "Constrói os testes Catch2" ON)
+option(CIPHRA_BUILD_TOOLS "Constrói as ferramentas offline (tools/render)" ON)
 option(CIPHRA_TSAN "Compila núcleo e testes com ThreadSanitizer (clang/gcc)" OFF)
 
 # Versões pinadas e verificadas: docs/FONTES.md (F12–F14).
@@ -37,6 +38,9 @@ endif()
 
 add_subdirectory(src/core)
 add_subdirectory(src/fundicao)
+if(CIPHRA_BUILD_TOOLS)
+    add_subdirectory(tools/render)
+endif()
 
 if(CIPHRA_BUILD_PLUGIN)
     CPMAddPackage(

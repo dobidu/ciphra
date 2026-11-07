@@ -59,6 +59,15 @@ target_link_libraries(ciphra_tests_fundicao PRIVATE ciphra_fundicao ciphra_core 
 target_compile_definitions(ciphra_tests_fundicao PRIVATE CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
 catch_discover_tests(ciphra_tests_fundicao TEST_PREFIX "fundicao." DISCOVERY_MODE PRE_TEST)
 
+# Render dos estímulos de escuta (plano 04-06), só com as ferramentas ligadas.
+if(CIPHRA_BUILD_TOOLS)
+    add_executable(ciphra_tests_render test_render.cpp)
+    target_include_directories(ciphra_tests_render PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(ciphra_tests_render PRIVATE ciphra_render_lib ciphra_core ciphra_warnings Catch2::Catch2WithMain)
+    target_compile_definitions(ciphra_tests_render PRIVATE CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
+    catch_discover_tests(ciphra_tests_render TEST_PREFIX "render." DISCOVERY_MODE PRE_TEST)
+endif()
+
 # GCC 11–13: -Wmismatched-new-delete é falso positivo quando operator new/delete substituídos
 # (rt_alloc_guard.h, sobre malloc/free) são inlinados no chamador; o #pragma do header não cobre
 # o ponto de inlining (visto no CI ubuntu-22.04/gcc 11, plano 00-02). Só no executável de teste.
