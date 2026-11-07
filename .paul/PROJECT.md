@@ -61,7 +61,7 @@ Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo
 | Legibilidade insuficiente sob portador denso | alta | médio | c menor; LUPA com normalização por fileira; GRAVURA (M4) |
 | clap-juce-extensions incompatível com JUCE 9 | baixa (S1: compila em Linux e macOS) | baixo | clap-validator obrigatório na fase 06; se falhar, CLAP sai da v1 (ADR-012) |
 | Colisão de nome/marca CIPHRA | baixa (F18) | médio | Busca formal USPTO/EUIPO/INPI antes do release público |
-| Perda de agudos em pitch-up pelos níveis de oitava | média | baixo | escuta na fase 04; níveis de meia oitava se incomodar |
+| Perda de agudos em pitch-up pelos níveis de oitava | média | baixo | escuta exploratória no AC-E1 (`explora_pitch12.wav`); níveis de meia oitava se incomodar |
 | CI do GitHub Actions parado (conta) | — | médio | TSan e Linux locais; destravar billing/limite |
 | Precisão dos BP de alto Q (Q ≈ 930) | baixa (04-01: −218,9 dB contra o oráculo; 0 subnormais) | médio | double; anti-denormal por limiar; AC-RT4 ✓ |
 | Codecs com perdas apagam a tinta | baixa (AC-T6: queda de ρ₁ ≤ 0,013 em MP3/AAC 128k) | médio | documentar FLAC como meio canônico; AC-T6 normativo no M3 |

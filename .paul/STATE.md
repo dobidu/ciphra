@@ -18,8 +18,12 @@
 - Fases anteriores: `d80aa3a` feat(03-golpe), `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/04-acoplamentos/04-06-SUMMARY.md` e `.paul/ROADMAP.md` (gate M2).
-- Branch atual: `main` (fase 04 integrada).
+- Última sessão: 2026-11-07 — pausa para troca de máquina, sem loop aberto (fase 04 fechada, documentação revista).
+- Parou em: gate M2 aguardando a escuta AC-E1 (ação humana) e o desbloqueio do CI.
+- Próxima ação: com os JSON da escuta, `tools/escuta/analisar.py` → registrar o gate M2; aprovado → `/paul:plan` da fase 05.
+- Arquivo de retomada: `.paul/HANDOFF-2026-11-07.md`.
+- Contexto: o venv Python e `out/` não vão com o git (recriar; ver o handoff); golden: restaurar `queda_caos_seed*` de HEAD ao regenerar; página ABX sem teste real no navegador.
+- Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
 
 ## Métricas
 | Plano | Duração | Tarefas |
