@@ -1,24 +1,24 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-06 (APPLY do 04-03: ADR-017 implementada, VÉU/PINCEL (ADR-018), tinta::Escrita; CI do GitHub parado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-06 (UNIFY do 04-03: ADR-017 implementada, VÉU/PINCEL (ADR-018), tinta::Escrita; CI do GitHub parado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
 - Milestone: **M2** · Fase: **04-acoplamentos** (2 de 2 no M2) · Planos: 04-01 (banco BP SVF TPT, Entalhe, AC-RT4) → 04-02 (Substituição, AC-T4, AC-T6) → 04-03 (VÉU, PINCEL, troca de modo) → 04-04 (Caos + MESA, AC-Q5, Q6) → 04-05 (FUNDIÇÃO, RT da fase, preparo do AC-E1).
-- Loop 04-03: `PLAN ✓ → APPLY ✓ → UNIFY ○` (APPLY-LOG em `phases/04-acoplamentos/04-03-APPLY-LOG.md`; Linux 105/105, TSan local 105/105) (ADR-017 na Substituição, VÉU causal + PINCEL, tinta::Escrita com crossfade de 50 ms). 04-01 ✓ e 04-02 ✓ (SUMMARYs em `phases/04-acoplamentos/`; evidência só local). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
+- Loop 04-03: `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/04-acoplamentos/04-03-SUMMARY.md`; Linux 105/105, TSan local 105/105). Próximo: 04-04 (Caos + MESA) (ADR-017 na Substituição, VÉU causal + PINCEL, tinta::Escrita com crossfade de 50 ms). 04-01 ✓ e 04-02 ✓ (SUMMARYs em `phases/04-acoplamentos/`; evidência só local). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
-- Progresso: M2 [███████░░░] 70% (fase 03 completa; fase 04: 2/5 planos; AC-T4 verde)
+- Progresso: M2 [████████░░] 80% (fase 03 completa; fase 04: 3/5 planos; AC-T4 verde)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: `/paul:unify .paul/phases/04-acoplamentos/04-03-PLAN.md`; destravar o CI (Carlos: Settings → Billing → Actions)
+- Próxima ação única: `/paul:plan` do 04-04 (Caos + MESA, AC-Q5, AC-Q6); destravar o CI (Carlos: Settings → Billing → Actions)
 
 ## Git
 - Último commit da fase: `d80aa3a` feat(03-golpe) em `main` (fast-forward de `paul/03-03`, sem CI). Branches `paul/03-01`, `paul/03-02` e `paul/03-03` mantidos no remoto.
 - Fases anteriores: `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/04-acoplamentos/04-03-APPLY-LOG.md`.
+- Retomar por: `phases/04-acoplamentos/04-03-SUMMARY.md`.
 - Branch atual: `paul/04-03` (a partir de `paul/04-02`).
 
 ## Métricas
@@ -35,6 +35,7 @@
 | 03-03 | ~2h | 3/3 (checkpoint ADR-016; emenda RT-12; TSan local; CI não rodou) |
 | 04-01 | ~2h | 2/2 (desvios D1–D6 de critério e método; TSan local; CI não rodou) |
 | 04-02 | ~1h30 | 2/2 (1 preocupação: realimentação externa; 2 decisões no UNIFY; CI não rodou) |
+| 04-03 | ~2h | 3/3 (3 decisões no PLAN → ADR-018; RT-09 corrigido; CI não rodou) |
 
 ## Decisões acumuladas
 Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018.
