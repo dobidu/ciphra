@@ -200,6 +200,13 @@ J(y) = Σ_{(k,τ)∈Ω₁} (|S₁(m+y)|_{k,τ} − T_{k,τ})² + λ·Σ_{b,τ} (
 | Blocos para a LUPA | audio → UI | FIFO SPSC com descarte quando cheia | base 18 §4; base 20 C6 |
 | Golpes para a UI | audio → UI | FIFO SPSC com descarte | base 20 C6 |
 
+`[medido]` FUNDIÇÃO implementada no plano 04-05 (`src/fundicao/README-Fundicao.md`):
+- Os pedidos do audio thread vão por FIFO SPSC com política Coalescer e `bombear()` por bloco.
+- Imagem e amostra fonte chegam por uma área de preparo com mutex disputada **só** por threads não RT (UI/estado ↔ FUNDIÇÃO).
+- A thread acorda por polling de 5 ms, sem condition variable notificada do audio thread.
+- Constrói depois de 50 ms sem pedido novo ou quando o pedido mais antigo espera 200 ms (mudança contínua).
+- O molde Caos sai com t crescente (AC-Q6), então o Agendador não precisa ordenar.
+
 `setStateInformation` pode concorrer com o `process` em alguns hosts (base 16 §4): desserializar em objeto imutável e publicar por ponteiro atômico; imagem e amostra vão para a FUNDIÇÃO.
 
 ## 6. Estado e versão

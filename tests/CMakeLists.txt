@@ -50,6 +50,15 @@ target_link_libraries(ciphra_tests_golpe PRIVATE ciphra_core ciphra_warnings Cat
 target_compile_definitions(ciphra_tests_golpe PRIVATE CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
 catch_discover_tests(ciphra_tests_golpe TEST_PREFIX "golpe." DISCOVERY_MODE PRE_TEST)
 
+# FUNDIÇÃO (fase 04, plano 04-05). Executável próprio; a TU do guarda de alocação é test_fundicao.cpp.
+add_executable(ciphra_tests_fundicao
+    test_fundicao.cpp
+)
+target_include_directories(ciphra_tests_fundicao PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(ciphra_tests_fundicao PRIVATE ciphra_fundicao ciphra_core ciphra_warnings Catch2::Catch2WithMain)
+target_compile_definitions(ciphra_tests_fundicao PRIVATE CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
+catch_discover_tests(ciphra_tests_fundicao TEST_PREFIX "fundicao." DISCOVERY_MODE PRE_TEST)
+
 # GCC 11–13: -Wmismatched-new-delete é falso positivo quando operator new/delete substituídos
 # (rt_alloc_guard.h, sobre malloc/free) são inlinados no chamador; o #pragma do header não cobre
 # o ponto de inlining (visto no CI ubuntu-22.04/gcc 11, plano 00-02). Só no executável de teste.
@@ -58,4 +67,5 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(ciphra_tests_queda PRIVATE -Wno-mismatched-new-delete)
     target_compile_options(ciphra_tests_tinta PRIVATE -Wno-mismatched-new-delete)
     target_compile_options(ciphra_tests_golpe PRIVATE -Wno-mismatched-new-delete)
+    target_compile_options(ciphra_tests_fundicao PRIVATE -Wno-mismatched-new-delete)
 endif()

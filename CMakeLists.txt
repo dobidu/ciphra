@@ -36,6 +36,7 @@ if(CIPHRA_TSAN)
 endif()
 
 add_subdirectory(src/core)
+add_subdirectory(src/fundicao)
 
 if(CIPHRA_BUILD_PLUGIN)
     CPMAddPackage(
