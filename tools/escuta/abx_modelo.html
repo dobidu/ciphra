@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CIPHRA — escuta ABX</title>
+<!-- Página ABX autocontida (plano 04-06; docs/escuta/PROTOCOLO-AC-E1.md). Sem rede: o áudio vem embutido em
+     base64 por tools/escuta/preparar.py. Troca A/B/X na mesma posição com crossfade de 40 ms (ITU-R BS.1116-3 §4.2),
+     trecho em laço; ABX duplo-cego (Clark 1982). Resultados baixados em JSON para tools/escuta/analisar.py. -->
+<style>
+  :root { --fundo:#f6f5f1; --texto:#1d1d1b; --suave:#6b6a64; --borda:#c9c7bf; --ativo:#1d4f91; --ok:#2e6b34; --erro:#9b2c2c; }
+  @media (prefers-color-scheme: dark) { :root { --fundo:#16171a; --texto:#e9e8e3; --suave:#9a9890; --borda:#3a3b40; --ativo:#7fa8e6; --ok:#7fc488; --erro:#e08a8a; } }
+  body { margin:0; background:var(--fundo); color:var(--texto); font:16px/1.5 system-ui, sans-serif; }
+  main { max-width:640px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:1.3rem; margin:0 0 4px; } .suave { color:var(--suave); }
+  .linha { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0; }
+  button { font:inherit; padding:12px 20px; border:1px solid var(--borda); border-radius:8px; background:transparent; color:var(--texto); cursor:pointer; min-width:88px; }
+  button.tocando { border-color:var(--ativo); color:var(--ativo); font-weight:600; }
+  button:disabled { opacity:.4; cursor:default; }
+  .resposta button { border-width:2px; }
+  #retorno.ok { color:var(--ok); } #retorno.erro { color:var(--erro); }
+  progress { width:100%; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Escuta ABX</h1>
+  <p class="suave" id="cabecalho">Carregando…</p>
+
+  <section id="instrucoes" hidden>
+    <p>Em cada tentativa há dois sons, <b>A</b> e <b>B</b>, e um terceiro, <b>X</b>, que é igual a A ou a B.
+      Ouça e alterne quantas vezes quiser; a troca acontece na mesma posição do trecho. Responda se X é A ou B.</p>
+    <p>Primeiro vem um <b>treino</b> com uma diferença fácil e retorno de acerto. Ajuste o volume no treino para um nível
+      confortável e <b>não mude mais</b> depois disso. Use fones.</p>
+    <button id="comecar">Começar o treino</button>
+  </section>
+
+  <section id="tarefa" hidden>
+    <p id="fase" class="suave"></p>
+    <progress id="progresso" max="16" value="0"></progress>
+    <div class="linha">
+      <button data-fonte="A">A</button><button data-fonte="B">B</button><button data-fonte="X">X</button>
+      <button id="parar">Parar</button>
+    </div>
+    <div class="linha resposta">
+      <button id="xa" disabled>X é A</button><button id="xb" disabled>X é B</button>
+    </div>
+    <p id="retorno" aria-live="polite"></p>
+  </section>
+
+  <section id="fim" hidden>
+    <p>Obrigado. O arquivo de resultados foi baixado (<code id="nomearq"></code>). Entregue-o a quem conduz a sessão.</p>
+    <button id="baixar">Baixar de novo</button>
+  </section>
+</main>
+<script>
+"use strict";
+const DADOS = /*__DADOS__*/null;
+const FADE = 0.040;                 // s (BS.1116-3 §4.2)
+const ACERTOS_TREINO = 4;           // protocolo §4: 4 acertos seguidos
+
+let ctx, buffers = {}, fonte = null, ganho = null, tocando = null, inicio = 0, dur = 0;
+let fase = "treino", idx = 0, seqTreino = 0, tentativa = null, ouviuX = false, trocas = 0, t0 = 0;
+const resultados = [];
+const $ = (id) => document.getElementById(id);
+
+function b64paraBuffer(b64) {
+  const bin = atob(b64), n = bin.length, u = new Uint8Array(n);
+  for (let i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
+  return u.buffer;
+}
+
+async function carregar() {
+  if (!DADOS) { $("cabecalho").textContent = "Página sem dados: gere com tools/escuta/preparar.py."; return; }
+  ctx = new (window.AudioContext || window.webkitAudioContext)();
+  for (const [nome, b64] of Object.entries(DADOS.audio)) buffers[nome] = await ctx.decodeAudioData(b64paraBuffer(b64));
+  $("cabecalho").textContent = `Ouvinte ${DADOS.ouvinte} · ${DADOS.tentativas.length} tentativas`;
+  $("instrucoes").hidden = false;
+}
+
+// Mapa A/B/X da tentativa atual para os nomes dos buffers.
+function mapa(t) {
+  const puro = `${t.par}_puro`, tinta = `${t.par}_tinta`;
+  const A = t.a_puro ? puro : tinta, B = t.a_puro ? tinta : puro;
+  return { A, B, X: t.x_eh_a ? A : B };
+}
+
+function posicao() { return dur > 0 ? ((ctx.currentTime - inicio) % dur + dur) % dur : 0; }
+
+function tocar(rotulo) {
+  const nome = mapa(tentativa)[rotulo], buf = buffers[nome];
+  const agora = ctx.currentTime, pos = fonte ? posicao() : 0;
+  if (fonte) { // crossfade de saída
+    ganho.gain.setValueAtTime(ganho.gain.value, agora);
+    ganho.gain.linearRampToValueAtTime(0, agora + FADE);
+    fonte.stop(agora + FADE + 0.01);
+  }
+  const s = ctx.createBufferSource(), g = ctx.createGain();
+  s.buffer = buf; s.loop = true; s.connect(g).connect(ctx.destination);
+  g.gain.setValueAtTime(0, agora); g.gain.linearRampToValueAtTime(1, agora + FADE);
+  s.start(agora, pos);
+  fonte = s; ganho = g; dur = buf.duration; inicio = agora - pos;
+  if (tocando !== null && tocando !== rotulo) trocas++;
+  tocando = rotulo;
+  if (rotulo === "X") { ouviuX = true; $("xa").disabled = $("xb").disabled = false; }
+  document.querySelectorAll("[data-fonte]").forEach((b) => b.classList.toggle("tocando", b.dataset.fonte === rotulo));
+}
+
+function parar() {
+  if (!fonte) return;
+  const agora = ctx.currentTime;
+  ganho.gain.setValueAtTime(ganho.gain.value, agora);
+  ganho.gain.linearRampToValueAtTime(0, agora + FADE);
+  fonte.stop(agora + FADE + 0.01);
+  fonte = null; tocando = null;
+  document.querySelectorAll("[data-fonte]").forEach((b) => b.classList.remove("tocando"));
+}
+
+function novaTentativa() {
+  parar();
+  ouviuX = false; trocas = 0; t0 = performance.now();
+  $("xa").disabled = $("xb").disabled = true;
+  if (fase === "treino") {
+    // Treino: sorteio local (não entra na análise), com retorno.
+    tentativa = { par: DADOS.treino, a_puro: Math.random() < 0.5, x_eh_a: Math.random() < 0.5 };
+    $("fase").textContent = `Treino — acertos seguidos: ${seqTreino} de ${ACERTOS_TREINO}`;
+  } else {
+    tentativa = DADOS.tentativas[idx];
+    $("fase").textContent = `Tentativa ${idx + 1} de ${DADOS.tentativas.length} (sem retorno de acerto)`;
+    $("progresso").value = idx;
+  }
+}
+
+function responder(xEhA) {
+  if (!ouviuX) return;
+  const acerto = xEhA === tentativa.x_eh_a;
+  if (fase === "treino") {
+    seqTreino = acerto ? seqTreino + 1 : 0;
+    $("retorno").textContent = acerto ? "Certo." : "Errado.";
+    $("retorno").className = acerto ? "ok" : "erro";
+    if (seqTreino >= ACERTOS_TREINO) { fase = "teste"; $("retorno").textContent = "Treino concluído. Agora começam as tentativas, sem retorno."; $("retorno").className = ""; }
+    novaTentativa();
+    return;
+  }
+  resultados.push({ indice: idx, par: tentativa.par, a_puro: tentativa.a_puro, x_eh_a: tentativa.x_eh_a,
+                    resposta_x_eh_a: xEhA, acerto, trocas, tempo_ms: Math.round(performance.now() - t0) });
+  $("retorno").textContent = "";
+  idx++;
+  if (idx >= DADOS.tentativas.length) { terminar(); return; }
+  novaTentativa();
+}
+
+function baixar() {
+  const corpo = { ouvinte: DADOS.ouvinte, semente: DADOS.semente, versao_protocolo: DADOS.versao_protocolo,
+                  sha256: DADOS.sha256, data: new Date().toISOString(), tentativas_treino_ate_4: true, resultados };
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(corpo, null, 2)], { type: "application/json" }));
+  a.download = `abx_${DADOS.ouvinte}.json`;
+  $("nomearq").textContent = a.download;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
+function terminar() {
+  parar();
+  $("progresso").value = DADOS.tentativas.length;
+  $("tarefa").hidden = true; $("fim").hidden = false;
+  baixar();
+}
+
+$("comecar").onclick = async () => { await ctx.resume(); $("instrucoes").hidden = true; $("tarefa").hidden = false; novaTentativa(); };
+document.querySelectorAll("[data-fonte]").forEach((b) => (b.onclick = () => tocar(b.dataset.fonte)));
+$("parar").onclick = parar;
+$("xa").onclick = () => responder(true);
+$("xb").onclick = () => responder(false);
+$("baixar").onclick = baixar;
+carregar();
+</script>
+</body>
+</html>
