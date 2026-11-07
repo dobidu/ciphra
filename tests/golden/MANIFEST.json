@@ -430,6 +430,19 @@
    }
   },
   {
+   "arquivo": "queda_caos_x0.json",
+   "bytes": 7584,
+   "formato": "json",
+   "origem": {
+    "funcao": "numpy.random.default_rng(seed).uniform(0.2, 0.8); queda_ref.piso_de_imagem",
+    "imagem": "degrau 32x32, colunas 8..23 = 1"
+   },
+   "sha256": "749a1f682dab65cf8e3d7176c456a9c1dafbdf98ad1b58c28662c40b3f215e0c",
+   "tolerancia": {
+    "valor_abs": 1e-12
+   }
+  },
+  {
    "arquivo": "rosto64.f32",
    "bytes": 16384,
    "formato": "f32 64x64 row-major, linha 0 = topo",
@@ -862,5 +875,6 @@
  "nota_03_01": "golpe_* adicionados pelo plano 03-01; queda_caos_* restaurados do HEAD (o venv muda o último dígito, dentro da tolerância; ver D3 do 02-01)",
  "nota_04_01": "tinta_portador_* e tinta_entalhe_* adicionados pelo plano 04-01; queda_caos_* restaurados do HEAD (ver D3 do 02-01)",
  "nota_04_02": "Plano 04-02: tinta_portador_0a16s.f32 substituído por tinta_portador_0a32s.f32 (os 16 s iniciais são os mesmos; AC-T4 precisa de 32 s); novo tinta_substituicao_rosto64_c2_B4_0a16s.f32. queda_caos_* mantidos de HEAD (regeneração muda ~1e-14; ver nota_04_01).",
- "nota_04_03": "Plano 04-03: tinta_substituicao_* regenerado com fases de Schroeder (ADR-017); novos tinta_veu_rosto64_c4_smr-12_p05_0a16s.f32 e tinta_veu_detector_sos.json (ADR-018). queda_caos_* mantidos de HEAD."
+ "nota_04_03": "Plano 04-03: tinta_substituicao_* regenerado com fases de Schroeder (ADR-017); novos tinta_veu_rosto64_c4_smr-12_p05_0a16s.f32 e tinta_veu_detector_sos.json (ADR-018). queda_caos_* mantidos de HEAD.",
+ "nota_04_04": "Plano 04-04: novo queda_caos_x0.json (x0 do PCG64 por semente e perfil da MESA da imagem-degrau em 101 pontos). queda_caos_seed* mantidos de HEAD."
 }

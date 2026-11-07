@@ -98,6 +98,18 @@ def gerar():
                      "molde": [list(g) for g in molde]}
             saidas.append((f"queda_caos_seed{seed}_e{e}.json", _json_bytes(corpo), "json", TOL_QUEDA, origem))
 
+    # x0 de cada semente (primeira chamada de default_rng(seed) em molde_caos) e o perfil da MESA da
+    # imagem-degrau em 101 pontos: o C++ não replica o PCG64 do numpy e injeta x0 (plano 04-04).
+    corpo_x0 = {"x0": {str(seed): float(np.random.default_rng(seed).uniform(0.2, 0.8)) for seed in (1, 2, 3)}}
+    h_, dh_, lum_, _ = queda_ref.piso_de_imagem(img, 0.15)
+    xs_ = [i / 100 for i in range(101)]
+    corpo_x0["perfil"] = {"amp": 0.15, "sigma_px": 1.5, "x": xs_, "h": [h_(x) for x in xs_],
+                          "dh": [dh_(x) for x in xs_], "lum": [lum_(x) for x in xs_]}
+    origem_x0 = {"funcao": "numpy.random.default_rng(seed).uniform(0.2, 0.8); queda_ref.piso_de_imagem",
+                 "imagem": "degrau 32x32, colunas 8..23 = 1"}
+    corpo_x0["origem"] = origem_x0
+    saidas.append(("queda_caos_x0.json", _json_bytes(corpo_x0), "json", TOL_LINHAS, origem_x0))
+
     # ---- TINTA: imagem de entrada e modo Positivo (SPEC §4.4)
     rosto = tinta_ref.rosto(64)
     saidas.append(("rosto64.f32", rosto.astype("<f4").tobytes(order="C"), "f32 64x64 row-major, linha 0 = topo",

@@ -4,6 +4,7 @@ add_library(ciphra_core STATIC
     ciphra_core.cpp
     queda/Plano.cpp
     queda/Agendador.cpp
+    queda/Caos.cpp
     tinta/ImageTable.cpp
     tinta/BancoOsc.cpp
     tinta/EscritaPositivo.cpp

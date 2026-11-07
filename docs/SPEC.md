@@ -76,6 +76,8 @@ Unidades adimensionais: g = 1, caixa x ∈ [0,1], queda inicial de y₀ = 1, vel
 
 `[medido]` Com e_base = 0,97, β = 0,1, imagem-degrau suavizada: 33–58 golpes com intervalos não monotônicos (`reference/queda_ref.py`). Dois defeitos achados e corrigidos na referência — degraus da imagem produzem normal indefinida (agora: piso suavizado por gaussiana σ = 1,5 px e derivada por diferença finita da própria h) e reflexão com v·n > 0 empurrava a bola para dentro do piso — viram testes de regressão (AC-Q6).
 
+`[medido]` (plano 04-04; `reference/queda_ref.py` e `src/core/queda/Caos.cpp`) A contagem de golpes **por semente** não é monotônica em e_base (golden β = 0,5: semente 3 dá 27, 14 e 11 golpes para e = 0,85, 0,95, 0,97). Não é defeito: todo molde para por |v·n|/v_ref < 0,02, e onde a bola cai (caos) decide a perda, porque a MESA com β = 0,5 reduz e_loc à metade nas colunas escuras. Em 200 sementes a estatística cresce com e_base (medianas 8/9/10 na referência; 9/9/10 em C++ com x0 de comum::Prng). Mínimo observado: 4 golpes (1 em 200), então o "≥ 5 golpes" do AC-Q6 vale nas sementes do golden.
+
 ### 3.3 Por que "Gravidade" virou "Peso"
 
 Por análise dimensional, com geometria e velocidades adimensionais fixas, tempos escalam como √(h/g); como o molde é reescalado para durar L, o valor absoluto de g **não altera nenhum instante de golpe** (no modo Plana, Δt₀ = L(1−e) não contém g). Mantê-lo como parâmetro de tempo seria um controle morto. `[recomendação]` Peso escala a energia absoluta: velocity = f(v_k·Peso) e corte do passa-baixa da voz (§3.6). ADR-004.

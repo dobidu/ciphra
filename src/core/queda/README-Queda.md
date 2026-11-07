@@ -42,6 +42,42 @@ Rolo por física, superfície Plana, agendado no tempo do host. DSP puro, sem JU
     - O mesmo buffer traz o MIDI de entrada (FONTES S2). O adaptador precisa limpar a entrada antes de escrever, como o `CIPHRAProcessor` atual faz, ou descontar de B os bytes que mantiver.
 13. **Velocity** (SPEC §3.5 item 8) `[fato]`: u = max(0, 1 + 20·log₁₀(v·Peso)/D)^γ, vel = clamp(nearbyint(1 + 126u), 1, 127).
 
+## Superfície Caos e MESA (plano 04-04)
+
+Arquivos: `Caos.{h,cpp}` (`PerfilMesa`, `moldeCaos`, `x0DeSemente`). Oráculo: `reference/queda_ref.py` (`piso_de_imagem`, `molde_caos`). Roda na FUNDIÇÃO (04-05), fora do audio thread; mesmo assim é `noexcept` e não aloca (arrays de K_MAX e de 1024 colunas).
+
+- C1. Perfil p(x): média por coluna, gaussiana σ = 1,5 px (raio int(3σ) + 1, bordas replicadas), interpolação como `np.interp` sobre xs = linspace(0, 1, C) (SPEC §3.4).
+- C2. h(x) = A·p(x); h′ = diferença finita da própria h, ε = 1e-5 limitado a [0, 1].
+- C3. Voo livre e parede: x(s) = x₀ + v_x·s, y(s) = y₀ + v_y·s − s²/2; parede com v_x ← −0,9·v_x, sem golpe (SPEC §3.2).
+- C4. Contato: raiz de y(s) − h(x(s)) por 32 amostras em (1e-9, min(s_parede, s_queda)] + 20 bissecções (custo fixo; ADR-011, base 20 D3).
+- C5. Reflexão: n = (−h′, 1)/‖·‖; se v·n < 0, v ← v − (1 + e_loc)(v·n)·n; e_loc = e_base·(1 − β + β·p(x)) (MESA).
+- C6. Parada: |v·n|/v_ref < 0,02, rolando (f(1e-9) ≤ 0), abaixo do piso, K_MAX golpes ou 4·K_MAX eventos. Normalização t_norm = (t − t₀)/(t_último − t₀), v ≤ 1, zona = ⌊x·Z⌋.
+- C7. x0 = 0,2 + 0,6·U de `comum::Prng(queda.semente)`. **Não é** o PCG64 de `queda_ref` (`default_rng(seed).uniform(0,2, 0,8)`): os testes de fidelidade injetam o x0 de `tests/golden/queda_caos_x0.json`.
+
+| Eq. | Arquivo:linha |
+|---|---|
+| C1 | `Caos.cpp:24` (média), `36`–`47` (gaussiana), `79` (interpolação) |
+| C2 | `Caos.h` (`h`), `Caos.cpp:85` |
+| C3 | `Caos.cpp:137` (s_queda), `178` (parede) |
+| C4 | `Caos.cpp:150` |
+| C5 | `Caos.cpp:193`–`196` |
+| C6 | `Caos.cpp:220` |
+| C7 | `Caos.cpp:93` |
+
+`[medido]` (2026-11-06, WSL2, gcc 13.3):
+
+| Medida | Valor | Limite |
+|---|---|---|
+| PerfilMesa × piso_de_imagem (101 pontos) | \|Δh\|, \|Δp\| ≤ 2,8e-17 | ≤ 1e-12 |
+| Caos × 9 golden (AC-Q5) | contagem igual; \|Δt\| ≤ 7,5e-13, \|Δv\| ≤ 2,9e-8 (v em float), \|Δx\| ≤ 2,7e-8 | ≤ 1e-6 |
+| v_saída·n (golden, β = 0,2 e 0,5 × 200 sementes × 3 e) | ≥ 0 em todos | ≥ 0 |
+| Golpes, 200 sementes, β = 0,2 (PARAMS), e = 0,85/0,95/0,97 | mín 10/12/14, mediana 15/21/23, máx 34/46/72 | registrado |
+| Golpes, 200 sementes, β = 0,5, e = 0,85/0,95/0,97 | mín 5/5/4, mediana 9/9/10, máx 22/31/79; 1 molde com 4 (semente 65, v_stop) e 1 parado por "rolando" (semente 35, 9 golpes) | ≥ 5 só nas sementes do golden |
+| Pior caso (v_stop = 0, e = 0,98, deriva 1) | 256 golpes, 290 eventos, ≤ 149 µs | FUNDIÇÃO |
+| Agendador com molde Caos (q ∈ {0; 0,7}, inverter) | blocos {1, 7, 64, 512, variável} idênticos a 4096; 0 alocações | — |
+
+Limites: o sistema é caótico. Perturbar x0 em 1e-15 move t_norm em até 3e-12 na referência; um x0 de outra fonte dá outro rolo. A contagem por semente não é monotônica em e_base (MESA com β alto); a estatística é (SPEC §3.2).
+
 ## Equação → linha (auditoria)
 
 | Equação | Arquivo:linha |
