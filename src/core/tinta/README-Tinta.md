@@ -1,4 +1,4 @@
-# TINTA — modos Positivo (plano 02-01), Entalhe (plano 04-01) e Substituição (plano 04-02)
+# TINTA — Positivo (02-01), Entalhe (04-01), Substituição (04-02), VÉU, PINCEL e Escrita (04-03)
 
 Escrita da imagem em linhas espectrais finas, sem portador e com ganho constante (SPEC §4.1–4.4, §4.6). VÉU, PINCEL, Entalhe, Substituição e o banco de BP são da fase 04.
 
@@ -93,6 +93,45 @@ Arquivos: `PassaBaixaTPT.h` (LP do envelope Ē), `EscritaSubstituicao.{h,cpp}` (
 | Custo, 2 canais | R = 64: 198 ns/amostra (0,95 % de um núcleo a 48 kHz); R = 128: 395 ns (1,90 %) | informativo |
 
 Limite: realimentar a saída na entrada (laço externo sem atenuação) diverge. A tinta reposta só sai pelo BP depois do transitório (~1/(π·B) ≈ 80 ms com B = 4 Hz), e o ganho do laço na banda passa de 1. Não é contrato de `process`; registrado para a fase 05.
+
+## Fases de Schroeder, VÉU, PINCEL e Escrita (plano 04-03)
+
+Arquivos: `DetectorBanda.{h,cpp}` (detector do VÉU), `Escrita.{h,cpp}` (tinta.modo e troca), VÉU/PINCEL em `EscritaPositivo`, `rmsTinta` em `ImageTable`, `fasesSchroeder` em `ImageTable`. Oráculos: `reference/veu_ref.py`, `reference/bancobp_ref.fases_schroeder`; ADR-017 e ADR-018.
+
+24. Fases por modo (ADR-017): a Substituição usa φ_r = −π·r(r−1)/R mod 2π, calculadas de R; o Positivo usa as fases de semente da ImageTable (ADR-014).
+25. VÉU (ADR-018): G = env·10^(SMR/20)/RMS_tinta; env = (1 − p)·E_lento + p·E_rápido (PINCEL p); E = √max(LP{BP_banda(x̄)²}, 0), x̄ = média dos canais; LP rápida em δ/4 e lenta em 0,1 Hz `[recomendação]`.
+26. Detector: Butterworth passa-banda de ordem 4 sobre [f_0, f_{R−1}] com o projeto de `scipy.signal.butter` (buttap → lp2bp nas frequências pré-distorcidas 4·tan(π·f/fs) → bilinear_zpk com fs = 2), 4 biquads DF2T em double (zeros em ±1, ganho na entrada).
+27. RMS_tinta global analítico: média de env_r² com o envelope em cosseno elevado = [½a_0² + ½a_{C−1}² + Σ_c ((3/8)(a_c² + a_{c+1}²) + (1/4)·a_c·a_{c+1})]/C, somado em r e dividido por 2R; independente de c.
+28. Escrita: T = round(0,05·fs); g_novo = 0,5 − 0,5·cos(π·k/T), g_velho = 1 − g_novo (ganho igual: as saídas compartilham o portador). Entalhe e Substituição saem do mesmo banco BP; o banco roda enquanto um modo BP estiver ativo ou saindo, e parte frio ao voltar do ócio. O detector do VÉU fica aquecido mesmo fora do Positivo.
+
+| Eq. | Arquivo:linha |
+|---|---|
+| 24 | `ImageTable.cpp` (`fasesSchroeder`); `EscritaSubstituicao.cpp:66`; `Escrita.cpp` (`aplicarTabelaBP`) |
+| 25 | `EscritaPositivo.cpp:127`, `139` |
+| 26 | `DetectorBanda.cpp:21`–`46` (projeto); `DetectorBanda.h:39`–`45` (amostra) |
+| 27 | `ImageTable.cpp:55`–`59` |
+| 28 | `Escrita.cpp:326` (crossfade), `187`/`193` (Entalhe/Substituição do mesmo banco), `132` (partida fria), `260` (VÉU aquecido) |
+
+`[medido]` (2026-11-06, WSL2, gcc 13.3):
+
+| Medida | Valor | Limite |
+|---|---|---|
+| AC-T4 com Schroeder (32 s): ρ₁ / ρ₂ / ΔE | 0,8096 / 0,3691 / −1,92 dB (Δ ≤ 3e-8 do oráculo) | ≥ 0,78 / ≤ 0,50 / ≤ 3 dB |
+| AC-T6 com Schroeder (oráculo): queda de ρ₁ em MP3 / AAC 128k | 0,013 / 0,011 | meta ≤ 0,05 |
+| Substituição × golden (Schroeder) | −152,4 dB; blocos max \|Δ\| 1,2e-10 | ≤ −100 dB |
+| DetectorBanda × butter(4) do scipy (3 fs) | pior −279,8 dB | ≤ −100 dB |
+| RMS_tinta: analítico × numérico (rosto64) | 0,342683 × 0,342698 (−4,3e-5) | ≤ 1 % |
+| VÉU × golden (SMR −12, p = 0,5, c = 4) | −145,0 dB; blocos max \|Δ\| 3,7e-9 | ≤ −100 dB |
+| VÉU c = 4, p = 1, SMR −24/−12/0: ρ₁ / ρ₂ | 0,015/0,089, 0,295/0,336, 0,880/0,648 (Δ ≤ 1,1e-7 do oráculo; ≤ 0,043 da SPEC §4.5) | ≤ 0,05 da SPEC |
+| Escrita × modos isolados (4 modos, blocos {1, 64, 512, variável}) | max \|Δ\| = 0 | ≤ 1e-6 |
+| Troca (12 transições): duração | 2400 amostras (50 ms a 48 kHz) | ± 1 |
+| Troca: \|Δy\| máx. troca/regime | 0,64–0,65 | ≤ 2 |
+| Troca: excesso de RMS (10 ms) | ganho igual ≤ +0,0001 dB; potência igual +2,89 a +2,97 dB | ≤ +1 dB |
+| Entalhe ↔ Substituição | sem reinício do banco; saída = crossfade exato dos modos fixos (−210 dB depois da troca) | — |
+| Desligada/Positivo → modo BP (banco frio), saída × modo fixo | Entalhe −9,6 / −32,7 / −51,6 dB; Substituição −8,2 / −25,7 / −45,6 dB em 50–100 / 100–200 / 200–400 ms | registrado |
+| Subnormais, 60 s, FTZ off (Positivo e Substituição, 2 canais) | 0 | 0 |
+| Custo, 2 canais, R = 64 / 128 | Substituição 202 / 394 ns; Positivo com VÉU 51 / 96 ns; troca E ↔ S contínua 236 / 492 ns por amostra (1,1 % / 2,4 % de um núcleo) | informativo |
+
 
 ## Equação → linha
 

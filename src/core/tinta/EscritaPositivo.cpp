@@ -24,6 +24,7 @@ void EscritaPositivo::reset() noexcept
     det_.reset();
     if (linhasBanco_ > 0)
         banco_.reancorar(0);
+    reancorarPendente_ = false;
 }
 
 bool EscritaPositivo::setColunasPorS(double c) noexcept
@@ -94,11 +95,16 @@ void EscritaPositivo::process(float* const* io, int nCanais, int n) noexcept
     {
         n_ += n;
         if (linhasBanco_ > 0 && n > 0)
-            banco_.reancorar(n_); // tempo andou sem gerar: fasores vão para a amostra nova
+            reancorarPendente_ = true; // RT-09: reancora só quando voltar a gerar (custo R sin/cos uma vez)
         return;
     }
     if (t->linhas != linhasBanco_)
         aplicarTabela(*t); // primeira tabela depois de prepare
+    if (reancorarPendente_)
+    {
+        banco_.reancorar(n_); // tempo andou sem gerar: fasores vão para a amostra nova
+        reancorarPendente_ = false;
+    }
 
     const double c = std::min(c_, 0.5 * t->delta); // SPEC §4.3: c ≤ δ/2
     double* buf = trabalho_.get();
@@ -164,6 +170,29 @@ void EscritaPositivo::process(float* const* io, int nCanais, int n) noexcept
         }
     }
     n_ += n;
+}
+
+void EscritaPositivo::observar(const float* const* io, int nCanais, int n) noexcept
+{
+    n = std::clamp(n, 0, maxBlock_);
+    if (!veu_ || !det_.configurado() || io == nullptr || n == 0)
+        return;
+    const int nc = std::min(nCanais, nCanais_);
+    int ativos = 0;
+    for (int ch = 0; ch < nc; ++ch)
+        ativos += io[ch] != nullptr ? 1 : 0;
+    if (ativos == 0)
+        return;
+    const double invAtivos = 1.0 / ativos;
+    for (int k = 0; k < n; ++k)
+    {
+        double xm = 0.0;
+        for (int ch = 0; ch < nc; ++ch)
+            if (io[ch] != nullptr)
+                xm += io[ch][k];
+        det_.amostra(xm * invAtivos);
+    }
+    det_.limparEstadosPequenos();
 }
 
 } // namespace ciphra::tinta

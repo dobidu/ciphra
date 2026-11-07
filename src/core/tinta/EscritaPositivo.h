@@ -48,6 +48,9 @@ public:
 
     // Audio thread. io[ch] pode ser nulo (canal pulado); io nulo ou n = 0 só avança o tempo.
     void process(float* const* io, int nCanais, int n) noexcept;
+    // Audio thread: alimenta só o detector do VÉU com a entrada (sem escrever), para mantê-lo aquecido quando
+    // o Positivo não é o modo ativo (tinta::Escrita, plano 04-03). Chamar depois de process(nullptr, …, n).
+    void observar(const float* const* io, int nCanais, int n) noexcept;
 
     std::int64_t amostraAtual() const noexcept { return n_; }
     const BancoOsc& banco() const noexcept { return banco_; }
@@ -67,6 +70,7 @@ private:
     DetectorBanda det_;
     double detLo_ = 0.0, detHi_ = 0.0, detDelta_ = 0.0; // banda que configurou o detector
     std::int64_t n_ = 0; // amostra absoluta desde o reset
+    bool reancorarPendente_ = false; // RT-09 (plano 04-03): reancoragem preguiçosa depois de io nulo
 
     comum::TriploBuffer<ImageTable>* imagens_ = nullptr;
     BancoOsc banco_;

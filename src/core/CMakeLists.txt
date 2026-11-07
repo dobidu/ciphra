@@ -11,6 +11,7 @@ add_library(ciphra_core STATIC
     tinta/EscritaEntalhe.cpp
     tinta/EscritaSubstituicao.cpp
     tinta/DetectorBanda.cpp
+    tinta/Escrita.cpp
     golpe/Voz.cpp
     golpe/Niveis.cpp
     golpe/PoolVozes.cpp

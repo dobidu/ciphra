@@ -2,8 +2,10 @@
 #include "rt_alloc_guard.h"
 #include "tinta_teste.h"
 
+#include "comum/Prng.h"
 #include "tinta/BancoBP.h"
 #include "tinta/EscritaEntalhe.h"
+#include "tinta/Escrita.h"
 #include "tinta/EscritaPositivo.h"
 #include "tinta/EscritaSubstituicao.h"
 #include "tinta/PassaBaixaTPT.h"
@@ -466,4 +468,129 @@ TEST_CASE("04-02 AC-4 (= AC-RT4): Substituição, impulso + 60 s de silêncio se
             sub = std::max(sub, lp.estadosSubnormais(0));
     }
     WARN("[medido] PassaBaixaTPT sem proteção, impulso + 60 s, FTZ off: estados subnormais máx. " << sub << " de 2");
+}
+
+// ---- plano 04-03: RT da Escrita (AC-5) ----
+
+static_assert(noexcept(std::declval<tinta::Escrita&>().process(nullptr, 0, 0)));
+
+TEST_CASE("04-03 AC-5: Escrita sem alocação com trocas de modo, de tabela e nulos", "[tinta][rt][escrita]")
+{
+    const tinta::ModoEscrita modos[4] = {tinta::ModoEscrita::Desligada, tinta::ModoEscrita::Positivo,
+                                         tinta::ModoEscrita::Entalhe, tinta::ModoEscrita::Substituicao};
+    for (double fs : {44100.0, 48000.0, 96000.0})
+        for (int canais : {1, 2})
+        {
+            auto t1 = teste::tabelaRosto(tinta::Brilho::Linear);
+            auto t2 = teste::tabelaRosto(tinta::Brilho::Log);
+            auto tb = teste::publicar(*t1);
+            tinta::Escrita e;
+            e.prepare(fs, 4096, canais);
+            e.ligarImagem(tb.get());
+            std::vector<float> l(4096), r(4096);
+            float* io[2] = {l.data(), r.data()};
+            comum::Prng prng(9);
+            std::uint64_t antes = 0, depois = 0;
+            {
+                teste::ScopedThreadRt rt;
+                antes = teste::alocacoesRt();
+                for (int i = 0; i < 10000 / 6 + 1; ++i)
+                {
+                    if (i == 700)
+                    {
+                        tb->escrita() = *t2;
+                        tb->publicar();
+                    }
+                    if (i % 23 == 0)
+                        e.setModo(modos[(i / 23) % 4]);
+                    for (int k = 0; k < 4096; ++k)
+                    {
+                        l[static_cast<std::size_t>(k)] = static_cast<float>(0.2 * (2.0 * prng.uniforme01() - 1.0));
+                        r[static_cast<std::size_t>(k)] = l[static_cast<std::size_t>(k)];
+                    }
+                    const int n = 1 + (i * 37) % 4096;
+                    e.process(io, canais, n);
+                    if (i % 97 == 0)
+                    {
+                        e.process(nullptr, canais, n);
+                        float* meio[2] = {nullptr, r.data()};
+                        e.process(meio, canais, n);
+                        e.process(io, canais, 0);
+                    }
+                }
+                depois = teste::alocacoesRt();
+            }
+            if constexpr (teste::guardaAtiva)
+                CHECK(depois == antes);
+            for (float s : l)
+                REQUIRE(std::isfinite(s));
+            for (float s : r)
+                REQUIRE(std::isfinite(s));
+        }
+}
+
+TEST_CASE("04-03 AC-5 (= AC-RT4): Escrita, impulso + 60 s de silêncio sem subnormais com FTZ off", "[tinta][rt][escrita][denormal]")
+{
+    FtzEscopo semFtz(false);
+    for (tinta::ModoEscrita m : {tinta::ModoEscrita::Positivo, tinta::ModoEscrita::Substituicao})
+    {
+        auto tb = teste::publicar(*teste::tabelaRosto());
+        tinta::Escrita e;
+        e.setModo(m);
+        e.prepare(48000.0, 512, 2);
+        e.ligarImagem(tb.get());
+        std::vector<float> l(512), r(512);
+        float* io[2] = {l.data(), r.data()};
+        int maxSub = 0;
+        for (int b = 0; b < static_cast<int>(60.0 * 48000 / 512); ++b)
+        {
+            std::fill(l.begin(), l.end(), 0.0f);
+            std::fill(r.begin(), r.end(), 0.0f);
+            if (b == 0)
+                l[0] = r[0] = 1.0f;
+            e.process(io, 2, 512);
+            maxSub = std::max(maxSub, e.estadosSubnormais());
+        }
+        WARN("[medido] Escrita modo " << static_cast<int>(m) << ", FTZ off, 60 s: estados subnormais máx. " << maxSub);
+        CHECK(maxSub == 0);
+    }
+}
+
+TEST_CASE("04-03 AC-5: custo da Escrita (regime e pior caso em troca Entalhe ↔ Substituição)", "[tinta][rt][escrita][custo]")
+{
+    for (int R : {64, 128})
+    {
+        auto t = std::make_unique<tinta::ImageTable>();
+        std::vector<float> img(static_cast<std::size_t>(R) * 64, 0.5f);
+        std::vector<double> fases(static_cast<std::size_t>(R), 0.0);
+        tinta::Chave k = teste::chavePadrao();
+        k.linhas = R;
+        REQUIRE(tinta::construir(img.data(), R, 64, tinta::Brilho::Linear, k, fases.data(), *t));
+        auto tb = teste::publicar(*t);
+        for (int caso = 0; caso < 3; ++caso) // 0: Substituição; 1: Positivo; 2: troca contínua E ↔ S
+        {
+            tinta::Escrita e;
+            e.setModo(caso == 1 ? tinta::ModoEscrita::Positivo : tinta::ModoEscrita::Substituicao);
+            e.prepare(48000.0, 512, 2);
+            e.ligarImagem(tb.get());
+            std::vector<float> l(512), r(512);
+            float* io[2] = {l.data(), r.data()};
+            const int blocos = 2000;
+            double ns = 0.0;
+            for (int b = 0; b < blocos; ++b)
+            {
+                if (caso == 2 && b % 5 == 0) // 5 × 512 > 2400: sempre há uma troca em curso
+                    e.setModo(b % 10 == 0 ? tinta::ModoEscrita::Entalhe : tinta::ModoEscrita::Substituicao);
+                std::fill(l.begin(), l.end(), 0.1f);
+                std::fill(r.begin(), r.end(), 0.1f);
+                const auto t0 = std::chrono::steady_clock::now();
+                e.process(io, 2, 512);
+                ns += std::chrono::duration<double, std::nano>(std::chrono::steady_clock::now() - t0).count();
+            }
+            ns /= blocos * 512.0;
+            const char* nomes[3] = {"Substituição", "Positivo (VÉU)", "troca E ↔ S"};
+            WARN("[medido] Escrita R = " << R << ", 2 canais, " << nomes[caso] << ": " << ns << " ns/amostra ("
+                                         << 100.0 * ns * 48000.0 / 1e9 << " % de um núcleo a 48 kHz)");
+        }
+    }
 }
