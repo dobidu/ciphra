@@ -1,6 +1,6 @@
-# QUEDA: núcleo (fase 01)
+# QUEDA: núcleo (fases 01 e 04)
 
-Rolo por física, superfície Plana, agendado no tempo do host. DSP puro, sem JUCE (CLAUDE.md). Planos 01-01 (Molde, Plano, Velocity) e 01-02 (Transporte, Agendador). Formato da skill `dsp-implementer`.
+Rolo por física, superfícies Plana e Caos (com MESA), agendado no tempo do host. DSP puro, sem JUCE (CLAUDE.md). Planos 01-01 (Molde, Plano, Velocity), 01-02 (Transporte, Agendador) e 04-04 (Caos, PerfilMesa). Formato da skill `dsp-implementer`.
 
 ## Arquivos
 
@@ -11,6 +11,7 @@ Rolo por física, superfície Plana, agendado no tempo do host. DSP puro, sem JU
 | `Velocity.h` | `velocidadeMidi(v, Peso, γ, D)`: SPEC §3.5 item 8 |
 | `Transporte.h` | Espelho de `PositionInfo` sem JUCE; todo campo pode faltar (SPEC §3.5, FONTES S4) |
 | `Agendador.{h,cpp}` | `agendarMolde` (= `queda_ref.agendar`) e `Agendador` (tempo do host, gatilhos, orçamento) |
+| `Caos.{h,cpp}` | `PerfilMesa` (MESA: piso e restituição da imagem), `moldeCaos` (caixa 2D guiada por eventos, = `queda_ref.molde_caos`), `x0DeSemente`; roda na FUNDIÇÃO (04-04) |
 
 ## Equações e escolhas
 

@@ -40,19 +40,19 @@ Legenda de suavização: `SB` = smoothing por sub-bloco nos offsets de evento (b
 ## TINTA
 | ID | Nome | Faixa | Padrão | Unidade | Suav. | Notas |
 |---|---|---|---|---|---|---|
-| `tinta.modo` | Escrita | Desligada, Positivo, Entalhe, Substituição | Substituição | — | — | troca com fade de 50 ms |
+| `tinta.modo` | Escrita | Desligada, Positivo, Entalhe, Substituição | Substituição | — | — | troca com fade de 50 ms (crossfade de ganho igual; `tinta::Escrita`, plano 04-03) |
 | `tinta.chave_n1` | CHAVE N1 | 8192, 16384, 32768 | 16384 | amostras @ fs_ref | F | valida δ pela §4.2 |
 | `tinta.m` | Espaçamento m | 3–16 | 4 | bins | F | δ = m·48000/N1; UI mostra δ e a janela viável |
 | `tinta.f_lo` | Linha mais grave | 500–12000 | 3000 | Hz | F | arredondada para bin da CHAVE |
 | `tinta.linhas` | Fileiras R | 16–128 | 64 | — | F | imagem reamostrada |
 | `tinta.colunas_por_s` | Colunas/s c | 0,25–δ/2 | 2 | col/s | F | limite superior imposto |
 | `tinta.brilho` | Mapeamento | Linear, Log (60 dB), Gama 2,2 | Linear | — | F | |
-| `tinta.veu` | VÉU (SMR) | −36–+6 | −12 | dB | SB | só Positivo |
-| `tinta.pincel` | PINCEL p | 0–1 | 0 | — | SB | 1 = segue o rolo |
+| `tinta.veu` | VÉU (SMR) | −36–+6 | −12 | dB | SB | só Positivo; causal (ADR-018) |
+| `tinta.pincel` | PINCEL p | 0–1 | 0 | — | SB | 0 = envelope lento (0,1 Hz), 1 = segue o rolo (δ/4); só Positivo (ADR-018) |
 | `tinta.banda_bp` | Banda B | 1–δ/2 | 4 | Hz | F | Entalhe/Substituição |
 | `tinta.inicio` | Início | compasso 1–999 | 1 | compasso | — | âncora da coluna 0 |
 | `tinta.loop` | Repetir imagem | on/off | off | — | — | |
-| `tinta.semente_fase` | Semente de fase | 0–65535 | 7 | — | F | |
+| `tinta.semente_fase` | Semente de fase | 0–65535 | 7 | — | F | fases do Positivo (ADR-014); a Substituição usa fases de Schroeder (ADR-017) |
 | `tinta.portador` | Portador | GOLPE, Sidechain, Ambos | GOLPE | — | — | |
 
 ## Saída

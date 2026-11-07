@@ -1,6 +1,6 @@
 # TINTA — Positivo (02-01), Entalhe (04-01), Substituição (04-02), VÉU, PINCEL e Escrita (04-03)
 
-Escrita da imagem em linhas espectrais finas, sem portador e com ganho constante (SPEC §4.1–4.4, §4.6). VÉU, PINCEL, Entalhe, Substituição e o banco de BP são da fase 04.
+Escrita da imagem em linhas espectrais finas (SPEC §4.1–4.4, §4.6). As seções abaixo seguem a ordem dos planos: Positivo sem portador (02-01), banco BP e Entalhe (04-01), Substituição (04-02), fases de Schroeder, VÉU, PINCEL e `Escrita` (04-03). O ponto de entrada do adaptador é `tinta::Escrita`.
 
 Fontes: SPEC §4 e §5; `reference/tinta_ref.py` (`tinta`, `rosto`); `reference/viabilidade.py`; ADR-006 (banco de osciladores, sem iSTFT), ADR-009 (c = 2 col/s), ADR-014 (fases pseudoaleatórias com semente).
 
@@ -12,7 +12,14 @@ Fontes: SPEC §4 e §5; `reference/tinta_ref.py` (`tinta`, `rosto`); `reference/
 | `ImageTable.{h,cpp}` | Tabela fileira × coluna (R ≤ 128, C ≤ 1024), brilho, fases | construída fora do audio thread |
 | `Colunas.h` | Envelope de coluna em cosseno elevado | audio |
 | `BancoOsc.{h,cpp}` | Osciladores em quadratura (fasor double) | audio |
-| `EscritaPositivo.{h,cpp}` | Modo Positivo: soma a tinta no buffer | audio |
+| `EscritaPositivo.{h,cpp}` | Modo Positivo: soma a tinta no buffer; VÉU e PINCEL (04-03) | audio |
+| `BancoBP.{h,cpp}` | Banco de passa-bandas SVF TPT em double, proteção anti-denormal (04-01) | audio (`configurar` na troca de tabela) |
+| `EnvelopeColunas.h` | Pontos de controle do envelope de coluna, compartilhados pelos modos (04-01) | audio |
+| `EscritaEntalhe.{h,cpp}` | Modo Entalhe (04-01) | audio |
+| `PassaBaixaTPT.h` | LP Butterworth de 2.ª ordem em SVF TPT (Ē, VÉU) (04-02) | audio |
+| `EscritaSubstituicao.{h,cpp}` | Modo Substituição com Ē causal e fases de Schroeder (04-02, 04-03) | audio |
+| `DetectorBanda.{h,cpp}` | Detector do VÉU: Butterworth passa-banda de ordem 4 + LPs (04-03) | audio (projeto na troca de banda) |
+| `Escrita.{h,cpp}` | `tinta.modo`: os 4 modos, núcleo BP compartilhado, crossfade de 50 ms (04-03) | audio |
 
 ## Equações
 
@@ -181,8 +188,8 @@ SPEC §4.6 estima 4 mult + 2 add por linha por amostra no fasor; aqui há també
 - Entalhe: troca de linhas (CHAVE) zera o estado do banco (descontinuidade, como RT-08; fade na fase 05). A largura real de −3 dB difere de B pela bilinear (até 4,7 % a 44,1 kHz).
 
 - **Fases ≠ numpy:** a mesma semente não dá as fases de `tinta_ref` (o C++ usa SplitMix64, não PCG64). Os testes de fidelidade injetam as fases do golden (`tests/golden/tinta_linhas_rosto64.json`).
-- **Troca de CHAVE no meio do áudio:** se R, f_r ou φ_r mudam, os fasores são reconfigurados no início do bloco (R pares sin/cos, sem alocação), com descontinuidade de fase. O fade de 50 ms do `tinta.modo` é da fase 05.
+- **Troca de CHAVE no meio do áudio:** se R, f_r ou φ_r mudam, os fasores são reconfigurados no início do bloco (R pares sin/cos, sem alocação), com descontinuidade de fase. A troca de modo já tem crossfade de 50 ms (`Escrita`, 04-03); o fade na troca de CHAVE (RT-08, RT-15) é da fase 05.
 - **Mudança de c no meio do áudio:** pos = n·c/fs muda de escala; a coluna salta. A âncora `tinta.inicio` e a rampa de c são da fase 05.
-- Sem reamostragem/decodificação de imagem (FUNDIÇÃO, fase 04), sem `tinta.loop` (depois da última coluna o envelope fica nela, como o clip do oráculo).
+- A imagem é reamostrada para R × C pela FUNDIÇÃO (04-05); a decodificação de PNG é do adaptador (fase 05). Sem `tinta.loop` (depois da última coluna o envelope fica nela, como o clip do oráculo).
 - Contrato de thread: `setColunasPorS`/`setGanho` no audio thread, no início do bloco; `ligarImagem` só em prepare (como RT-06 do 01-02).
 - API só in-place (soma no buffer): "in-place = out-of-place" (AC-RT2) não se aplica.

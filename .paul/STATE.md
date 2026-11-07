@@ -1,6 +1,6 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-07 (fase 04 concluída e transição; gate M2 pendente da escuta AC-E1; CI do GitHub parado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-07 (fase 04 concluída e transição; documentação revista: README completo, USAGE v0.2, SPEC, PARAMS, CLAUDE.md, READMEs dos módulos; gate M2 pendente da escuta AC-E1; CI do GitHub parado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
 - Milestone: **M2** · Fase: **04-acoplamentos** (2 de 2 no M2) · Planos: 04-01 (banco BP SVF TPT, Entalhe, AC-RT4) → 04-02 (Substituição, AC-T4, AC-T6) → 04-03 (VÉU, PINCEL, troca de modo) → 04-04 (Caos + MESA, AC-Q5, Q6) → 04-05 (FUNDIÇÃO, RT da fase) → 04-06 (preparo do AC-E1; divisão revista no PLAN do 04-05).
@@ -109,7 +109,8 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
 | ✓ Fonte da Hermite de 4 pontos: Niemitalo 2001 §6.4, lida (FONTES) | 03 |
 | ✓ Lacunas da SPEC §3.6 fechadas pela ADR-016 (Carlos, 2026-11-06) | 03 |
-| Perda de agudos em pitch-up pelos níveis de oitava (+12 st: −6 dB em 12 kHz): escuta; meia oitava se incomodar | 04 |
+| Perda de agudos em pitch-up pelos níveis de oitava (+12 st: −6 dB em 12 kHz): escuta exploratória do AC-E1 (`explora_pitch12.wav`); meia oitava se incomodar | gate M2 |
+| Fade final da Amostra sem decaimento (README-Golpe): a FUNDIÇÃO ainda não aplica | 05 |
 | ✓ Molde Caos ordenado por t: moldeCaos produz t crescente (AC-Q6); FUNDIÇÃO publica direto (04-05) | 04 |
 
 ## Issues adiadas

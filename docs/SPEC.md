@@ -99,7 +99,7 @@ Por análise dimensional, com geometria e velocidades adimensionais fixas, tempo
 5. Gatilho: `Nota` (rolo começa no note-on; invertido termina em note-on + L) ou `Transporte` (rolos em posições de compasso; invertido começa em alvo − L, calculado com antecedência porque a linha do tempo é conhecida durante a reprodução).
 6. Quantização morfável: t_f = (1−q)·t + q·round(t/G)·G, G = resolução da grade em PPQ; depois, ordenar e **fundir** golpes a menos de Δt_min (fica o de maior v). Garante monotonia e piso (AC-Q5).
 7. Pior caso por bloco: ≤ ⌈maxBlock/(Δt_min·fs)⌉ + 1 golpes por rolo, ≤ 4 rolos simultâneos → arrays fixos.
-8. MIDI out: velocity = 1 + 126·u, u = max(0, 1 + 20·log₁₀(v·Peso)/D)^γ, D = faixa em dB (36 padrão), γ = curva. `MidiBuffer` com capacidade reservada em `prepareToPlay` — **[pendente]** confirmar na documentação JUCE 9 que `ensureSize` evita realocação em `addEvent` (tarefa da fase 00).
+8. MIDI out: velocity = 1 + 126·u, u = max(0, 1 + 20·log₁₀(v·Peso)/D)^γ, D = faixa em dB (36 padrão), γ = curva. `MidiBuffer` com capacidade reservada em `prepareToPlay`. `[fato]` (spike S2, FONTES): `addEvent` não realoca dentro da capacidade, e os wrappers VST3/AU reservam 2048 B, daí o orçamento R3a de B = ⌊2048/18⌋ = 113 golpes por bloco, com descarte contado (plano 01-02).
 
 ### 3.6 GOLPE — voz interna
 
@@ -165,11 +165,22 @@ Conclusões:
 1. **A afirmação do documento de origem de que a imagem "se dissolve" com N = 1024 é falsa para tinta isolada** (ρ₂ = 0,78). Quem esconde é o portador; a CHAVE dá vantagem, não invisibilidade.
 2. O ganho da CHAVE é estatístico: linhas concentram energia num bin, o ruído do portador se espalha; mais quadros independentes por coluna (c menor) reduzem o speckle e sobem ρ₁.
 3. Substituição é o padrão da v1. Metas de pesquisa do M4 (GRAVURA): ρ₁ ≥ 0,85 com ρ₂ ≤ 0,30.
-4. Robustez a codecs só foi medida no modo Positivo; medir Substituição é tarefa da fase 04.
+4. Robustez a codecs: `[medido]` na fase 04 (plano 04-03, `reference/out/metricas_substituicao.json`). Na Substituição padrão com fases de Schroeder, MP3 e AAC a 128k baixam ρ₁ em 0,013 e 0,011 (AC-T6, informativo no M2).
+5. `[medido]` Valores atuais do C++ (fase 04: Ē causal, ADR-017): Substituição B = 4 Hz, c = 2 → ρ₁ 0,8096, ρ₂ 0,3691, ΔE −1,92 dB (AC-T4). A tabela acima é da referência não causal original.
 
 ### 4.6 Custo estimado (a medir — AC-P1)
 
 `[recomendação]` estimativas de ordem de grandeza: oscilador em quadratura ≈ 4 mult + 2 add por linha por amostra (R = 128 → ~770 flop/amostra); SVF TPT ≈ 6 mult por linha (base 10 §11) → ~770 mult/amostra em double; 32 vozes Hermite + 1 polo ≈ 450 flop/amostra. Total ≈ 2 kflop/amostra mono → ~100 Mflop/s a 48 kHz. Envelopes de coluna em taxa de controle (a cada 32 amostras, rampa linear).
+
+`[medido]` (fase 04, WSL2 x86_64, gcc 13.3; média por amostra, 2 canais, a 48 kHz). O pior caso p99,9 por bloco continua no AC-P1 (fase 06):
+
+| Caso | R = 64 | R = 128 |
+|---|---|---|
+| Substituição | 202 ns (0,97 % de um núcleo) | 394 ns (1,89 %) |
+| Positivo com VÉU | 51 ns | 96 ns |
+| Troca Entalhe ↔ Substituição contínua (pior caso) | 236 ns | 492 ns (2,4 %) |
+
+GOLPE: 6–8 ns por voz por amostra (03-02). O molde Caos leva ≤ 149 µs e roda na FUNDIÇÃO.
 
 ### 4.7 LUPA (revelação na UI)
 
@@ -216,6 +227,6 @@ Blob com inteiro de esquema no início e migradores encadeados; IDs de parâmetr
 ## 7. Formatos e licença
 
 - `[fato]` JUCE 9.0.5 é a versão corrente (2026-11-02), dual AGPLv3/comercial; VST3 SDK é MIT desde 3.8.0 (base 21 §1–2, verificado em 2026-11-04).
-- CLAP: `[fato]` não há suporte nativo do JUCE documentado na base; `clap-juce-extensions` é a via não oficial, MIT, com README declarando JUCE 6/7/8 (F8). Compatibilidade com JUCE 9: **[pendente]**, spike na fase 00.
+- CLAP: `[fato]` não há suporte nativo do JUCE documentado na base; `clap-juce-extensions` é a via não oficial, MIT, com README declarando JUCE 6/7/8 (F8). Compatibilidade com JUCE 9 `[fato]` (spike S1, FONTES): compila em Linux e macOS; clap-validator 0.4.1 deu 27/44, com as 4 falhas ligadas a estado e parâmetros (fase 05). O CLAP segue condicionado à fase 06 (ADR-012).
 - `[recomendação]` licença GPLv3, alinhada a BAQUE e à via JUCE AGPLv3 (base 21 §3.1); distribuição fechada exigiria licença comercial JUCE (base 21, nota JUCE). Decisão de Carlos (ADR-001).
-- Dois alvos `[recomendação]`: **CIPHRA** (instrumento: áudio estéreo + MIDI out + sidechain opcional) e **CIPHRA-Q** (só MIDI: QUEDA sem áudio, para usar com samplers externos; AU tipo MIDI FX). Semântica de `IS_MIDI_EFFECT` no JUCE 9 e suporte de MIDI out em AU instrumento: **[pendente]** (fase 00).
+- Dois alvos `[recomendação]`: **CIPHRA** (instrumento: áudio estéreo + MIDI out + sidechain opcional) e **CIPHRA-Q** (só MIDI: QUEDA sem áudio, para usar com samplers externos; AU tipo MIDI FX). `[fato]` (spike S3, FONTES): `IS_MIDI_EFFECT` vira AU `aumi`; o `aumu` com MIDI out é suportado pelo wrapper. A aceitação por host fica para teste em host (fases 05/06; ADR-003).

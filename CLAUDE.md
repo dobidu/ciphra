@@ -26,29 +26,35 @@ Você implementa **CIPHRA**, plugin C++20/JUCE 9.0.5 em que rolos de bateria ger
 - **Determinismo:** toda aleatoriedade vem de PRNG com semente explícita (`queda.semente`, `tinta.semente_fase`); nunca `std::random_device` no núcleo.
 - **Tempo do host:** `PositionInfo` uma vez por bloco; campos `Optional` podem faltar (SPEC §3.5).
 
-## Layout alvo (criado na fase 00)
+## Layout (atualizado em 2026-11-07, fim da fase 04; "(fase NN)" = ainda não existe)
 ```
-CMakeLists.txt            cmake/ (CPM.cmake, Validators.cmake)
-src/core/queda/           Molde, Plano, Caos, Agendador, Velocity
-src/core/golpe/           Voz, PoolVozes, Hermite
-src/core/tinta/           BancoOsc, BancoBP, ImageTable, Escrita (Positivo/Entalhe/Substituicao), Veu, Pincel
-src/core/comum/           TriploBuffer, FifoSpsc, Prng, Smoothing
-src/fundicao/             thread de trabalho (constrói Molde/ImageTable/Amostra)
-src/plugin/               CIPHRAProcessor, CIPHRAQProcessor, Editor, Lupa
-tests/                    Catch2; tests/golden/ gerados por reference/*.py; rt_alloc_guard.h
-benchmarks/               pior caso p50/p99/p99,9
+CMakeLists.txt            cmake/ (CPM.cmake; Validators.cmake na fase 06)
+src/core/queda/           Molde, Plano, Caos + PerfilMesa (MESA), Agendador, Transporte, Velocity
+src/core/golpe/           Amostra, Niveis, Hermite, Voz, PoolVozes, Variacao
+src/core/tinta/           Chave, ImageTable, BancoOsc, BancoBP, PassaBaixaTPT, DetectorBanda, EnvelopeColunas,
+                          EscritaPositivo (VÉU/PINCEL), EscritaEntalhe, EscritaSubstituicao, Escrita (tinta.modo)
+src/core/comum/           TriploBuffer, FifoSpsc, Prng (Smoothing na fase 05)
+src/fundicao/             Fundicao (thread de trabalho: Molde/ImageTable/Amostra), ReamostraImagem
+src/plugin/               CIPHRAProcessor (esqueleto); CIPHRAQProcessor, Editor, Lupa (fase 05)
+tests/                    Catch2, um executável por módulo; tests/golden/ gerados por reference/*.py; rt_alloc_guard.h
+tools/render/             ciphra_render (estímulos de escuta, só núcleo)
+tools/escuta/             preparar.py, abx_modelo.html, analisar.py (AC-E1)
+benchmarks/               pior caso p50/p99/p99,9 (fase 06)
 reference/                oráculos Python (NÃO editar sem plano; regenerar golden pelo script)
-tools/CIPHRA-gravura/      (M4)
+tools/CIPHRA-gravura/     (M4)
 ```
 
-## Comandos (válidos após a fase 00)
+## Comandos
 ```bash
 cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo && cmake --build build -j
 ctest --test-dir build --output-on-failure            # T1–T3
-python3 reference/gen_golden.py                       # regenera tests/golden/ (fase 00)
+CC=clang CXX=clang++ cmake -B build-tsan -DCIPHRA_TSAN=ON -DCIPHRA_BUILD_PLUGIN=OFF && cmake --build build-tsan -j && ctest --test-dir build-tsan
+python3 reference/gen_golden.py --check               # compara tests/golden/ pela tolerância (regenerar só dentro de um plano;
+                                                      # restaurar queda_caos_* de HEAD e juntar o MANIFEST no formato canônico)
+./build/tools/render/ciphra_render --saida out/escuta/render   # estímulos de escuta (tools/escuta/README.md)
 ./build/benchmarks/CIPHRA_bench --json out/bench.json  # T5 (fase 06)
 ```
-Ambiente da referência: Python ≥ 3.10, numpy, scipy, matplotlib; ffmpeg para os testes de codec.
+Ambiente da referência: Python ≥ 3.10, numpy, scipy, matplotlib; ffmpeg para os testes de codec; pyloudnorm 0.2.0 só para `tools/escuta`.
 
 ## PAUL
 - Loop obrigatório: `/paul:plan` → `/paul:apply` → `/paul:unify`. Nenhum plano fica sem `SUMMARY.md`.

@@ -91,9 +91,9 @@ A posição é calculada sem acumulação (p = (k − atraso)·r), por isso a sa
 
 ## Limites conhecidos
 
-- **Perda de agudos em pitch-up (granularidade de oitava):** o nível L corta a fonte em fs_a/2^(L+1). Ex.: +12 st a 48 kHz usa o nível 2 (−6 dB em 12 kHz na saída); +30 cents com 48 → 44,1 kHz usa o nível 1 (−6 dB em ~12,2 kHz). Níveis de meia oitava reduziriam isso com mais memória. Pendente de escuta (fase 04).
+- **Perda de agudos em pitch-up (granularidade de oitava):** o nível L corta a fonte em fs_a/2^(L+1). Ex.: +12 st a 48 kHz usa o nível 2 (−6 dB em 12 kHz na saída); +30 cents com 48 → 44,1 kHz usa o nível 1 (−6 dB em ~12,2 kHz). Níveis de meia oitava reduziriam isso com mais memória. Pendente de escuta: item exploratório do AC-E1 (`explora_pitch12.wav`, `docs/escuta/PROTOCOLO-AC-E1.md` §9).
 
 - A troca de Amostra é decidida no início do bloco: o instante exato da troca depende do tamanho de bloco (a saída fora da troca é independente de bloco). Golpes durante a troca (≤ 1 ms + 1 bloco) são descartados.
-- A cauda do passa-baixa é cortada em p ≥ L + 1 (degrau ≤ estado do filtro no fim da amostra; com a amostra de teste, que decai ~60 dB, é desprezível). Amostras sem decaimento no fim precisam de fade na FUNDIÇÃO (fase 04).
+- A cauda do passa-baixa é cortada em p ≥ L + 1 (degrau ≤ estado do filtro no fim da amostra; com a amostra de teste, que decai ~60 dB, é desprezível). Amostras sem decaimento no fim precisam de um fade final. A FUNDIÇÃO (04-05) ainda não o aplica: `[pendente]`, fase 05, junto com a carga de amostras do adaptador.
 - Aliasing da leitura: ver `.paul/phases/03-golpe/03-01-ALIASING.md` (antes e depois dos níveis). Imagens da Hermite com f0 > 10 kHz lido devagar (pitch-down) seguem em ~28–37 dB de SAR.
 - Sem deslocamento de formantes (ADR-005).
