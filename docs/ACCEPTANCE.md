@@ -23,7 +23,7 @@
 - **AC-T7 Meta de pesquisa (gate M4).** ρ₁ ≥ 0,85 com ρ₂ ≤ 0,30 e |ΔE banda| ≤ 3 dB [meta].
 
 ## Escuta (T6, base 17 §1)
-- **AC-E1 Inaudibilidade da tinta (gate M2).** Given pares (portador puro, portador + Substituição padrão) nivelados por loudness, When ≥ 5 ouvintes fazem ABX com ≥ 16 tentativas cada, Then nenhum ouvinte distingue com p < 0,05 (teste binomial unilateral). Resultado negativo não reprova o projeto: aciona ADR para recalibrar B, R ou banda. Protocolo detalhado: **[pendente]** fonte de metodologia ABX/MUSHRA a citar.
+- **AC-E1 Inaudibilidade da tinta (gate M2).** Given pares (portador puro, portador + Substituição padrão) nivelados por loudness, When ≥ 5 ouvintes fazem ABX com ≥ 16 tentativas cada, Then nenhum ouvinte distingue com p < 0,01 (teste binomial unilateral exato; 14/16 acertos; Bonferroni α = 0,05/5) **e** o teste agregado sobre todas as tentativas não rejeita com p < 0,05; o poder contra taxas reais de 0,7 e 0,8 é registrado (ADR-019, 2026-11-07). Resultado negativo não reprova o projeto: aciona ADR para recalibrar B, R ou banda. Protocolo: `docs/escuta/PROTOCOLO-AC-E1.md` (ABX de Clark 1982; condições de ITU-R BS.1116-3; loudness ITU-R BS.1770).
 
 ## Real-time safety e formato
 - **AC-RT1** Zero alocações em `process` em todos os modos (contador de `operator new`, base 17 §4).

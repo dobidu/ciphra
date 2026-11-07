@@ -81,11 +81,21 @@ Conclusão para a ADR-012: a via clap-juce-extensions é **viável** com JUCE 9.
   - `[medido]` exata até polinômios de grau 2 (teste AC-1); o paper não afirma isso em texto.
 - **Confirmação:** musicdsp.org "Hermite interpollation" (entrada de 2002; variantes de L. de Soras e J. McCartney com os mesmos coeficientes). Nenhum código copiado.
 
+## Escuta (plano 04-06), verificado em 2026-11-07
+Pesquisa por subagente (só leitura), conferida nesta sessão pelos identificadores.
+- **ABX:** D. Clark, "High-Resolution Subjective Testing Using a Double-Blind Comparator", *J. Audio Eng. Soc.* 30(5), pp. 330–338, maio 1982 — AES E-Library 3839, https://aes2.org/publications/elibrary-page/?id=3839 — `paga`. **Só resumo lido:** comparador duplo-cego, nivelamento, avaliação estatística. Descrição secundária (A/B/X com troca livre, X fixo por tentativa): Wikipedia "ABX test" (lida), que cita Munson & Gardner (1950) como origem.
+- **Erros tipo 1/2 em testes de escuta:** L. Leventhal, "Type 1 and Type 2 Errors in the Statistical Analysis of Listening Tests", *J. Audio Eng. Soc.* 34(6), pp. 437–453, jun. 1986 — AES E-Library 5265, https://aes2.org/publications/elibrary-page/?id=5265 — `paga`. **Só resumo lido:** com poucas tentativas, o risco de concluir "inaudível" quando há diferença (tipo 2) é alto. Os números de poder da ADR-019 foram calculados por nós (binomial exato), não tirados do paper.
+- **ITU-R BS.1116-3 (02/2015)**, "Methods for the subjective assessment of small impairments in audio systems" — https://www.itu.int/rec/R-REC-BS.1116 — `aberta`, **lida na íntegra**. Método próprio = triplo estímulo com referência oculta (não ABX); usado para condições: ouvintes especialistas e triagem (§3), treino (§4.1, Anexo 3), troca ~40 ms sem clique (§4.2), sessões de 20–30 min com 10–15 tentativas (Anexo 1), fones com equalização difusa e nível casado (§7.3, §8.4.2), nível fixo depois do ajuste por consenso (§6), ruído de fundo ≤ NR 10–15 (§8.3.4.2).
+- **ITU-R BS.1534-3 (10/2015)**, MUSHRA — https://www.itu.int/rec/R-REC-BS.1534 — `aberta`, lida em parte (preâmbulo e introdução): para qualidade intermediária; não serve a diferença quase transparente (nosso caso).
+- **ITU-R BS.1770-5 (11/2023)**, "Algorithms to measure audio programme loudness and true-peak audio level" — https://www.itu.int/rec/R-REC-BS.1770 — `aberta`, **não lida na íntegra**. **EBU R 128 v5.0 (2023)** — https://tech.ebu.ch/publications/r128 — `aberta`, não lida (tolerâncias não confirmadas).
+- **pyloudnorm** 0.2.0 (MIT), https://github.com/csteinmetz1/pyloudnorm; C. J. Steinmetz, J. D. Reiss, "pyloudnorm: A simple yet flexible loudness meter in Python", 150th AES Convention, 2021, Paper 10483. Implementa **BS.1770-4** (não -5): `[pendente]` confirmar que a ponderação K e o gating não mudaram na -5. Licença MIT compatível com GPLv3 (ADR-001); usado só nas ferramentas de escuta (`tools/escuta`), fora do plugin.
+
 ## Pendentes de leitura (não citar como fato até ler)
 - M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.
 - ISO/IEC 11172-3, anexo de modelos psicoacústicos — `paga`; necessário se o VÉU virar modelo de mascaramento real.
-- Metodologia ABX/MUSHRA (ITU-R BS.1534 para MUSHRA) — `aberta` (ITU).
+- Clark 1982 e Leventhal 1986, textos integrais (ver "Escuta" acima) — `paga`.
+- ITU-R BS.1770-5 e EBU R 128 v5, textos integrais — `aberta`.
 - Licenças de Eigen (MPL-2.0), pocketfft, LTFAT/PHASERET.
 
 ## Base de conhecimento do projeto (usada)
