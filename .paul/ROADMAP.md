@@ -13,13 +13,13 @@ Progresso: 3 de 3 fases concluídas [██████████] 100% — **
 **Gate M1.** Todos os ACs acima verdes em Linux e macOS; relatório `rt-safety-reviewer` sem S1/S2 nos dois núcleos. **Estado (2026-11-06):** critérios cumpridos (checklist em `phases/02-tinta/02-02-RT-REPORT.md`, CI run 42167507080); **aprovado pelo Carlos em 2026-11-06**, com a issue 00-01 C2 fechada sem ADR.
 
 ## M2 — Fusão
-Progresso: 1 de 2 fases [█████░░░░░] 50% (fase 03 ✅) — em andamento
+Progresso: 2 de 2 fases [██████████] 100% (fases 03 e 04 ✅) — **gate M2 pendente da escuta (AC-E1)**
 | Fase | Nome | Entrega | ACs |
 |---|---|---|---|
 | 03 | golpe ✅ concluída em 2026-11-06 (3/3 planos; evidência só local, CI parado) | Pool de 32 vozes, Hermite, variação por golpe, Peso, auditoria de aliasing da leitura | AC-RT1, relatório `aliasing-auditor` |
-| 04 | acoplamentos 🔵 em andamento (04-01 a 04-05 ✓; 5 de 6 planos; AC-T4, AC-Q5, AC-Q6 verdes; RT da fase aprovada com S3) | Banco BP (SVF TPT double), Entalhe, Substituição, VÉU, PINCEL, FUNDIÇÃO com Caos e MESA | AC-Q5, Q6, T4, T6, RT4 |
+| 04 | acoplamentos ✅ concluída em 2026-11-07 (6/6 planos; evidência só local, CI parado) | Banco BP (SVF TPT double), Entalhe, Substituição, VÉU, PINCEL, FUNDIÇÃO com Caos e MESA | AC-Q5, Q6, T4, T6, RT4 |
 
-**Gate M2.** AC-T4 verde e AC-E1 executado (resultado registrado, ADR se negativo).
+**Gate M2.** AC-T4 verde e AC-E1 executado (resultado registrado, ADR se negativo). **Estado (2026-11-07):** AC-T4 ✓ no C++ (ρ₁ 0,8096, ρ₂ 0,3691); revisão RT da fase 04 aprovada com S3 (`phases/04-acoplamentos/04-05-RT-REPORT.md`); AC-E1 com kit pronto (ADR-019, `docs/escuta/`, `tools/escuta/`) e **escuta com ≥ 5 ouvintes pendente** (Carlos). M3 só começa com o gate aprovado.
 
 ## M3 — Plugin publicável
 | Fase | Nome | Entrega | ACs |
