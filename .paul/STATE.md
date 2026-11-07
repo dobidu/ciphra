@@ -1,24 +1,24 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-07 (UNIFY do 04-05: FUNDIÇÃO e revisão RT da fase 04, aprovada com S3; CI do GitHub parado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-07 (APPLY do 04-06: ADR-019, protocolo e kit de escuta do AC-E1; CI do GitHub parado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
 
 ## Posição no loop
 - Milestone: **M2** · Fase: **04-acoplamentos** (2 de 2 no M2) · Planos: 04-01 (banco BP SVF TPT, Entalhe, AC-RT4) → 04-02 (Substituição, AC-T4, AC-T6) → 04-03 (VÉU, PINCEL, troca de modo) → 04-04 (Caos + MESA, AC-Q5, Q6) → 04-05 (FUNDIÇÃO, RT da fase) → 04-06 (preparo do AC-E1; divisão revista no PLAN do 04-05).
-- Loop 04-06: `PLAN ✓ → APPLY ○ → UNIFY ○` (ADR-019, protocolo ABX, render, nivelamento, página ABX, análise). 04-01 a 04-05 ✓. 04-01 a 04-04 ✓ (SUMMARYs em `phases/04-acoplamentos/`; evidência só local). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
+- Loop 04-06: `PLAN ✓ → APPLY ✓ → UNIFY ○` (APPLY-LOG em `phases/04-acoplamentos/04-06-APPLY-LOG.md`; Linux 116/116, TSan local 116/116). 04-01 a 04-05 ✓ (SUMMARYs em `phases/04-acoplamentos/`; evidência só local). M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
 - Progresso: M2 [█████████░] 92% (fase 03 completa; fase 04: 5/6 planos; AC-T4, AC-Q5, AC-Q6 verdes; RT da fase aprovada com S3)
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: revisar e aprovar `.paul/phases/04-acoplamentos/04-06-PLAN.md`, depois `/paul:apply`; destravar o CI (Carlos: Settings → Billing → Actions)
+- Próxima ação única: `/paul:unify .paul/phases/04-acoplamentos/04-06-PLAN.md` (último plano: transição da fase 04); destravar o CI (Carlos: Settings → Billing → Actions)
 
 ## Git
 - Último commit da fase: `d80aa3a` feat(03-golpe) em `main` (fast-forward de `paul/03-03`, sem CI). Branches `paul/03-01`, `paul/03-02` e `paul/03-03` mantidos no remoto.
 - Fases anteriores: `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Retomar por: `phases/04-acoplamentos/04-06-PLAN.md`.
+- Retomar por: `phases/04-acoplamentos/04-06-APPLY-LOG.md`.
 - Branch atual: `paul/04-06` (a partir de `paul/04-05`).
 
 ## Métricas
@@ -66,7 +66,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-06: VÉU causal (butter(4, banda) + LP δ/4; RMS_tinta global analítico na ImageTable); PINCEL = (1 − p)·E_lento(0,1 Hz) + p·E_rápido(δ/4), só no Positivo; troca de modo por crossfade de 50 ms com banco BP compartilhado e aquecido entre Entalhe e Substituição (Carlos, PLAN do 04-03) | 04-03 | ADR-018 no APPLY; [medido] VÉU causal p = 1 a ≤ 0,04 da SPEC §4.5 |
 | 2026-11-06: AC-Q6 "≥ 5 golpes" vale nas sementes do golden; sem ADR de parada (Carlos, UNIFY do 04-04) | 04-04 | Golpes curtos em sementes quaisquer são físicos (1/200 com β = 0,5) |
 | 2026-11-07: FUNDIÇÃO com FIFO coalescer + bombear() por bloco e espera máxima de 200 ms além do debounce de 50 ms [recomendação] | 04-05 | Adaptador (fase 05) chama bombear() por bloco (RT-17) |
-| 2026-11-07: AC-E1 por ADR-019 (Carlos): binomial por ouvinte a α = 0,01 (14/16, Bonferroni) + agregado de 80 a 0,05; poder registrado. Antes: 12/16 por ouvinte dava ~17,8 % de falso-reprova com 5 ouvintes | 04-06 | ACCEPTANCE AC-E1 muda pela ADR |
+| 2026-11-07: AC-E1 por ADR-019 (Carlos): binomial por ouvinte a α = 0,01 (14/16, Bonferroni) + agregado de 80 a 0,05 (48/80). Falsa reprovação: 17,8 % → 5,3 % (exato; o ~1 % citado no PLAN era só a parte por ouvinte) | 04-06 | ACCEPTANCE AC-E1 muda pela ADR |
 | 2026-11-07: escuta por página ABX local (HTML autocontido, Web Audio, JSON) (Carlos) | 04-06 | tools/escuta |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
@@ -91,7 +91,9 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | Licenças Eigen, pocketfft, LTFAT/PHASERET | 07 |
 | ✓ Fases de Schroeder: fórmula por fontes secundárias (FONTES); texto integral de Schroeder 1970 não lido (paywall). ADR-014 mantida | 02 |
 | ✓ ρ₂ com fases de Schroeder sob portador: 0,369 contra 0,442 (−0,073), ρ₁ igual (04-02) → ADR-017 aceita; implementar no 04-03 | 04 |
-| Protocolo ABX (fonte): fontes verificadas no PLAN do 04-06 (BS.1116-3 lida; Clark 1982 e Leventhal 1986 só resumo); protocolo no APPLY | 04 |
+| ✓ Protocolo ABX (fonte): `docs/escuta/PROTOCOLO-AC-E1.md` (BS.1116-3 lida; Clark 1982 e Leventhal 1986 só resumo) | 04 |
+| Página ABX: reprodução real no navegador e WAV 24 bits no Safari não verificados; testar no equipamento antes da sessão | gate M2 |
+| AC-E1: escuta com ≥ 5 ouvintes (Carlos: recrutamento, local, fones, data) e registro do resultado | gate M2 |
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
 | Nota MIDI dos golpes de gatilho Transporte (`NOTA_TRANSPORTE = 36` provisória) e BPM sem host (120) — lacunas da SPEC §3.5 | 05 |
 | RT-05 (note-ons > 64/bloco sem contador), RT-06 (setParametros/ligarMoldes só no audio thread/prepare), RT-02 no adaptador | 05 |
