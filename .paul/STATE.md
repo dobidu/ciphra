@@ -14,12 +14,12 @@
 - Próxima ação única (Carlos): executar a escuta AC-E1 conforme `tools/escuta/README.md` (testar a página no equipamento, ≥ 5 ouvintes × 16 tentativas, `analisar.py`) e registrar o veredito do gate M2; depois `/paul:plan` da fase 05; destravar o CI (Carlos: Settings → Billing → Actions)
 
 ## Git
-- Último commit da fase: `d80aa3a` feat(03-golpe) em `main` (fast-forward de `paul/03-03`, sem CI). Branches `paul/03-01`, `paul/03-02` e `paul/03-03` mantidos no remoto.
-- Fases anteriores: `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
+- Último commit da fase: feat(04-acoplamentos) em `main` (fast-forward de `paul/04-06`, que contém `paul/04-01` a `paul/04-05`; sem CI). Branches `paul/04-01` a `paul/04-06` mantidos no remoto.
+- Fases anteriores: `d80aa3a` feat(03-golpe), `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
 - Retomar por: `phases/04-acoplamentos/04-06-SUMMARY.md` e `.paul/ROADMAP.md` (gate M2).
-- Branch atual: `paul/04-06` (a partir de `paul/04-05`).
+- Branch atual: `main` (fase 04 integrada).
 
 ## Métricas
 | Plano | Duração | Tarefas |
