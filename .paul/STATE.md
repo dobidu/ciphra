@@ -18,11 +18,11 @@
 - Fases anteriores: `d80aa3a` feat(03-golpe), `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Última sessão: 2026-11-07 — pausa para troca de máquina, sem loop aberto (fase 04 fechada, documentação revista).
+- Última sessão: 2026-11-13 — retomada na máquina nova; ambiente refeito: Linux 116/116, `gen_golden.py --check` 38 arquivos e 0 divergências, `analisar.py --autoteste` ok; render da escuta idêntico bit a bit ao anterior; páginas `abx_o1`…`abx_o5` geradas (sementes 101…505, resíduo 0,0000 LU, escala +2,85 dB).
 - Parou em: gate M2 aguardando a escuta AC-E1 (ação humana) e o desbloqueio do CI.
-- Próxima ação: com os JSON da escuta, `tools/escuta/analisar.py` → registrar o gate M2; aprovado → `/paul:plan` da fase 05.
-- Arquivo de retomada: `.paul/HANDOFF-2026-11-07.md`.
-- Contexto: o venv Python e `out/` não vão com o git (recriar; ver o handoff); golden: restaurar `queda_caos_seed*` de HEAD ao regenerar; página ABX sem teste real no navegador.
+- Próxima ação: com os JSON da escuta em `out/escuta/resultados/`, `tools/escuta/analisar.py` → registrar o gate M2; aprovado → `/paul:plan` da fase 05.
+- Arquivo de retomada: nenhum (handoff de 2026-11-07 consumido em `.paul/handoffs/archive/`).
+- Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0); `out/` fora do git; golden: restaurar `queda_caos_seed*` de HEAD ao regenerar; página ABX sem teste real no navegador.
 - Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
 
 ## Métricas
