@@ -3,7 +3,7 @@
 **Atualizado.** 2026-11-30 (replanejamento pela ADR-020: beta fechado sem avaliação por terceiros; gate M2 por AC-E1a + AC-E1b; plano 04-07 aberto; M3 = beta fechado; M5 = release público com o AC-E1); antes 2026-11-13 (retomada na máquina nova), 2026-11-07 (fase 04 concluída).
 
 ## Posição no loop
-- Milestone: **M2** · Fase: **04-acoplamentos**, reaberta para o plano **04-07** (Margem de mascaramento, AC-E1a; escuta cega do Carlos, AC-E1b), pela ADR-020. Loop do 04-07: `PLAN ○ → APPLY ○ → UNIFY ○`.
+- Milestone: **M2** · Fase: **04-acoplamentos**, reaberta para o plano **04-07** (Margem de mascaramento, AC-E1a; escuta cega do Carlos, AC-E1b), pela ADR-020. Loop do 04-07: `PLAN ✓ → APPLY ○ → UNIFY ○` (plano criado, aguardando aprovação).
 - Fase 04 (acoplamentos) ✅ concluída em 2026-11-07: 04-01 a 04-06 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/04-acoplamentos/04-0{1..6}-SUMMARY.md`; revisão RT da fase em `phases/04-acoplamentos/04-05-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 116/116, TSan local 116/116): CI parado. M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
 - Progresso: M2 — fases 03 ✅ e 04 (04-01 a 04-06 ✅, 04-07 a fazer). **Gate M2 (ADR-020):** AC-T4 ✓; AC-E1a e AC-E1b pendentes. O AC-E1 com ≥ 5 ouvintes foi para o gate M5 (beta testers). M3 (fase 05, beta fechado) só começa com o gate aprovado.
@@ -11,7 +11,7 @@
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: `/paul:plan` do 04-07 (pesquisa do modelo de mascaramento por subagente antes do PLAN; limiar com fonte). Carlos em paralelo: destravar o CI (Settings → Billing → Actions).
+- Próxima ação única: aprovar e rodar `/paul:apply .paul/phases/04-acoplamentos/04-07-PLAN.md`. Carlos em paralelo: destravar o CI (Settings → Billing → Actions).
 
 ## Git
 - Último commit da fase: feat(04-acoplamentos) em `main` (fast-forward de `paul/04-06`, que contém `paul/04-01` a `paul/04-05`; sem CI). Branches `paul/04-01` a `paul/04-06` mantidos no remoto.
@@ -19,9 +19,9 @@
 
 ## Continuidade
 - Última sessão: 2026-11-30 — replanejamento (ADR-020): sem ouvintes nem parceiros até o beta; ROADMAP, ACCEPTANCE (AC-E1a/E1b, AC-L1–L3, AC-F3), VOCABULARIO v1.1 e PROJECT (R12–R14) atualizados. Antes, 2026-11-13: ambiente refeito na máquina nova (116/116, golden 38 sem divergência, páginas ABX o1–o5 e teste).
-- Parou em: plano 04-07 a planejar.
-- Próxima ação: `/paul:plan` do 04-07.
-- Arquivo de retomada: nenhum (handoff de 2026-11-07 consumido em `.paul/handoffs/archive/`).
+- Parou em: plano 04-07 criado (branch `paul/04-07`).
+- Próxima ação: aprovar o PLAN e `/paul:apply .paul/phases/04-acoplamentos/04-07-PLAN.md`.
+- Arquivo de retomada: `.paul/phases/04-acoplamentos/04-07-PLAN.md`.
 - Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0); `out/` fora do git; golden: restaurar `queda_caos_seed*` de HEAD ao regenerar; página ABX sem teste real no navegador.
 - Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
 
@@ -74,6 +74,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-07: AC-E1 por ADR-019 (Carlos): binomial por ouvinte a α = 0,01 (14/16, Bonferroni) + agregado de 80 a 0,05 (48/80). Falsa reprovação: 17,8 % → 5,3 % (exato; o ~1 % citado no PLAN era só a parte por ouvinte) | 04-06 | ACCEPTANCE AC-E1 muda pela ADR |
 | 2026-11-07: escuta por página ABX local (HTML autocontido, Web Audio, JSON) (Carlos) | 04-06 | tools/escuta |
 | 2026-11-30: ADR-020 (Carlos): beta fechado por convite sem avaliação por terceiros; gate M2 = AC-T4 + AC-E1a (Margem de mascaramento) + AC-E1b (escuta cega do Carlos, informativa); AC-E1 com ≥ 5 ouvintes → gate M5 (release público); sem notarização no beta (sem conta Apple Developer); funções do beta: LUPA sobre arquivo, PNG da LUPA, medidor ao vivo, presets | replanejamento | Plano 04-07; M3 renomeado; M5 novo; VOCABULARIO v1.1 |
+| 2026-11-30: PLAN do 04-07 (Carlos): só oráculo Python (C++ na fase 05); NMR do PEAQ básico (Kabal 2003) com variantes M (magnitude) e C (complexa); AC-E1a = 0 quadros com NMR > 1,5 dB na pior variante (único limiar com fonte, Kabal eq. 118), fixado antes de medir; calibração 92 dB SPL ±10 dB; controles negativo e positivo; escuta cega como checkpoint no fim do APPLY | 04-07 | Emenda da ADR-020 no APPLY |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
 ## Decisões pendentes (Carlos)
@@ -100,7 +101,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | ✓ Protocolo ABX (fonte): `docs/escuta/PROTOCOLO-AC-E1.md` (BS.1116-3 lida; Clark 1982 e Leventhal 1986 só resumo) | 04 |
 | Página ABX: reprodução real no navegador não verificada; testar no equipamento antes da escuta cega do Carlos (AC-E1b) | 04-07 |
 | AC-E1: escuta com ≥ 5 beta testers e registro do resultado (ADR-020) | gate M5 |
-| AC-E1a: modelo de mascaramento (candidatos: modelo psicoacústico 1 da ISO/IEC 11172-3, PEAQ da ITU-R BS.1387), implementação, licença e limiar — nada verificado ainda | 04-07 |
+| AC-E1a: modelo = NMR do PEAQ básico (Kabal 2003, lido); GstPEAQ LGPL-2+ para validação cruzada; limiar fixado no PLAN (0 quadros > 1,5 dB); medir no APPLY | 04-07 |
 | DAWs disponíveis no Mac e no Windows do Carlos para o AC-Q7 em ≥ 3 hosts reais | 06 |
 | AC-L2: arquivo com fs ≠ 48 kHz — recusa ou reamostragem | 05 |
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
