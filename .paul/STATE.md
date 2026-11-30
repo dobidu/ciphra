@@ -1,26 +1,26 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-07 (fase 04 concluída e transição; documentação revista: README completo, USAGE v0.2, SPEC, PARAMS, CLAUDE.md, READMEs dos módulos; gate M2 pendente da escuta AC-E1; CI do GitHub parado); antes 2026-11-04 (planejamento no Projeto Claude "Fábrica de Plugins de Áudio").
+**Atualizado.** 2026-11-30 (replanejamento pela ADR-020: beta fechado sem avaliação por terceiros; gate M2 por AC-E1a + AC-E1b; plano 04-07 aberto; M3 = beta fechado; M5 = release público com o AC-E1); antes 2026-11-13 (retomada na máquina nova), 2026-11-07 (fase 04 concluída).
 
 ## Posição no loop
-- Milestone: **M2** · Fase: **04-acoplamentos** (2 de 2 no M2) · Planos: 04-01 (banco BP SVF TPT, Entalhe, AC-RT4) → 04-02 (Substituição, AC-T4, AC-T6) → 04-03 (VÉU, PINCEL, troca de modo) → 04-04 (Caos + MESA, AC-Q5, Q6) → 04-05 (FUNDIÇÃO, RT da fase) → 04-06 (preparo do AC-E1; divisão revista no PLAN do 04-05).
+- Milestone: **M2** · Fase: **04-acoplamentos**, reaberta para o plano **04-07** (Margem de mascaramento, AC-E1a; escuta cega do Carlos, AC-E1b), pela ADR-020. Loop do 04-07: `PLAN ○ → APPLY ○ → UNIFY ○`.
 - Fase 04 (acoplamentos) ✅ concluída em 2026-11-07: 04-01 a 04-06 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/04-acoplamentos/04-0{1..6}-SUMMARY.md`; revisão RT da fase em `phases/04-acoplamentos/04-05-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 116/116, TSan local 116/116): CI parado. M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
-- Progresso: M2 [██████████] 100% das fases (03 e 04 ✅). **Gate M2:** AC-T4 ✓; RT da fase 04 aprovada com S3; **AC-E1 pendente** (kit pronto: ADR-019, `docs/escuta/PROTOCOLO-AC-E1.md`, `tools/escuta/`). M3 (fase 05) só começa com o gate aprovado.
+- Progresso: M2 — fases 03 ✅ e 04 (04-01 a 04-06 ✅, 04-07 a fazer). **Gate M2 (ADR-020):** AC-T4 ✓; AC-E1a e AC-E1b pendentes. O AC-E1 com ≥ 5 ouvintes foi para o gate M5 (beta testers). M3 (fase 05, beta fechado) só começa com o gate aprovado.
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única (Carlos): executar a escuta AC-E1 conforme `tools/escuta/README.md` (testar a página no equipamento, ≥ 5 ouvintes × 16 tentativas, `analisar.py`) e registrar o veredito do gate M2; depois `/paul:plan` da fase 05; destravar o CI (Carlos: Settings → Billing → Actions)
+- Próxima ação única: `/paul:plan` do 04-07 (pesquisa do modelo de mascaramento por subagente antes do PLAN; limiar com fonte). Carlos em paralelo: destravar o CI (Settings → Billing → Actions).
 
 ## Git
 - Último commit da fase: feat(04-acoplamentos) em `main` (fast-forward de `paul/04-06`, que contém `paul/04-01` a `paul/04-05`; sem CI). Branches `paul/04-01` a `paul/04-06` mantidos no remoto.
 - Fases anteriores: `d80aa3a` feat(03-golpe), `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Última sessão: 2026-11-13 — retomada na máquina nova; ambiente refeito: Linux 116/116, `gen_golden.py --check` 38 arquivos e 0 divergências, `analisar.py --autoteste` ok; render da escuta idêntico bit a bit ao anterior; páginas `abx_o1`…`abx_o5` geradas (sementes 101…505, resíduo 0,0000 LU, escala +2,85 dB).
-- Parou em: gate M2 aguardando a escuta AC-E1 (ação humana) e o desbloqueio do CI.
-- Próxima ação: com os JSON da escuta em `out/escuta/resultados/`, `tools/escuta/analisar.py` → registrar o gate M2; aprovado → `/paul:plan` da fase 05.
+- Última sessão: 2026-11-30 — replanejamento (ADR-020): sem ouvintes nem parceiros até o beta; ROADMAP, ACCEPTANCE (AC-E1a/E1b, AC-L1–L3, AC-F3), VOCABULARIO v1.1 e PROJECT (R12–R14) atualizados. Antes, 2026-11-13: ambiente refeito na máquina nova (116/116, golden 38 sem divergência, páginas ABX o1–o5 e teste).
+- Parou em: plano 04-07 a planejar.
+- Próxima ação: `/paul:plan` do 04-07.
 - Arquivo de retomada: nenhum (handoff de 2026-11-07 consumido em `.paul/handoffs/archive/`).
 - Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0); `out/` fora do git; golden: restaurar `queda_caos_seed*` de HEAD ao regenerar; página ABX sem teste real no navegador.
 - Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
@@ -45,7 +45,7 @@
 | 04-06 | ~2h | 3/3 (ADR-019; número de falsa reprovação corrigido no APPLY; reprodução real da página não verificada; CI não rodou) |
 
 ## Decisões acumuladas
-Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019.
+Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020.
 
 | Decisão | Fase | Impacto |
 |---|---|---|
@@ -73,12 +73,13 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-07: FUNDIÇÃO com FIFO coalescer + bombear() por bloco e espera máxima de 200 ms além do debounce de 50 ms [recomendação] | 04-05 | Adaptador (fase 05) chama bombear() por bloco (RT-17) |
 | 2026-11-07: AC-E1 por ADR-019 (Carlos): binomial por ouvinte a α = 0,01 (14/16, Bonferroni) + agregado de 80 a 0,05 (48/80). Falsa reprovação: 17,8 % → 5,3 % (exato; o ~1 % citado no PLAN era só a parte por ouvinte) | 04-06 | ACCEPTANCE AC-E1 muda pela ADR |
 | 2026-11-07: escuta por página ABX local (HTML autocontido, Web Audio, JSON) (Carlos) | 04-06 | tools/escuta |
+| 2026-11-30: ADR-020 (Carlos): beta fechado por convite sem avaliação por terceiros; gate M2 = AC-T4 + AC-E1a (Margem de mascaramento) + AC-E1b (escuta cega do Carlos, informativa); AC-E1 com ≥ 5 ouvintes → gate M5 (release público); sem notarização no beta (sem conta Apple Developer); funções do beta: LUPA sobre arquivo, PNG da LUPA, medidor ao vivo, presets | replanejamento | Plano 04-07; M3 renomeado; M5 novo; VOCABULARIO v1.1 |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
 ## Decisões pendentes (Carlos)
 - Direção de UI padrão: A (Caderno) / B (Fósforo) / ambas como tema — `docs/ui/README.md`.
 - ADR-007 objetivo da GRAVURA.
-- Busca formal de marca CIPHRA (USPTO/EUIPO/INPI) antes do release público.
+- Busca formal de marca CIPHRA (USPTO/EUIPO/INPI) antes do release público (gate M5, ADR-020).
 
 ## Bloqueios
 - **CI do GitHub Actions em `startup_failure` desde 2026-11-06 (`b4db33c`)**, em qualquer ref e com o workflow sem mudança. Hipótese: limite de minutos/gasto da conta (não verificado; a API de billing pede o escopo `user`). Até resolver, macOS e o TSan do CI ficam sem evidência para a fase 03 inteira (TSan local 80/80); o `main` recebeu a fase 03 sem CI.
@@ -97,8 +98,11 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | ✓ Fases de Schroeder: fórmula por fontes secundárias (FONTES); texto integral de Schroeder 1970 não lido (paywall). ADR-014 mantida | 02 |
 | ✓ ρ₂ com fases de Schroeder sob portador: 0,369 contra 0,442 (−0,073), ρ₁ igual (04-02) → ADR-017 aceita; implementar no 04-03 | 04 |
 | ✓ Protocolo ABX (fonte): `docs/escuta/PROTOCOLO-AC-E1.md` (BS.1116-3 lida; Clark 1982 e Leventhal 1986 só resumo) | 04 |
-| Página ABX: reprodução real no navegador e WAV 24 bits no Safari não verificados; testar no equipamento antes da sessão | gate M2 |
-| AC-E1: escuta com ≥ 5 ouvintes (Carlos: recrutamento, local, fones, data) e registro do resultado | gate M2 |
+| Página ABX: reprodução real no navegador não verificada; testar no equipamento antes da escuta cega do Carlos (AC-E1b) | 04-07 |
+| AC-E1: escuta com ≥ 5 beta testers e registro do resultado (ADR-020) | gate M5 |
+| AC-E1a: modelo de mascaramento (candidatos: modelo psicoacústico 1 da ISO/IEC 11172-3, PEAQ da ITU-R BS.1387), implementação, licença e limiar — nada verificado ainda | 04-07 |
+| DAWs disponíveis no Mac e no Windows do Carlos para o AC-Q7 em ≥ 3 hosts reais | 06 |
+| AC-L2: arquivo com fs ≠ 48 kHz — recusa ou reamostragem | 05 |
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
 | Nota MIDI dos golpes de gatilho Transporte (`NOTA_TRANSPORTE = 36` provisória) e BPM sem host (120) — lacunas da SPEC §3.5 | 05 |
 | RT-05 (note-ons > 64/bloco sem contador), RT-06 (setParametros/ligarMoldes só no audio thread/prepare), RT-02 no adaptador | 05 |
@@ -108,12 +112,12 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | RT-16 (setters da tinta::Escrita no audio thread, como RT-07/RT-14) | 05 |
 | RT-17 (Fundicao::pedir*/bombear: produtor único = audio thread; bombear() uma vez por bloco no adaptador) | 05 |
 | Espera máxima de 200 ms da FUNDIÇÃO sob mudança contínua [recomendação] | 05 |
-| E_lento do PINCEL em 0,1 Hz [recomendação] e partida fria Positivo → BP (~200 ms até −45 dB): escuta no AC-E1 | 04-05 |
+| E_lento do PINCEL em 0,1 Hz [recomendação] e partida fria Positivo → BP (~200 ms até −45 dB): escuta exploratória do Carlos no 04-07 | 04-07 |
 | Substituição com realimentação externa diverge (04-02 C1): teto de Ē relativo à energia de entrada na banda (decidido pelo Carlos); fonte ou medição no plano | 05 |
 | Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
 | ✓ Fonte da Hermite de 4 pontos: Niemitalo 2001 §6.4, lida (FONTES) | 03 |
 | ✓ Lacunas da SPEC §3.6 fechadas pela ADR-016 (Carlos, 2026-11-06) | 03 |
-| Perda de agudos em pitch-up pelos níveis de oitava (+12 st: −6 dB em 12 kHz): escuta exploratória do AC-E1 (`explora_pitch12.wav`); meia oitava se incomodar | gate M2 |
+| Perda de agudos em pitch-up pelos níveis de oitava (+12 st: −6 dB em 12 kHz): escuta exploratória do Carlos no 04-07 (`explora_pitch12.wav`); meia oitava se incomodar | 04-07 |
 | Fade final da Amostra sem decaimento (README-Golpe): a FUNDIÇÃO ainda não aplica | 05 |
 | ✓ Molde Caos ordenado por t: moldeCaos produz t crescente (AC-Q6); FUNDIÇÃO publica direto (04-05) | 04 |
 

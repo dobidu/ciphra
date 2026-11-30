@@ -13,21 +13,21 @@ Progresso: 3 de 3 fases concluídas [██████████] 100% — **
 **Gate M1.** Todos os ACs acima verdes em Linux e macOS; relatório `rt-safety-reviewer` sem S1/S2 nos dois núcleos. **Estado (2026-11-06):** critérios cumpridos (checklist em `phases/02-tinta/02-02-RT-REPORT.md`, CI run 42167507080); **aprovado pelo Carlos em 2026-11-06**, com a issue 00-01 C2 fechada sem ADR.
 
 ## M2 — Fusão
-Progresso: 2 de 2 fases [██████████] 100% (fases 03 e 04 ✅) — **gate M2 pendente da escuta (AC-E1)**
+Progresso: fases 03 ✅ e 04 reaberta para o plano 04-07 (ADR-020) — **gate M2 pendente de AC-E1a e AC-E1b**
 | Fase | Nome | Entrega | ACs |
 |---|---|---|---|
 | 03 | golpe ✅ concluída em 2026-11-06 (3/3 planos; evidência só local, CI parado) | Pool de 32 vozes, Hermite, variação por golpe, Peso, auditoria de aliasing da leitura | AC-RT1, relatório `aliasing-auditor` |
-| 04 | acoplamentos ✅ concluída em 2026-11-07 (6/6 planos; evidência só local, CI parado) | Banco BP (SVF TPT double), Entalhe, Substituição, VÉU, PINCEL, FUNDIÇÃO com Caos e MESA | AC-Q5, Q6, T4, T6, RT4 |
+| 04 | acoplamentos (04-01 a 04-06 ✅ em 2026-11-07; **04-07 aberto pela ADR-020**) | Banco BP (SVF TPT double), Entalhe, Substituição, VÉU, PINCEL, FUNDIÇÃO com Caos e MESA; **04-07:** pesquisa e escolha do modelo de mascaramento, `margem_mascaramento` no núcleo (fora do audio thread) e na referência, limiar com fonte, escuta cega do Carlos | AC-Q5, Q6, T4, T6, RT4; **AC-E1a, E1b** |
 
-**Gate M2.** AC-T4 verde e AC-E1 executado (resultado registrado, ADR se negativo). **Estado (2026-11-07):** AC-T4 ✓ no C++ (ρ₁ 0,8096, ρ₂ 0,3691); revisão RT da fase 04 aprovada com S3 (`phases/04-acoplamentos/04-05-RT-REPORT.md`); AC-E1 com kit pronto (ADR-019, `docs/escuta/`, `tools/escuta/`) e **escuta com ≥ 5 ouvintes pendente** (Carlos). M3 só começa com o gate aprovado.
+**Gate M2 (revisto pela ADR-020, 2026-11-30).** AC-T4 verde (✓ ρ₁ 0,8096, ρ₂ 0,3691); AC-E1a verde; AC-E1b executado e registrado (detecção ≥ 14/16 → ADR de recalibração). O AC-E1 com ≥ 5 ouvintes saiu do M2 e foi para o gate M5. Revisão RT da fase 04 aprovada com S3 (`phases/04-acoplamentos/04-05-RT-REPORT.md`; refazer para o que o 04-07 adicionar). M3 só começa com o gate aprovado.
 
-## M3 — Plugin publicável
+## M3 — Beta fechado (por convite; ADR-020)
 | Fase | Nome | Entrega | ACs |
 |---|---|---|---|
-| 05 | plugin | Adaptador JUCE (APVTS com IDs de `PARAMS.md`), estado versionado, sidechain, CIPHRA e CIPHRA-Q, UI com LUPA conforme `docs/ui/` (E1–E7, estados, F4/F5) | AC-F2, R6 |
-| 06 | qualidade | `plugin-test-harness` completo: pluginval 10, auval, VST3 validator, clap-validator, benchmark p99,9, CI com codesign/notarização, `TESTING.md`, `USAGE.md` | AC-F1, P1, RT2, RT3 |
+| 05 | plugin | Adaptador JUCE (APVTS com IDs de `PARAMS.md`), estado versionado, sidechain, CIPHRA e CIPHRA-Q, UI conforme `docs/ui/` (E1–E7, estados, F4/F5; direção A/B decidida antes do PLAN) com LUPA; **funções do beta:** exportação PNG da LUPA, LUPA sobre arquivo, medidor ao vivo (ρ₁, ρ₂, Margem), presets de fábrica | AC-F2, F3, L1, L2, L3, R6 |
+| 06 | qualidade | `plugin-test-harness`: pluginval 10, auval (Mac do Carlos), VST3 validator, clap-validator, benchmark p99,9, AC-T6 normativo, roteiro de AC-Q7 em ≥ 3 hosts (Mac/Windows do Carlos), builds do beta (macOS com assinatura ad hoc, sem notarização), `TESTING.md`, `USAGE.md`, kit de escuta para os testers | AC-F1, P1, RT2, RT3, T6, Q7 (hosts reais) |
 
-**Gate M3.** AC-F1 e AC-P1 verdes; release candidate assinado.
+**Gate M3.** AC-F1, AC-F3, AC-L1–L3, AC-P1 verdes; AC-Q7 em ≥ 3 hosts reais pelo Carlos; builds do beta para macOS e Windows (Linux opcional) com instruções de instalação. Sem terceiros: evidência por testes, validadores e uso do Carlos.
 
 ## M4 — Pesquisa
 | Fase | Nome | Entrega | ACs |
@@ -35,3 +35,12 @@ Progresso: 2 de 2 fases [██████████] 100% (fases 03 e 04 ✅
 | 07 | gravura | CLI `ciphra-gravura` (LBFGS++), protótipo PyTorch para validar gradiente, estudo de N1 = 32768 e imagens binárias | AC-T7 |
 
 **Gate M4.** AC-T7 atingido ou ADR com o limite empírico encontrado (resultado publicável em DAFx/ICMC/WebMedia-arte).
+
+## M5 — Release público (depois do beta; ADR-020)
+| Item | Entrega | ACs |
+|---|---|---|
+| Escuta | AC-E1 com ≥ 5 beta testers (página ABX offline, JSON por tester, `analisar.py`) | AC-E1 |
+| Distribuição | Notarização macOS (conta Apple Developer), assinatura Windows [pendente], busca formal de marca CIPHRA (USPTO/EUIPO/INPI) | — |
+| Retorno do beta | Correções a partir dos relatos dos testers | por plano |
+
+**Gate M5.** AC-E1 executado e registrado (ADR de recalibração se negativo); builds assinados e notarizados; marca verificada. M4 (pesquisa) é independente e pode correr antes ou depois.

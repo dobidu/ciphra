@@ -1,7 +1,7 @@
-# CIPHRA — Vocabulário congelado (v1.0)
+# CIPHRA — Vocabulário congelado (v1.1)
 
 **Escopo.** Termos do domínio do plugin CIPHRA. Este arquivo é o ato inaugural do projeto: código, parâmetros, testes, commits e documentos usam **exatamente** estes nomes. Mudança só por ADR em `docs/DECISIONS.md` com versão nova deste arquivo.
-**Data.** 2026-11-04. **Estado.** Congelado.
+**Data.** 2026-11-04 (v1.0); 2026-11-30 (v1.1, ADR-020: Margem de mascaramento). **Estado.** Congelado.
 
 | Termo | Definição operacional | Símbolo / ID no código | Não confundir com |
 |---|---|---|---|
@@ -32,5 +32,6 @@
 | **PINCEL** | Quanto o envelope do portador (densidade do rolo) modula a tinta: p = 0 constante, p = 1 segue o rolo. | `tinta.pincel` | — |
 | **Legibilidade (ρ₁)** | Correlação de Pearson entre a imagem e a reconstrução por \|STFT_N1\| amostrada nas linhas, média por coluna. | `rho_chave` | SSIM (métrica futura) |
 | **Ocultação (ρ₂)** | Mesma medida com N2; quanto menor, mais oculto. | `rho_comum` | inaudibilidade (medida por escuta, não por ρ) |
+| **Margem de mascaramento** | Quanto (dB) a tinta fica abaixo do limiar de mascaramento do portador, por banda e por quadro, estimado por modelo psicoacústico; positivo = abaixo do limiar. Estimativa, não prova de inaudibilidade (ADR-020). | `margem_mascaramento` | Ocultação (ρ₂, é visual); inaudibilidade (medida por escuta, AC-E1) |
 | **LUPA** | Espectrograma da UI com N selecionável e normalização por fileira — a "revelação". | `ui::Lupa` | analisador de espectro comum |
 | **GRAVURA** | Modo offline (CLI primeiro) que otimiza o sinal por L-BFGS para maximizar ρ₁ e minimizar ρ₂. | `ciphra-gravura` | — |

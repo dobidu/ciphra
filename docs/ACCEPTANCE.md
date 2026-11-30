@@ -23,7 +23,9 @@
 - **AC-T7 Meta de pesquisa (gate M4).** ρ₁ ≥ 0,85 com ρ₂ ≤ 0,30 e |ΔE banda| ≤ 3 dB [meta].
 
 ## Escuta (T6, base 17 §1)
-- **AC-E1 Inaudibilidade da tinta (gate M2).** Given pares (portador puro, portador + Substituição padrão) nivelados por loudness, When ≥ 5 ouvintes fazem ABX com ≥ 16 tentativas cada, Then nenhum ouvinte distingue com p < 0,01 (teste binomial unilateral exato; 14/16 acertos; Bonferroni α = 0,05/5) **e** o teste agregado sobre todas as tentativas não rejeita com p < 0,05; o poder contra taxas reais de 0,7 e 0,8 é registrado (ADR-019, 2026-11-07). Resultado negativo não reprova o projeto: aciona ADR para recalibrar B, R ou banda. Protocolo: `docs/escuta/PROTOCOLO-AC-E1.md` (ABX de Clark 1982; condições de ITU-R BS.1116-3; loudness ITU-R BS.1770).
+- **AC-E1 Inaudibilidade da tinta (gate M5, release público; era gate M2 até a ADR-020).** Given pares (portador puro, portador + Substituição padrão) nivelados por loudness, When ≥ 5 ouvintes fazem ABX com ≥ 16 tentativas cada, Then nenhum ouvinte distingue com p < 0,01 (teste binomial unilateral exato; 14/16 acertos; Bonferroni α = 0,05/5) **e** o teste agregado sobre todas as tentativas não rejeita com p < 0,05; o poder contra taxas reais de 0,7 e 0,8 é registrado (ADR-019, 2026-11-07). Resultado negativo não reprova o projeto: aciona ADR para recalibrar B, R ou banda. Protocolo: `docs/escuta/PROTOCOLO-AC-E1.md` (ABX de Clark 1982; condições de ITU-R BS.1116-3; loudness ITU-R BS.1770).
+- **AC-E1a Margem de mascaramento (gate M2, ADR-020).** Given os pares do AC-E1 (Substituição padrão sobre o portador de teste), When a Margem de mascaramento é estimada por banda e por quadro com o modelo escolhido no plano 04-07, Then a distribuição da Margem é registrada (mínimo, p5, mediana) e cumpre o limiar fixado no PLAN do 04-07 com fonte [pendente: modelo, implementação, licença e limiar]. Estimativa por modelo; não prova inaudibilidade.
+- **AC-E1b Escuta cega do autor (gate M2, informativo, ADR-020).** Given a página ABX do AC-E1 com semente própria, When o Carlos faz o treino e as 16 tentativas, Then o resultado é registrado com os mesmos campos do AC-E1; ≥ 14/16 acertos (detecção) aciona a ADR de recalibração de B, R ou banda, como um AC-E1 negativo. n = 1: sem peso estatístico para aprovar.
 
 ## Real-time safety e formato
 - **AC-RT1** Zero alocações em `process` em todos os modos (contador de `operator new`, base 17 §4).
@@ -32,6 +34,12 @@
 - **AC-RT4** Silêncio por 60 s após impulso: tempo por bloco estável com FTZ ligado e desligado (base 20 D2; denormais nos BP de alto Q).
 - **AC-F1** pluginval nível 10 passa em VST3 e AU (macOS) e VST3 (Windows/Linux); auval passa; VST3 validator passa; clap-validator passa se CLAP for habilitado (base 17 §5).
 - **AC-F2** Estado: salvar → recarregar → saída idêntica (bit-exata na mesma plataforma), inclusive imagem e amostra; estado de versão anterior migra.
+
+## Beta (ADR-020)
+- **AC-L1 Exportação PNG da LUPA.** Given a LUPA mostrando a revelação (qualquer N, com ou sem normalização por fileira), When o usuário exporta PNG, Then o PNG reproduz a matriz de magnitude da LUPA com erro ≤ 1 LSB da quantização escolhida e traz nos metadados N, fs, piso, normalização, parâmetros da CHAVE e, se a imagem original estiver carregada, ρ₁ e ρ₂.
+- **AC-L2 LUPA sobre arquivo.** Given um WAV ou FLAC (16/24 bits inteiro ou float32) renderizado pelo CIPHRA a 48 kHz e os parâmetros da CHAVE, When o arquivo é aberto na LUPA, Then a leitura nas linhas é igual à da referência (`tinta_ref`) com erro relativo ≤ 1e-6 e, com a imagem original fornecida, ρ₁ = ρ₁ do render ± 0,001 (como AC-T5). Arquivos com fs ≠ 48 kHz: recusa ou reamostragem [pendente, PLAN da fase 05]. Leitura e FFT fora do audio thread.
+- **AC-L3 Medidor ao vivo.** Given a Substituição padrão tocando no plugin, When o medidor estabiliza (janela [meta]: ≥ 8 s), Then ρ₁, ρ₂ e a Margem de mascaramento mostrados batem com o cálculo offline do mesmo trecho (AC-T4, AC-E1a) dentro de ±0,02 em ρ e ±1 dB na Margem [meta]; o cálculo não roda no audio thread (FIFO SPSC, AC-RT1/RT3 inalterados).
+- **AC-F3 Presets de fábrica.** Given cada preset de fábrica, When é carregado, Then passa o AC-F2 (salvar → recarregar → saída idêntica), tem CHAVE válida (AC-T1), e 10 s de render não têm NaN/Inf nem pico acima de 0 dBFS; ρ₁ e ρ₂ de cada preset são registrados no manual.
 
 ## Desempenho
 - **AC-P1** Pior caso p99,9 do tempo por bloco ≤ 25 % do prazo do bloco a 96 kHz, bloco de 64, configuração máxima (R = 128, 4 rolos a Δt_min, 32 vozes, Substituição), num núcleo de referência a declarar em `TESTING.md`.

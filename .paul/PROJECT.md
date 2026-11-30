@@ -26,6 +26,9 @@ Carlos (dobidu) em produção e live; produtores de IDM/eletrônica experimental
 | R8 | Validadores de formato e estado versionado | AC-F1, AC-F2 |
 | R9 | Desempenho de pior caso dentro do orçamento | AC-P1 |
 | R10 | GRAVURA offline (CLI) para maximizar legibilidade e ocultação | AC-T7 (M4) |
+| R12 | LUPA sobre arquivo (WAV/FLAC) e exportação PNG da revelação (ADR-020) | AC-L1, AC-L2 |
+| R13 | Medidor ao vivo de Legibilidade (ρ₁), Ocultação (ρ₂) e Margem de mascaramento (ADR-020) | AC-L3, AC-E1a |
+| R14 | Presets de fábrica (ADR-020) | AC-F3 |
 
 ## Estado dos requisitos
 | Fase | Validado |
@@ -57,7 +60,7 @@ Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo
 ## Riscos
 | Risco | Prob. | Impacto | Mitigação |
 |---|---|---|---|
-| Tinta audível no modo padrão | média | alto | AC-E1 no gate M2 (kit pronto, ADR-019); a Substituição mexe no portador perto da banda (diferença −14,3 dB, 97 % em ±1 kHz): primeiro suspeito; ajustar B, R, banda; Entalhe como fallback |
+| Tinta audível no modo padrão | média | alto | Sem ouvintes até o beta (ADR-020): Margem de mascaramento (AC-E1a) e escuta cega do Carlos (AC-E1b) no gate M2; medidor ao vivo dá ao usuário a Margem; AC-E1 com beta testers no gate M5. A Substituição mexe no portador perto da banda (diferença −14,3 dB, 97 % em ±1 kHz): primeiro suspeito; ajustar B, R, banda; Entalhe como fallback |
 | Legibilidade insuficiente sob portador denso | alta | médio | c menor; LUPA com normalização por fileira; GRAVURA (M4) |
 | clap-juce-extensions incompatível com JUCE 9 | baixa (S1: compila em Linux e macOS) | baixo | clap-validator obrigatório na fase 06; se falhar, CLAP sai da v1 (ADR-012) |
 | Colisão de nome/marca CIPHRA | baixa (F18) | médio | Busca formal USPTO/EUIPO/INPI antes do release público |
@@ -65,7 +68,8 @@ Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo
 | CI do GitHub Actions parado (conta) | — | médio | TSan e Linux locais; destravar billing/limite |
 | Precisão dos BP de alto Q (Q ≈ 930) | baixa (04-01: −218,9 dB contra o oráculo; 0 subnormais) | médio | double; anti-denormal por limiar; AC-RT4 ✓ |
 | Codecs com perdas apagam a tinta | baixa (AC-T6: queda de ρ₁ ≤ 0,013 em MP3/AAC 128k) | médio | documentar FLAC como meio canônico; AC-T6 normativo no M3 |
+| Modelo de mascaramento não representa a escuta real (falso conforto) | média | alto | Declarado no AC-E1a; AC-E1b como sanidade; AC-E1 no M5 decide |
 | Transporte de hosts com PPQ/tempo ausente | baixa | médio | contador interno e validação do host (RT-04, fase 01); AC-Q7 provado em host simulado, falta ≥ 3 hosts reais |
 
 ---
-*Última atualização: 2026-11-07, após a fase 04*
+*Última atualização: 2026-11-30, replanejamento pela ADR-020 (beta fechado sem avaliação por terceiros)*

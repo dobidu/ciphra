@@ -1,4 +1,6 @@
-# Protocolo de escuta — AC-E1 (inaudibilidade da tinta, gate M2)
+# Protocolo de escuta — AC-E1 (inaudibilidade da tinta, gate M5)
+
+> **ADR-020 (2026-11-30):** sem ouvintes até o beta. Este protocolo segue válido, mas é aplicado aos beta testers no gate M5 (release público). No gate M2 entram o AC-E1a (Margem de mascaramento) e o AC-E1b (escuta cega do Carlos com a mesma página, informativa).
 
 **Versão:** 1.0, 2026-11-07 (plano 04-06). **Critério:** ACCEPTANCE AC-E1, com o critério estatístico da ADR-019. **Fontes:** FONTES, seção "Escuta (plano 04-06)". Este protocolo resume e aponta seções; não transcreve as fontes.
 
