@@ -1,0 +1,41 @@
+# APPLY-LOG — 04-07 (Margem de mascaramento, AC-E1a; escuta do autor, AC-E1b)
+
+Branch `paul/04-07`. Início: 2026-11-30. Skills obrigatórias: nenhuma se aplica (PLAN §skills).
+
+## Task 1 — Oráculo da NMR + validação com o GstPEAQ: DONE · qualify PASS
+
+**Leitura:** Kabal 2003, renderizado página a página (PyMuPDF num venv do scratchpad, fora do projeto): §2.1–2.9, §5.1, §5.5, §6.8.
+
+**Implementação:** `reference/mascaramento_ref.py`, versão 04-07.1. Cobre janela, DFT, G_L, orelha, 109 bandas, ruído interno, espalhamento em frequência (potência 0,4) e no tempo, m_dB, NMR por banda, Total NMR_B, RelDistFrames_B a 1,5 dB, borda dos dados, e as variantes M e C.
+
+**Correções durante o qualify:**
+- **G_L:** a primeira leitura da eq. 5 pôs N_F dentro do radical, o que deu 33,1 dB a menos. O correto é √(3/8)·N_F. Conferência: G_L = 3,504 com A_max = 32768, igual a Kabal §2.4, e o seno de calibração dá 92,00 dB.
+- **Teste da borda dos dados:** a tolerância estava errada. O primeiro grupo de 5 amostras que passa do limiar pode começar até 4 amostras antes do sinal (Kabal §5.1).
+
+**Interpretações** (também registradas em FONTES):
+- O centro da banda é a média das bordas; o texto da eq. 11 imprime a diferença.
+- O ruído agrupado leva o piso E_min (eq. 16).
+
+**Autoteste:** `autoteste ok`.
+- 109 bandas contíguas, de 80 Hz a 18 kHz; U conserva energia.
+- Calibração de 92 dB.
+- Sinal idêntico: 0 quadros perturbados.
+- Tom de 3 kHz em ruído branco, de −40 a 0 dB: a NMR máxima por quadro sobe de forma monotônica. Valores: M −13,22 / −3,25 / 7,09 / 17,34 / 27,51; C −12,29 / −2,29 / 7,71 / 17,71 / 27,71. O nível mais alto dá quadros perturbados.
+- A borda dos dados exclui o silêncio inicial.
+- As bordas de banda **não** foram comparadas com as tabelas da BS.1387, que não foi baixada; vale o acordo da fórmula relatado por Kabal.
+
+**GstPEAQ** (HSU-ANT/gstpeaq `7397e49`, LGPL-2+):
+- Compilado no scratchpad, sem sudo e sem autotools: `.deb` de dev do GStreamer 1.24.2 extraídos com `apt-get download` + `dpkg-deb -x`, `config.h` mínimo, gcc direto, link com `libgstfft`.
+- CLI `peaq` com `console_output` ligado só na cópia local. Nenhum código entrou no repositório.
+
+| Caso | GstPEAQ Total NMR_B (dB) | Oráculo M | GstPEAQ RelDistFrames_B | Oráculo M | Oráculo C (tot / RDF) |
+|---|---|---|---|---|---|
+| par1 puro × tinta | 25,067742 | 25,068 | 0,491103 | 0,4911 | 25,075 / 0,7331 |
+| treino puro × tinta | 30,124792 | 30,125 | 0,786477 | 0,7865 | 30,127 / 0,8505 |
+| par1 puro × puro | −130,982156 | −130,982 | 0,000000 | 0,0000 | −130,982 / 0 |
+
+AC-2: diferença ≤ 0,001 dB e ≤ 0,0001, dentro da meta de 0,5 dB e 0,02. ODG do GstPEAQ, só informativo: par1 −3,318; treino −3,450; puro × puro 0,210.
+
+**Achado antecipado (para a Task 2):** o par1 tem **49 % (M) e 73 % (C) de quadros perturbados**, com NMR total de +25 dB. O modelo aponta a tinta da Substituição padrão como muito acima do limiar de mascaramento. Isso será medido nos 4 pares, e o veredito será registrado pelo critério fixado.
+
+FONTES: seção "Mascaramento (plano 04-07)". `reference/README.md`: linha do script.
