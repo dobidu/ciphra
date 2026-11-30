@@ -39,3 +39,28 @@ AC-2: diferença ≤ 0,001 dB e ≤ 0,0001, dentro da meta de 0,5 dB e 0,02. ODG
 **Achado antecipado (para a Task 2):** o par1 tem **49 % (M) e 73 % (C) de quadros perturbados**, com NMR total de +25 dB. O modelo aponta a tinta da Substituição padrão como muito acima do limiar de mascaramento. Isso será medido nos 4 pares, e o veredito será registrado pelo critério fixado.
 
 FONTES: seção "Mascaramento (plano 04-07)". `reference/README.md`: linha do script.
+
+## Task 2 — Medição do AC-E1a, `--autor` e página do autor: DONE · qualify PASS
+
+**Estímulos e medição:**
+- SHA-256 dos 10 WAV nivelados conferem com o manifest.
+- `mascaramento_ref.py --pares out/escuta/nivelado --ganho-db -10 --ganho-db 10` → `reference/out/metricas_mascaramento.json`.
+
+**Veredito: AC-E1a REPROVA.**
+- **Controles:** negativo com 0 quadros perturbados; positivo com 221 (M) e 239 (C).
+- **Pares**, quadros perturbados na pior variante (C): par1 206, par2 205, par3 215, par4 185, de 281.
+- **Variante M:** 128–146 quadros.
+- **Total NMR_B:** 23,7–25,6 dB.
+- **NMR máxima por quadro:** até 61,8 dB.
+- **Calibração:** veredito igual em ±10 dB.
+
+**Localização:**
+- ≥ 92 % das células perturbadas estão nas bandas 59–65 (fc 3042–3784 Hz), mais a banda 58, vizinha.
+- Na banda da tinta, a diferença (teste − referência) fica a −2,1 dB da referência.
+- A perturbação ocupa todas as fases do segundo do rolo (45–93 % por décimo).
+- Leitura e direções para a ADR de recalibração em `04-07-MARGEM.md`. Não executadas: SCOPE LIMITS.
+
+**Ferramentas e páginas:**
+- `analisar.py --autor`: veredito de n = 1 com o crítico de 14/16; casos no `--autoteste`, que dá ok; teste de ponta a ponta com JSON sintético (9/16 → "sem detecção").
+- README do kit: seção do AC-E1b.
+- Página `out/escuta/abx_carlos.html` (semente 777) gerada; os hashes de o1..o5, da página de teste, do manifest e dos WAV ficaram inalterados (`sha256sum -c`).

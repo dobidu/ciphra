@@ -1,0 +1,1645 @@
+{
+ "ac_e1a": {
+  "controle_negativo_ok": true,
+  "controle_positivo_ok": true,
+  "quadros_perturbados_pior_variante": {
+   "par1": 206,
+   "par2": 205,
+   "par3": 215,
+   "par4": 185
+  },
+  "veredito": "REPROVA"
+ },
+ "fonte": "Kabal 2003 (PEAQ b\u00e1sico, modelo FFT), \u00a72, \u00a75.1, \u00a75.5",
+ "gerador": "reference/mascaramento_ref.py 04-07.1 (plano 04-07)",
+ "limiar_perturbado_db": 1.5,
+ "lp_padrao_db": 92.0,
+ "medidas": {
+  "controle_negativo": {
+   "+0dB": {
+    "C": {
+     "margem_min_db": 113.4130211305556,
+     "nmr_max_quadro_db": {
+      "max": -113.4130211305556,
+      "mediana": -134.15750920189834,
+      "p95": -113.68235071473231
+     },
+     "piores": [
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.42,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.42,
+       "tempo_s": 4.16
+      }
+     ],
+     "quadros_perturbados": 0,
+     "rel_dist_frames": 0.0,
+     "total_nmr_db": -130.98222082022727
+    },
+    "M": {
+     "margem_min_db": 113.4130211305556,
+     "nmr_max_quadro_db": {
+      "max": -113.4130211305556,
+      "mediana": -134.15750920189834,
+      "p95": -113.68235071473231
+     },
+     "piores": [
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.42,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.42,
+       "tempo_s": 4.16
+      }
+     ],
+     "quadros_perturbados": 0,
+     "rel_dist_frames": 0.0,
+     "total_nmr_db": -130.98222082022727
+    },
+    "n_quadros": 281
+   },
+   "+10dB": {
+    "C": {
+     "margem_min_db": 113.43478931675952,
+     "nmr_max_quadro_db": {
+      "max": -113.43478931675952,
+      "mediana": -146.5987389264218,
+      "p95": -116.47335919371046
+     },
+     "piores": [
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.43,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.44,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.46,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.47,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.5,
+       "tempo_s": 4.16
+      }
+     ],
+     "quadros_perturbados": 0,
+     "rel_dist_frames": 0.0,
+     "total_nmr_db": -135.28791451770542
+    },
+    "M": {
+     "margem_min_db": 113.43478931675952,
+     "nmr_max_quadro_db": {
+      "max": -113.43478931675952,
+      "mediana": -146.5987389264218,
+      "p95": -116.47335919371046
+     },
+     "piores": [
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.43,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.44,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.46,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.47,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.5,
+       "tempo_s": 4.16
+      }
+     ],
+     "quadros_perturbados": 0,
+     "rel_dist_frames": 0.0,
+     "total_nmr_db": -135.28791451770542
+    },
+    "n_quadros": 281
+   },
+   "-10dB": {
+    "C": {
+     "margem_min_db": 113.41167855244699,
+     "nmr_max_quadro_db": {
+      "max": -113.41167855244699,
+      "mediana": -123.03592696823483,
+      "p95": -113.43457966878219
+     },
+     "piores": [
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 4.16
+      }
+     ],
+     "quadros_perturbados": 0,
+     "rel_dist_frames": 0.0,
+     "total_nmr_db": -127.67843438203995
+    },
+    "M": {
+     "margem_min_db": 113.41167855244699,
+     "nmr_max_quadro_db": {
+      "max": -113.41167855244699,
+      "mediana": -123.03592696823483,
+      "p95": -113.43457966878219
+     },
+     "piores": [
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 108,
+       "fc_hz": 17690.0,
+       "nmr_db": -113.41,
+       "tempo_s": 4.16
+      }
+     ],
+     "quadros_perturbados": 0,
+     "rel_dist_frames": 0.0,
+     "total_nmr_db": -127.67843438203995
+    },
+    "n_quadros": 281
+   }
+  },
+  "par1": {
+   "+0dB": {
+    "C": {
+     "margem_min_db": -60.8211983275351,
+     "nmr_max_quadro_db": {
+      "max": 60.8211983275351,
+      "mediana": 5.817511902775319,
+      "p95": 42.65714292263205
+     },
+     "piores": [
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 60.82,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 59.18,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 58.94,
+       "tempo_s": 4.16
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 57.51,
+       "tempo_s": 5.1413
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 56.03,
+       "tempo_s": 1.152
+      }
+     ],
+     "quadros_perturbados": 206,
+     "rel_dist_frames": 0.7330960854092526,
+     "total_nmr_db": 25.074723944488674
+    },
+    "M": {
+     "margem_min_db": -60.8211983275351,
+     "nmr_max_quadro_db": {
+      "max": 60.8211983275351,
+      "mediana": 1.1086165595735058,
+      "p95": 42.62439772000442
+     },
+     "piores": [
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 60.82,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 59.18,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 58.93,
+       "tempo_s": 4.16
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 57.51,
+       "tempo_s": 5.1413
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 56.03,
+       "tempo_s": 1.152
+      }
+     ],
+     "quadros_perturbados": 138,
+     "rel_dist_frames": 0.49110320284697506,
+     "total_nmr_db": 25.067832387320248
+    },
+    "n_quadros": 281
+   },
+   "+10dB": {
+    "C": {
+     "margem_min_db": -64.10173570410373,
+     "nmr_max_quadro_db": {
+      "max": 64.10173570410373,
+      "mediana": 5.22076482173234,
+      "p95": 42.20572183955105
+     },
+     "piores": [
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 64.1,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 64.1,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 61.01,
+       "tempo_s": 4.16
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 59.89,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 59.88,
+       "tempo_s": 3.1573
+      }
+     ],
+     "quadros_perturbados": 192,
+     "rel_dist_frames": 0.6832740213523132,
+     "total_nmr_db": 28.096339529469407
+    },
+    "M": {
+     "margem_min_db": -64.10173570410373,
+     "nmr_max_quadro_db": {
+      "max": 64.10173570410373,
+      "mediana": 0.5185717236331489,
+      "p95": 42.167018812341574
+     },
+     "piores": [
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 64.1,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 64.1,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 61.0,
+       "tempo_s": 4.16
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 59.89,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 59.88,
+       "tempo_s": 3.1573
+      }
+     ],
+     "quadros_perturbados": 129,
+     "rel_dist_frames": 0.45907473309608543,
+     "total_nmr_db": 28.092394750381917
+    },
+    "n_quadros": 281
+   },
+   "-10dB": {
+    "C": {
+     "margem_min_db": -53.14512469086796,
+     "nmr_max_quadro_db": {
+      "max": 53.14512469086796,
+      "mediana": 6.26591731941661,
+      "p95": 42.37126490866227
+     },
+     "piores": [
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 53.15,
+       "tempo_s": 0.128
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 52.58,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 51.89,
+       "tempo_s": 4.16
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 51.5,
+       "tempo_s": 5.1413
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 50.15,
+       "tempo_s": 3.1573
+      }
+     ],
+     "quadros_perturbados": 217,
+     "rel_dist_frames": 0.7722419928825622,
+     "total_nmr_db": 18.88605202467903
+    },
+    "M": {
+     "margem_min_db": -53.14512469086796,
+     "nmr_max_quadro_db": {
+      "max": 53.14512469086796,
+      "mediana": 1.6210886685152746,
+      "p95": 42.37126490866227
+     },
+     "piores": [
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 53.15,
+       "tempo_s": 0.128
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 52.58,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 51.88,
+       "tempo_s": 4.16
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 51.5,
+       "tempo_s": 5.1413
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 50.15,
+       "tempo_s": 3.1573
+      }
+     ],
+     "quadros_perturbados": 143,
+     "rel_dist_frames": 0.5088967971530249,
+     "total_nmr_db": 18.86424456736124
+    },
+    "n_quadros": 281
+   }
+  },
+  "par2": {
+   "+0dB": {
+    "C": {
+     "margem_min_db": -61.820644840075204,
+     "nmr_max_quadro_db": {
+      "max": 61.820644840075204,
+      "mediana": 4.873802721031141,
+      "p95": 42.44819897850875
+     },
+     "piores": [
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 61.82,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 59.23,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 59.0,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 57.19,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 56.69,
+       "tempo_s": 4.1387
+      }
+     ],
+     "quadros_perturbados": 205,
+     "rel_dist_frames": 0.7295373665480427,
+     "total_nmr_db": 25.322091294689614
+    },
+    "M": {
+     "margem_min_db": -61.820644840075204,
+     "nmr_max_quadro_db": {
+      "max": 61.820644840075204,
+      "mediana": 0.5860269105867055,
+      "p95": 42.429180239074824
+     },
+     "piores": [
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 61.82,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 59.23,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 59.0,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 57.19,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 56.69,
+       "tempo_s": 4.1387
+      }
+     ],
+     "quadros_perturbados": 128,
+     "rel_dist_frames": 0.4555160142348754,
+     "total_nmr_db": 25.316665545985458
+    },
+    "n_quadros": 281
+   },
+   "+10dB": {
+    "C": {
+     "margem_min_db": -65.62396012620086,
+     "nmr_max_quadro_db": {
+      "max": 65.62396012620086,
+      "mediana": 4.211960596221181,
+      "p95": 42.036057504583255
+     },
+     "piores": [
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 65.62,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 62.65,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 62.12,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 61.86,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 60.42,
+       "tempo_s": 2.1547
+      }
+     ],
+     "quadros_perturbados": 197,
+     "rel_dist_frames": 0.701067615658363,
+     "total_nmr_db": 28.4586911648451
+    },
+    "M": {
+     "margem_min_db": -65.62396012620086,
+     "nmr_max_quadro_db": {
+      "max": 65.62396012620086,
+      "mediana": 0.03215039376251534,
+      "p95": 42.01703876514934
+     },
+     "piores": [
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 65.62,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 62.65,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 62.12,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 61.86,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 60.42,
+       "tempo_s": 2.1547
+      }
+     ],
+     "quadros_perturbados": 122,
+     "rel_dist_frames": 0.43416370106761565,
+     "total_nmr_db": 28.456324629882417
+    },
+    "n_quadros": 281
+   },
+   "-10dB": {
+    "C": {
+     "margem_min_db": -53.26964817391481,
+     "nmr_max_quadro_db": {
+      "max": 53.26964817391481,
+      "mediana": 5.376663541651475,
+      "p95": 42.082678790106385
+     },
+     "piores": [
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 53.27,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 51.68,
+       "tempo_s": 1.1307
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 51.49,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 51.17,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 50.52,
+       "tempo_s": 1.152
+      }
+     ],
+     "quadros_perturbados": 218,
+     "rel_dist_frames": 0.7758007117437722,
+     "total_nmr_db": 19.067893809928382
+    },
+    "M": {
+     "margem_min_db": -53.26964817391481,
+     "nmr_max_quadro_db": {
+      "max": 53.26964817391481,
+      "mediana": 1.0640393674788946,
+      "p95": 42.06366005067247
+     },
+     "piores": [
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 53.27,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 51.68,
+       "tempo_s": 1.1307
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 51.49,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 51.17,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 50.52,
+       "tempo_s": 1.152
+      }
+     ],
+     "quadros_perturbados": 134,
+     "rel_dist_frames": 0.47686832740213525,
+     "total_nmr_db": 19.044014503952607
+    },
+    "n_quadros": 281
+   }
+  },
+  "par3": {
+   "+0dB": {
+    "C": {
+     "margem_min_db": -61.32463791708588,
+     "nmr_max_quadro_db": {
+      "max": 61.32463791708588,
+      "mediana": 5.451451874337967,
+      "p95": 43.682711348378916
+     },
+     "piores": [
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 61.32,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 59.62,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 58.81,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 57.83,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 56.42,
+       "tempo_s": 4.16
+      }
+     ],
+     "quadros_perturbados": 215,
+     "rel_dist_frames": 0.7651245551601423,
+     "total_nmr_db": 25.647352538359147
+    },
+    "M": {
+     "margem_min_db": -61.32463791708588,
+     "nmr_max_quadro_db": {
+      "max": 61.32463791708588,
+      "mediana": 1.915245973727936,
+      "p95": 43.66733377734758
+     },
+     "piores": [
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 61.32,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 59.62,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 58.81,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 57.83,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 56.41,
+       "tempo_s": 4.16
+      }
+     ],
+     "quadros_perturbados": 146,
+     "rel_dist_frames": 0.5195729537366548,
+     "total_nmr_db": 25.64114822357212
+    },
+    "n_quadros": 281
+   },
+   "+10dB": {
+    "C": {
+     "margem_min_db": -65.67259405803816,
+     "nmr_max_quadro_db": {
+      "max": 65.67259405803816,
+      "mediana": 4.909662364477358,
+      "p95": 43.43007948939327
+     },
+     "piores": [
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 65.67,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 63.06,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 62.49,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 60.03,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 60.0,
+       "tempo_s": 2.1547
+      }
+     ],
+     "quadros_perturbados": 204,
+     "rel_dist_frames": 0.7259786476868327,
+     "total_nmr_db": 28.580441631328913
+    },
+    "M": {
+     "margem_min_db": -65.67259405803816,
+     "nmr_max_quadro_db": {
+      "max": 65.67259405803816,
+      "mediana": 1.4006236880289424,
+      "p95": 43.43007948939327
+     },
+     "piores": [
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 65.67,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 63.06,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 62.49,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 60.03,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 60.0,
+       "tempo_s": 2.1547
+      }
+     ],
+     "quadros_perturbados": 140,
+     "rel_dist_frames": 0.498220640569395,
+     "total_nmr_db": 28.576887456639906
+    },
+    "n_quadros": 281
+   },
+   "-10dB": {
+    "C": {
+     "margem_min_db": -52.534762683000594,
+     "nmr_max_quadro_db": {
+      "max": 52.534762683000594,
+      "mediana": 5.961156833536842,
+      "p95": 43.50782923116424
+     },
+     "piores": [
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 52.53,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 52.39,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 51.64,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 50.06,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 49.65,
+       "tempo_s": 3.136
+      }
+     ],
+     "quadros_perturbados": 224,
+     "rel_dist_frames": 0.797153024911032,
+     "total_nmr_db": 19.42922735809626
+    },
+    "M": {
+     "margem_min_db": -52.534762683000594,
+     "nmr_max_quadro_db": {
+      "max": 52.534762683000594,
+      "mediana": 2.361169279566752,
+      "p95": 43.49245166013289
+     },
+     "piores": [
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 52.53,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 52.39,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 51.64,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 50.06,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 49.65,
+       "tempo_s": 3.136
+      }
+     ],
+     "quadros_perturbados": 149,
+     "rel_dist_frames": 0.5302491103202847,
+     "total_nmr_db": 19.409321153414037
+    },
+    "n_quadros": 281
+   }
+  },
+  "par4": {
+   "+0dB": {
+    "C": {
+     "margem_min_db": -58.99974856953989,
+     "nmr_max_quadro_db": {
+      "max": 58.99974856953989,
+      "mediana": 4.4358842408906805,
+      "p95": 41.132870908894965
+     },
+     "piores": [
+      {
+       "banda": 62,
+       "fc_hz": 3393.7,
+       "nmr_db": 59.0,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 57.49,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 56.49,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 55.75,
+       "tempo_s": 3.136
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 55.31,
+       "tempo_s": 3.1573
+      }
+     ],
+     "quadros_perturbados": 185,
+     "rel_dist_frames": 0.6583629893238434,
+     "total_nmr_db": 23.742607618303964
+    },
+    "M": {
+     "margem_min_db": -58.99974856953989,
+     "nmr_max_quadro_db": {
+      "max": 58.99974856953989,
+      "mediana": 0.04667737438118407,
+      "p95": 41.132870908894965
+     },
+     "piores": [
+      {
+       "banda": 62,
+       "fc_hz": 3393.7,
+       "nmr_db": 59.0,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 57.49,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 56.49,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 55.75,
+       "tempo_s": 3.136
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 55.31,
+       "tempo_s": 3.1573
+      }
+     ],
+     "quadros_perturbados": 130,
+     "rel_dist_frames": 0.4626334519572954,
+     "total_nmr_db": 23.736556913322865
+    },
+    "n_quadros": 281
+   },
+   "+10dB": {
+    "C": {
+     "margem_min_db": -60.7867507690724,
+     "nmr_max_quadro_db": {
+      "max": 60.7867507690724,
+      "mediana": 3.7825295661909215,
+      "p95": 41.3908235427406
+     },
+     "piores": [
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 60.79,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 60.27,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 59.94,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 62,
+       "fc_hz": 3393.7,
+       "nmr_db": 59.77,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 58.85,
+       "tempo_s": 1.152
+      }
+     ],
+     "quadros_perturbados": 180,
+     "rel_dist_frames": 0.6405693950177936,
+     "total_nmr_db": 26.69124478613693
+    },
+    "M": {
+     "margem_min_db": -60.7867507690724,
+     "nmr_max_quadro_db": {
+      "max": 60.7867507690724,
+      "mediana": -0.6004437992454914,
+      "p95": 41.3908235427406
+     },
+     "piores": [
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 60.79,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 60.27,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 59.94,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 62,
+       "fc_hz": 3393.7,
+       "nmr_db": 59.77,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 58.85,
+       "tempo_s": 1.152
+      }
+     ],
+     "quadros_perturbados": 120,
+     "rel_dist_frames": 0.42704626334519574,
+     "total_nmr_db": 26.68850535844286
+    },
+    "n_quadros": 281
+   },
+   "-10dB": {
+    "C": {
+     "margem_min_db": -53.63222388687195,
+     "nmr_max_quadro_db": {
+      "max": 53.63222388687195,
+      "mediana": 4.9945641959568,
+      "p95": 39.381343143750776
+     },
+     "piores": [
+      {
+       "banda": 62,
+       "fc_hz": 3393.7,
+       "nmr_db": 53.63,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 51.06,
+       "tempo_s": 3.136
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 50.25,
+       "tempo_s": 1.1307
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 49.87,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 62,
+       "fc_hz": 3393.7,
+       "nmr_db": 49.23,
+       "tempo_s": 3.1147
+      }
+     ],
+     "quadros_perturbados": 197,
+     "rel_dist_frames": 0.701067615658363,
+     "total_nmr_db": 18.00120967030455
+    },
+    "M": {
+     "margem_min_db": -53.63222388687195,
+     "nmr_max_quadro_db": {
+      "max": 53.63222388687195,
+      "mediana": 0.5653941774449365,
+      "p95": 39.30895035114204
+     },
+     "piores": [
+      {
+       "banda": 62,
+       "fc_hz": 3393.7,
+       "nmr_db": 53.63,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 51.06,
+       "tempo_s": 3.136
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 50.25,
+       "tempo_s": 1.1307
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 49.87,
+       "tempo_s": 0.1493
+      },
+      {
+       "banda": 62,
+       "fc_hz": 3393.7,
+       "nmr_db": 49.23,
+       "tempo_s": 3.1147
+      }
+     ],
+     "quadros_perturbados": 134,
+     "rel_dist_frames": 0.47686832740213525,
+     "total_nmr_db": 17.977141213025096
+    },
+    "n_quadros": 281
+   }
+  },
+  "treino": {
+   "+0dB": {
+    "C": {
+     "margem_min_db": -63.29085420323301,
+     "nmr_max_quadro_db": {
+      "max": 63.29085420323301,
+      "mediana": 10.194637095778372,
+      "p95": 49.22504398307132
+     },
+     "piores": [
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 63.29,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 62.44,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 62.33,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 61.17,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 60.9,
+       "tempo_s": 4.1387
+      }
+     ],
+     "quadros_perturbados": 239,
+     "rel_dist_frames": 0.8505338078291815,
+     "total_nmr_db": 30.126972531867956
+    },
+    "M": {
+     "margem_min_db": -63.29085420323301,
+     "nmr_max_quadro_db": {
+      "max": 63.29085420323301,
+      "mediana": 8.607922948354203,
+      "p95": 49.21683825751457
+     },
+     "piores": [
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 63.29,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 62.44,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 62.33,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 61.17,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 60.9,
+       "tempo_s": 4.1387
+      }
+     ],
+     "quadros_perturbados": 221,
+     "rel_dist_frames": 0.7864768683274022,
+     "total_nmr_db": 30.12486951797287
+    },
+    "n_quadros": 281
+   },
+   "+10dB": {
+    "C": {
+     "margem_min_db": -66.94219488746118,
+     "nmr_max_quadro_db": {
+      "max": 66.94219488746118,
+      "mediana": 9.537515198283554,
+      "p95": 48.837984766215776
+     },
+     "piores": [
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 66.94,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 66.25,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 66.23,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 66.14,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 64.54,
+       "tempo_s": 1.152
+      }
+     ],
+     "quadros_perturbados": 234,
+     "rel_dist_frames": 0.8327402135231317,
+     "total_nmr_db": 32.72437760347158
+    },
+    "M": {
+     "margem_min_db": -66.94219488746118,
+     "nmr_max_quadro_db": {
+      "max": 66.94219488746118,
+      "mediana": 7.999098388645093,
+      "p95": 48.82977904065902
+     },
+     "piores": [
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 66.94,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 66.25,
+       "tempo_s": 2.1547
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 66.23,
+       "tempo_s": 3.1573
+      },
+      {
+       "banda": 61,
+       "fc_hz": 3272.5,
+       "nmr_db": 66.14,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 59,
+       "fc_hz": 3042.3,
+       "nmr_db": 64.54,
+       "tempo_s": 1.152
+      }
+     ],
+     "quadros_perturbados": 215,
+     "rel_dist_frames": 0.7651245551601423,
+     "total_nmr_db": 32.72333415497354
+    },
+    "n_quadros": 281
+   },
+   "-10dB": {
+    "C": {
+     "margem_min_db": -55.3787478260671,
+     "nmr_max_quadro_db": {
+      "max": 55.3787478260671,
+      "mediana": 10.760996201273894,
+      "p95": 48.44100189762801
+     },
+     "piores": [
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 55.38,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 55.28,
+       "tempo_s": 1.1307
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 54.81,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 54.49,
+       "tempo_s": 5.1413
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 53.89,
+       "tempo_s": 2.1547
+      }
+     ],
+     "quadros_perturbados": 244,
+     "rel_dist_frames": 0.8683274021352313,
+     "total_nmr_db": 24.75616605464274
+    },
+    "M": {
+     "margem_min_db": -55.3787478260671,
+     "nmr_max_quadro_db": {
+      "max": 55.3787478260671,
+      "mediana": 9.096560421137573,
+      "p95": 48.41827830400443
+     },
+     "piores": [
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 55.38,
+       "tempo_s": 4.1387
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 55.28,
+       "tempo_s": 1.1307
+      },
+      {
+       "banda": 64,
+       "fc_hz": 3649.4,
+       "nmr_db": 54.81,
+       "tempo_s": 1.152
+      },
+      {
+       "banda": 60,
+       "fc_hz": 3155.4,
+       "nmr_db": 54.49,
+       "tempo_s": 5.1413
+      },
+      {
+       "banda": 63,
+       "fc_hz": 3519.3,
+       "nmr_db": 53.89,
+       "tempo_s": 2.1547
+      }
+     ],
+     "quadros_perturbados": 224,
+     "rel_dist_frames": 0.797153024911032,
+     "total_nmr_db": 24.74880897403515
+    },
+    "n_quadros": 281
+   }
+  }
+ },
+ "sha256": {
+  "par1_puro.wav": "c0d4c4a1a9c3b35cdcf18a925ebdf5b869c0f6094732f6311816d060a276a64b",
+  "par1_tinta.wav": "a32804b57525ebd79fbef172b7008ff45f5c887cdeaec3b1ea7c446a67dc05a9",
+  "par2_puro.wav": "6a95f795f7e30cc74a2bfa0cb4ab5e039867677038f58ac06f7ae1e7e8178531",
+  "par2_tinta.wav": "fd17379b2426294aef488120d0c69a8d110603fd2f5cfc9a028df79a1d7fe9b6",
+  "par3_puro.wav": "2cc1da7052b2b1f412479ccf5b5761855d8d7b3a0f5d71b48f42a706cccaa333",
+  "par3_tinta.wav": "1aadb1e6eb65f6f5074aada0ae5605730267fc3cdcfecf656322ca4d6f19c069",
+  "par4_puro.wav": "c9fa4641870eccf73673e7197f0c1d36bb0dfda8d9e618c49eba1878ee878495",
+  "par4_tinta.wav": "a02938d9a3baab940c1e254ef0b7b71afe76ad9cf7019d3ec3b0e14a7816adf1",
+  "treino_puro.wav": "6a95f795f7e30cc74a2bfa0cb4ab5e039867677038f58ac06f7ae1e7e8178531",
+  "treino_tinta.wav": "1436be81bda81bfa6c2e5a4c2798e3f8811734d0673423d023f30acc913b7136"
+ }
+}

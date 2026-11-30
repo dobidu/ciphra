@@ -34,6 +34,16 @@ python3 tools/escuta/analisar.py --autoteste      # críticos 12/16, 14/16, 48/8
 
 O relatório traz, por ouvinte, os acertos, o crítico (α = 0,05/n de ouvintes) e o p; depois o agregado (α = 0,05), o poder e o veredito. Copiar o relatório e o `manifest.json` para `.paul/phases/` quando registrar o gate M2.
 
+## Escuta do autor (AC-E1b, ADR-020)
+
+Até o beta não há ouvintes externos. O Carlos faz a escuta com uma página de semente própria (`--ouvinte carlos:777`, gerada no plano 04-07) e analisa só o próprio JSON:
+
+```bash
+python3 tools/escuta/analisar.py --autor out/escuta/resultados/abx_carlos.json
+```
+
+O crítico é o mesmo do AC-E1 com 5 ouvintes: 14/16 (α = 0,01). Atingi-lo é detecção e aciona a ADR de recalibração. Abaixo dele, o resultado é "sem detecção", que com n = 1 não aprova nada. O `analisar.py` não confere o hash do JSON contra o manifest; conferir à mão.
+
 ## Exploratórios (sem estatística)
 
 `out/escuta/render/explora_*.wav` (protocolo §9): PINCEL p = 0 × 1, troca fria Positivo → Substituição e pitch-up de +12 st. Ouvir e anotar.
