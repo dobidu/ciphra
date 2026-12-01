@@ -14,6 +14,7 @@ Implementações de referência em double (NumPy/SciPy) que (a) validaram a viab
 | `gravura_ref.py` | modos Entalhe e Substituição com banco de BP — SPEC §4.4 | `out/metricas_gravura.json`, `out/entalhe_*` |
 | `varredura_ref.py` | efeito da taxa de colunas no modo Substituição | `out/metricas_varredura.json`, `out/substituicao_*` |
 | `mascaramento_ref.py` | Margem de mascaramento: NMR do modelo FFT do PEAQ básico (Kabal 2003 §2, §5.1, §5.5), variantes M (magnitude, eq. 115) e C (diferença complexa); `--autoteste`; validado contra o GstPEAQ — AC-E1a (plano 04-07) | `out/metricas_mascaramento.json` |
+| `realimentacao_ref.py` | Substituição sob realimentação externa (contínua e recirculação), com linha de base transparente e candidatos de teto de Ē; base da ADR-025 (o teto não resolve; causa estrutural +2,71 dB) — plano 05-02 | `out/metricas_realimentacao.json` |
 
 Requisitos: Python ≥ 3.10, numpy, scipy, matplotlib, ffmpeg (libmp3lame, aac). Tempo: `tinta_ref.py` ~1 min; `gravura_ref.py` e `varredura_ref.py` alguns minutos num núcleo.
 

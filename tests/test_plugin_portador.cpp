@@ -5,6 +5,7 @@
 #include "Parametros.h"
 #include "Render.h"
 #include "comum/TriploBuffer.h"
+#include "golpe/Niveis.h"
 #include "plugin_teste.h"
 #include "tinta/Escrita.h"
 
@@ -249,4 +250,58 @@ TEST_CASE("AC-2: Ambos com sidechain independe do bloco e não aloca, trocando o
         alocadas += teste::alocacoesRt() - a0;
     }
     CHECK(alocadas == 0);
+}
+
+TEST_CASE("ADR-025: guarda de segurança contém a realimentação a 0 dB e não dispara a −3 dB", "[plugin][portador][guarda]")
+{
+    // Recirculação (05-02, realimentacao_ref): sidechain = fonte (rolos, só nos 2 s iniciais) + g·saída atrasada de 512.
+    const auto x = lerF32("golpe_amostra_48k.f32");
+    auto amostra = std::make_unique<golpe::Amostra>();
+    REQUIRE(golpe::construirNiveis(x.data(), static_cast<int>(x.size()), FS, *amostra));
+    render::ParamsPortador pp;
+    pp.segundos = 20.0;
+    auto fonte = render::renderPortador(pp, *amostra);
+    std::fill(fonte.begin() + static_cast<std::ptrdiff_t>(2 * FS), fonte.end(), 0.0f);
+
+    for (double gDb : {0.0, -3.0})
+    {
+        INFO("g = " << gDb << " dB");
+        auto p = novo(CIPHRAProcessor::PORTADOR_SIDECHAIN, SUBST, true);
+        const float g = static_cast<float>(std::pow(10.0, gDb / 20.0));
+        juce::AudioBuffer<float> buf(2, 512);
+        juce::MidiBuffer midi;
+        Estereo ant{std::vector<float>(512, 0.0f), std::vector<float>(512, 0.0f)};
+        float pico = 0.0f;
+        bool finito = true;
+        for (std::size_t s0 = 0; s0 + 512 <= fonte.size(); s0 += 512)
+        {
+            for (int ch = 0; ch < 2; ++ch)
+                for (int i = 0; i < 512; ++i)
+                    buf.setSample(ch, i, fonte[s0 + static_cast<std::size_t>(i)] + g * ant[static_cast<std::size_t>(ch)][static_cast<std::size_t>(i)]);
+            midi.clear();
+            p->processBlock(buf, midi);
+            for (int ch = 0; ch < 2; ++ch)
+                for (int i = 0; i < 512; ++i)
+                {
+                    const float v = buf.getSample(ch, i);
+                    finito = finito && std::isfinite(v);
+                    pico = std::max(pico, std::abs(v));
+                    ant[static_cast<std::size_t>(ch)][static_cast<std::size_t>(i)] = v;
+                }
+        }
+        CHECK(finito);
+        CHECK(pico <= CIPHRAProcessor::LIMIAR_GUARDA);
+        if (gDb == 0.0)
+            CHECK(p->guardaAtivada() > 0); // a 0 dB a Substituição diverge (05-02): a guarda segura
+        else
+            CHECK(p->guardaAtivada() == 0); // a −3 dB é estável: a guarda não interfere
+    }
+}
+
+TEST_CASE("ADR-025: a guarda nunca dispara em uso normal (Ambos com sidechain)", "[plugin][portador][guarda]")
+{
+    const auto sc = sidechainTeste(static_cast<std::int64_t>(4 * FS));
+    auto p = novo(CIPHRAProcessor::PORTADOR_AMBOS, SUBST, true);
+    tocar(*p, sc, 512);
+    CHECK(p->guardaAtivada() == 0);
 }

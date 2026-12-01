@@ -21,9 +21,10 @@ Plano 05-01. Única pasta com JUCE (CLAUDE.md). O núcleo (`src/core`) e a FUNDI
 6. MIDI in: note-ons → `EventoNota`, até 128 por bloco, com o excesso contado (RT-05).
 7. Agendador, com orçamento B = 113 golpes por bloco para a voz (R3a).
 8. `PoolVozes` num buffer mono.
-9. Cópia para os canais.
+9. Sidechain (copiado antes de escrever a saída) e portador por `tinta.portador` (ADR-024): GOLPE = voz; Sidechain = sidechain, com a voz muda; Ambos = soma. Saída mono com sidechain estéreo usa a média.
 10. `tinta::Escrita` nos canais.
 11. Rampa linear de `saida.ganho`.
+11b. Guarda de segurança (ADR-025): saída não finita ou |y| > 8 (+18 dBFS) → bloco em silêncio, `Escrita::reset()`, `guardaAtivada()`.
 12. MIDI out:
     - note-on no golpe e note-off na amostra seguinte, `[recomendação]` "one-shot";
     - o note-off que cai depois do fim do bloco sai na amostra 0 do bloco seguinte, com prioridade. Assim o MIDI out não depende do tamanho de bloco;
@@ -42,11 +43,9 @@ Plano 05-01. Única pasta com JUCE (CLAUDE.md). O núcleo (`src/core`) e a FUNDI
 
 | Item | Onde |
 |---|---|
-| `tinta.portador` (Sidechain, Ambos), teto de Ē contra realimentação | 05-02 |
-| `tinta.inicio`, `tinta.loop`, rampa de c | 05-02 (o núcleo ainda não tem âncora de coluna) |
-| Fades de troca de CHAVE (RT-08/RT-15); NOTA_TRANSPORTE e BPM sem host | 05-02 |
-| CIPHRA-Q | 05-02 |
-| Margem de mascaramento e medidor ao vivo | 05-03 |
-| Editor próprio (temas B/A), LUPA, cargas | 05-04, 05-05 |
+| `tinta.inicio`, `tinta.loop`, rampa de c, fades de troca de CHAVE (RT-08/RT-15) | 05-03 |
+| CIPHRA-Q, NOTA_TRANSPORTE e BPM sem host (ADR-024), RT-20 | 05-04 |
+| Margem de mascaramento e medidor ao vivo | 05-05 |
+| Editor próprio (temas B/A), LUPA, cargas, presets | 05-06 a 05-08 |
 
 **Standalone:** o `AudioProcessorPlayer` não reserva o `MidiBuffer`, então o MIDI out pode realocar nos primeiros blocos. O lado JUCE fica `[pendente]`.

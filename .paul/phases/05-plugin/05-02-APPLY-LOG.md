@@ -61,3 +61,62 @@ Commit `346bc94`.
 - Limiar na recirculação: a Substituição diverge com g = −1,5 dB (+704 dB); a −2,0 dB, +1,64 dB; a −2,5 dB, +0,61 dB. O Entalhe e o transparente ficam estáveis a −1,5 dB.
 
 **Conclusão (classificação: spec).** A divergência vem de |1 − ΣH| > 1 perto da borda da banda, somado à reinjeção da tinta nas linhas, e não do Ē. Nenhum teto de Ē testado resolve. A decisão volta para o Carlos no checkpoint, com opções novas.
+
+## Checkpoint — Regra do teto de Ē: resolvido (Carlos, 2026-12-01)
+
+Opções apresentadas: guarda de segurança + limite documentado (recomendada) · corrigir a estrutura agora · teto de Ē k = 1 + guarda.
+
+**Escolha: guarda de segurança + limite documentado → ADR-025.** Sem teto de Ē. A correção estrutural (|1 − ΣH| ≤ 0 dB na borda) vai para o M5.
+
+## Task 3 (revista pela ADR-025; desvio de escopo, classificação spec) — Guarda, documentos, RT: DONE · qualify PASS
+
+O PLAN previa o teto de Ē no núcleo (`EscritaSubstituicao`, `bancobp_ref`, golden). Com a ADR-025, **nada muda em `src/core` nem no oráculo da Substituição**. A Task 3 virou:
+
+**Guarda no adaptador:**
+- Após a rampa de ganho, varre `!(|y| <= 8)`.
+- Se disparar: `buffer.clear` nos canais de saída, `escrita_->reset()` e `guardaAtivada()`.
+- `LIMIAR_GUARDA = 8` (+18 dBFS) `[recomendação]`.
+
+**Testes** (`test_plugin_portador`, `[guarda]`):
+- **Laço real de recirculação pelo plugin:** portador Sidechain; fonte = `render::renderPortador` só nos 2 s iniciais; saída devolvida ao sidechain com atraso de 512; 20 s.
+  - g = 0 dB: saída finita, pico ≤ 8, guarda > 0.
+  - g = −3 dB: guarda = 0.
+- **Uso normal** (Ambos com sidechain): guarda = 0.
+
+**Documentos:**
+- ADR-025 em DECISIONS;
+- SPEC §4.4 (limite medido);
+- USAGE (realimentação acima de −3 dB e guarda; sidechain como portador);
+- README-Tinta (causa estrutural medida);
+- README-Plugin (portador e guarda; tabela do que falta renumerada pela ADR-024);
+- `reference/README.md` (linha do `realimentacao_ref.py`).
+
+**RT e aliasing** (`05-02-RT-REPORT.md`): aprovado com S3.
+- RT-23: corte abrupto quando a guarda dispara, intencional.
+- Aliasing: sem não linearidade nova no sinal normal.
+
+**Skills:** `/dsp-implementer` foi carregada, mas não se aplicou (sem DSP novo no núcleo depois da ADR-025). `/aliasing-auditor` foi usada para a conclusão acima.
+
+## Verificação do plano
+
+| Verificação | Resultado |
+|---|---|
+| `ctest --test-dir build` | **132/132** |
+| `gen_golden.py --check` | 38 arquivos, 0 divergências (núcleo intocado) |
+| TSan do plugin | 16 casos: 14 ✓, 2 pulados (alocação), **0 avisos** |
+| Relatório RT | aprovado com S3 |
+| ADR-025 | registrada |
+
+## Resumo
+
+| Task | Status | Qualify |
+|---|---|---|
+| 1 Sidechain | DONE | PASS (1 correção: crossfade de abertura) |
+| 2 Experimento | DONE_WITH_CONCERNS (premissa refutada; modelo corrigido na 2.ª rodada) | PASS |
+| Checkpoint | ADR-025 | — |
+| 3 Guarda + docs + RT | DONE (escopo revisto pela ADR-025) | PASS |
+
+**Desvios:**
+- Task 3 sem teto de Ē e sem mudança no núcleo (ADR-025).
+- `realimentacao_ref.py` ganhou o cenário de recirculação e a linha de base, que não estavam no AC-3.
+- O AC-3 pedia D = 1 amostra; usei D = 64 e D = 512, porque o laço por amostra em Python ficaria lento demais. Registrado.

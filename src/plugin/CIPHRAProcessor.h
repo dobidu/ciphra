@@ -71,6 +71,10 @@ public:
 
     // tinta.portador (PARAMS, ordem da escolha).
     static constexpr int PORTADOR_GOLPE = 0, PORTADOR_SIDECHAIN = 1, PORTADOR_AMBOS = 2;
+
+    // Guarda de segurança (ADR-025): |y| > 8 (+18 dBFS) ou não finito → bloco em silêncio, TINTA reiniciada.
+    static constexpr float LIMIAR_GUARDA = 8.0f;
+    std::uint64_t guardaAtivada() const noexcept { return guardaAtivada_.load(std::memory_order_relaxed); }
     const ciphra::plugin::Ponte& ponte() const noexcept { return ponte_; }
     // Message thread: motivo do último setStateInformation recusado (vazio se aplicou).
     const juce::String& ultimoErroEstado() const noexcept { return ultimoErroEstado_; }
@@ -133,6 +137,7 @@ private:
     std::atomic<std::uint64_t> notasDescartadas_{0};
     std::atomic<std::uint64_t> midiDescartados_{0};
     std::atomic<std::uint64_t> portadorAusente_{0};
+    std::atomic<std::uint64_t> guardaAtivada_{0};
 
     // Fontes de imagem e amostra (o que vai para o estado). Só threads não RT; o audio thread nunca toca.
     mutable std::mutex mutexFontes_;

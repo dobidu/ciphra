@@ -144,6 +144,8 @@ Custo de projeto: uma imagem de 64 colunas a 2 col/s dura 32 s.
 
 **Substituição:** y[n] = x[n] − Σ_r BP_r(x)[n] + √2·Ē[n]·Σ_r E_r[n]·sin(2π·f_r·n/fs + φ_r), com Ē(t) = envelope RMS médio das saídas BP_r (passa-baixa ≤ δ/4). Em tempo real a LP é **causal** (Butterworth de 2.ª ordem em δ/4, SVF TPT; plano 04-02); a referência usava filtfilt, irrealizável no audio thread (custo medido: ρ₁ −0,002, ρ₂ −0,010). A tinta ocupa o lugar do portador nas próprias faixas estreitas.
 
+`[medido]` **Limite de realimentação** (05-02, ADR-025): o banco de BP sobrepostos tem |1 − Σ_r H_r(f)| de até +2,71 dB perto da borda da banda; com a saída de volta na entrada, a Substituição diverge para ganho de laço ≥ −1,5 dB (estável a ≤ −2,5 dB). O adaptador tem guarda de segurança (|y| > +18 dBFS ou não finito → silêncio e reinício da TINTA); a correção estrutural fica para o M5.
+
 BP_r: passa-banda de 2.ª ordem centrado em f_r com banda B (padrão 4 Hz; B ≥ fs/N1 e B ≤ δ/2). Em produção: SVF TPT (base 10 §5) em **double** — Q = f_r/B chega a ~930 na banda padrão (base 13 §6 sobre precisão; base 20 D2 sobre denormais).
 
 ### 4.5 Resultados da referência (o que já se sabe)

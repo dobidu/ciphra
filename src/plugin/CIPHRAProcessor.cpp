@@ -4,6 +4,7 @@
 #include "Parametros.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 
 using namespace ciphra;
@@ -296,6 +297,30 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     for (int ch = 0; ch < nCanais; ++ch)
         buffer.applyGainRamp(ch, 0, n, ganhoAnterior_, s.ganhoSaida);
     ganhoAnterior_ = s.ganhoSaida;
+
+    // ---- Guarda de segurança (ADR-025): saída não finita ou acima de +18 dBFS → bloco em silêncio e TINTA
+    // reiniciada (zera BP, LP e fasores). Protege laços de realimentação externos com ganho ≥ −1,5 dB, em que a
+    // Substituição diverge (05-02: |1 − Σ H_r| chega a +2,71 dB na borda da banda). Em uso normal nunca dispara. ----
+    {
+        bool estourou = false;
+        for (int ch = 0; ch < nCanais && !estourou; ++ch)
+        {
+            const float* y = buffer.getReadPointer(ch);
+            for (int i = 0; i < n; ++i)
+                if (!(std::abs(y[i]) <= LIMIAR_GUARDA)) // pega NaN também
+                {
+                    estourou = true;
+                    break;
+                }
+        }
+        if (estourou)
+        {
+            for (int ch = 0; ch < nCanais; ++ch)
+                buffer.clear(ch, 0, n);
+            escrita_->reset();
+            guardaAtivada_.fetch_add(1, std::memory_order_relaxed);
+        }
+    }
 
     // ---- MIDI out (R3a): só o que cabe nos bytes que os wrappers reservam, sem realocar (FONTES S2:
     // VST3/AU/AUv3/AAX fazem ensureSize(2048); a capacidade do juce::Array não é pública). O MIDI in já

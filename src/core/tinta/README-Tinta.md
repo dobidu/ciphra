@@ -99,7 +99,7 @@ Arquivos: `PassaBaixaTPT.h` (LP do envelope Ē), `EscritaSubstituicao.{h,cpp}` (
 | Denormais: impulso + 60 s, 2 canais, FTZ off (48 e 96 kHz) | 0 estados subnormais no BP e na LP; LP sem proteção: 2/2 subnormais | 0 |
 | Custo, 2 canais | R = 64: 198 ns/amostra (0,95 % de um núcleo a 48 kHz); R = 128: 395 ns (1,90 %) | informativo |
 
-Limite: realimentar a saída na entrada (laço externo sem atenuação) diverge. A tinta reposta só sai pelo BP depois do transitório (~1/(π·B) ≈ 80 ms com B = 4 Hz), e o ganho do laço na banda passa de 1. Não é contrato de `process`; registrado para a fase 05.
+Limite: realimentar a saída na entrada (laço externo sem atenuação) diverge. A tinta reposta só sai pelo BP depois do transitório (~1/(π·B) ≈ 80 ms com B = 4 Hz), e o ganho do laço na banda passa de 1. Não é contrato de `process`; registrado para a fase 05. **Medido no 05-02 (ADR-025):** a causa principal é estrutural, |1 − Σ_r H_r(f)| até +2,71 dB perto da borda da banda; diverge para ganho de laço ≥ −1,5 dB e é estável a ≤ −2,5 dB; um teto de Ē não atua nos casos divergentes. O adaptador tem guarda de segurança; a correção do banco fica para o M5.
 
 ## Fases de Schroeder, VÉU, PINCEL e Escrita (plano 04-03)
 

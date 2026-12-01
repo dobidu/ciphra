@@ -37,7 +37,8 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **Formato:** exporte em WAV ou FLAC, sem perdas. `[medido]` (oráculo, Substituição padrão): MP3 e AAC a 128 kbit/s baixam ρ₁ em ~0,01; a imagem sobrevive, mas FLAC continua sendo o meio canônico.
 - **Sem reamostragem nem time-stretch depois:** as linhas são definidas em Hz e o espaçamento de 11,72 Hz é a CHAVE.
 - **Compressor, limitador e EQ depois do CIPHRA:** efeito sobre a tinta **[pendente]**, a medir. Um notch estreito na banda remove as linhas que atingir.
-- **Sem realimentação:** não ligue a saída do CIPHRA de volta na própria entrada (envio com feedback). A Substituição diverge nesse laço; um teto de proteção está previsto para a fase 05.
+- **Sem realimentação forte:** não ligue a saída do CIPHRA de volta na própria entrada com ganho acima de −3 dB (envio com feedback). A Substituição diverge nesse laço `[medido]` (05-02). Se isso acontecer, uma guarda de segurança silencia o bloco e reinicia a tinta quando a saída passa de +18 dBFS (ADR-025): você ouve cortes, não um estouro. Com o laço a −3 dB ou menos, fica estável.
+- **Sidechain como portador:** com `tinta.portador` em Sidechain, a imagem é escrita no áudio que chega pelo sidechain, e a voz interna fica muda (os golpes seguem no MIDI out). Em Ambos, voz e sidechain são somados (ADR-024).
 
 ## Oculta para os olhos, não para os ouvidos
 A Ocultação (ρ₂) mede só o espectrograma comum. No modo padrão, a tinta muda o timbre da banda que ocupa, e um ouvinte atento distingue o resultado do portador original (ADR-021). Recalibrar para reduzir isso está previsto para depois do beta (M5).
