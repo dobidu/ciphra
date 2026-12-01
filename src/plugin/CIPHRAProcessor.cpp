@@ -20,7 +20,9 @@ std::vector<float> floatsDe(const char* dados, int bytes)
 } // namespace
 
 CIPHRAProcessor::CIPHRAProcessor()
-    : juce::AudioProcessor(BusesProperties().withOutput("Saida", juce::AudioChannelSet::stereo(), true)),
+    : juce::AudioProcessor(BusesProperties()
+                               .withInput("Sidechain", juce::AudioChannelSet::stereo(), false) // ADR-024
+                               .withOutput("Saida", juce::AudioChannelSet::stereo(), true)),
       apvts_(*this, nullptr, "CIPHRA", plugin::criarLayout()),
       moldes_(std::make_unique<comum::TriploBuffer<queda::Molde>>()),
       imagens_(std::make_unique<comum::TriploBuffer<tinta::ImageTable>>()),
@@ -120,6 +122,8 @@ void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSample
     escrita_->prepare(sampleRate, maxBlock, 2);
     escrita_->ligarImagem(imagens_.get());
     mono_.assign(static_cast<std::size_t>(maxBlock), 0.0f);
+    for (auto& c : sidechain_)
+        c.assign(static_cast<std::size_t>(maxBlock), 0.0f);
     nOffsPendentes_ = 0;
 
     fundicao_->iniciar(moldes_.get(), imagens_.get(), amostras_.get());
@@ -130,6 +134,9 @@ void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSample
     // Pedidos iniciais e setters: o único produtor (o audio thread) ainda não roda (RT-17).
     ponte_.reiniciar();
     ponte_.aplicar(alvos(), plugin::BPM_SEM_HOST);
+    // A ponte acabou de pedir o modo de tinta salvo; reset() o adota sem o crossfade de 50 ms a partir do
+    // modo padrão da Escrita (senão toda sessão começaria com 50 ms de troca de modo). Achado no 05-02.
+    escrita_->reset();
     ganhoAnterior_ = ponte_.saida().ganhoSaida;
     preparado_.store(true, std::memory_order_release);
 }
@@ -143,7 +150,17 @@ void CIPHRAProcessor::releaseResources()
 bool CIPHRAProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
 {
     const auto& saida = layouts.getMainOutputChannelSet();
-    return saida == juce::AudioChannelSet::stereo() || saida == juce::AudioChannelSet::mono();
+    if (saida != juce::AudioChannelSet::stereo() && saida != juce::AudioChannelSet::mono())
+        return false;
+    // Sidechain (ADR-024): desligado, mono ou estéreo.
+    if (layouts.inputBuses.size() > 1)
+        return false;
+    if (layouts.inputBuses.size() == 1)
+    {
+        const auto& sc = layouts.inputBuses.getReference(0);
+        return sc.isDisabled() || sc == juce::AudioChannelSet::mono() || sc == juce::AudioChannelSet::stereo();
+    }
+    return true;
 }
 
 void CIPHRAProcessor::preencherTransporte(queda::Transporte& t, double& bpm) noexcept
@@ -219,6 +236,18 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
         notas_[static_cast<std::size_t>(nNotas++)] = {std::clamp(meta.samplePosition, 0, n - 1), meta.data[1], meta.data[2]};
     }
 
+    // ---- Sidechain (ADR-024): copiado ANTES de escrever a saída (o host pode entregar entrada e saída nos mesmos
+    // canais do buffer). Leitura por índice de canal, sem construir AudioBuffer no audio thread. ----
+    const int nSc = getBus(true, 0) != nullptr && getBus(true, 0)->isEnabled()
+                        ? std::min(getChannelCountOfBus(true, 0), 2)
+                        : 0;
+    for (int ch = 0; ch < nSc; ++ch)
+    {
+        const int idx = getChannelIndexInProcessBlockBuffer(true, 0, ch);
+        if (idx < buffer.getNumChannels())
+            std::copy_n(buffer.getReadPointer(idx), n, sidechain_[static_cast<std::size_t>(ch)].data());
+    }
+
     // ---- QUEDA → GOLPE ----
     queda::SaidaEventos saidaEventos{eventos_.data(), ORCAMENTO_GOLPES, 0};
     agendador_->process(t, nNotas > 0 ? notas_.data() : nullptr, nNotas, n, &saidaEventos);
@@ -226,12 +255,36 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     std::fill_n(mono, n, 0.0f);
     // Voz desligada: o pool segue sem golpes novos (caudas e troca de Amostra continuam), e a saída é zerada.
     pool_->process(eventos_.data(), s.golpeLigado ? saidaEventos.n : 0, mono, n);
-    if (!s.golpeLigado)
-        std::fill_n(mono, n, 0.0f);
+    const bool comVoz = s.golpeLigado && s.portador != PORTADOR_SIDECHAIN; // Sidechain: voz muda, MIDI segue
+    const bool comSc = s.portador != PORTADOR_GOLPE;
+    if (comSc && nSc == 0)
+        portadorAusente_.fetch_add(1, std::memory_order_relaxed);
 
-    // ---- Portador nos canais (só GOLPE até o 05-02; tinta.portador registrado) ----
+    // ---- Portador nos canais: voz (mono → canais) + sidechain (mono → canais; estéreo → saída mono por média) ----
     for (int ch = 0; ch < nCanais; ++ch)
-        std::copy_n(mono, n, buffer.getWritePointer(ch));
+    {
+        float* y = buffer.getWritePointer(ch);
+        if (comVoz)
+            std::copy_n(mono, n, y);
+        else
+            std::fill_n(y, n, 0.0f);
+        if (comSc && nSc > 0)
+        {
+            if (nCanais == 1 && nSc == 2)
+            {
+                const float* a = sidechain_[0].data();
+                const float* b = sidechain_[1].data();
+                for (int i = 0; i < n; ++i)
+                    y[i] += 0.5f * (a[i] + b[i]);
+            }
+            else
+            {
+                const float* a = sidechain_[static_cast<std::size_t>(std::min(ch, nSc - 1))].data();
+                for (int i = 0; i < n; ++i)
+                    y[i] += a[i];
+            }
+        }
+    }
     for (int ch = nCanais; ch < buffer.getNumChannels(); ++ch)
         buffer.clear(ch, 0, n);
 

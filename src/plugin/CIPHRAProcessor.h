@@ -66,6 +66,11 @@ public:
     ciphra::fundicao::Contadores contadoresFundicao() const noexcept;
     std::uint64_t notasDescartadas() const noexcept { return notasDescartadas_.load(std::memory_order_relaxed); }
     std::uint64_t midiDescartados() const noexcept { return midiDescartados_.load(std::memory_order_relaxed); }
+    // Blocos com tinta.portador = Sidechain/Ambos e o sidechain desligado ou ausente (ADR-024).
+    std::uint64_t portadorAusente() const noexcept { return portadorAusente_.load(std::memory_order_relaxed); }
+
+    // tinta.portador (PARAMS, ordem da escolha).
+    static constexpr int PORTADOR_GOLPE = 0, PORTADOR_SIDECHAIN = 1, PORTADOR_AMBOS = 2;
     const ciphra::plugin::Ponte& ponte() const noexcept { return ponte_; }
     // Message thread: motivo do último setStateInformation recusado (vazio se aplicou).
     const juce::String& ultimoErroEstado() const noexcept { return ultimoErroEstado_; }
@@ -116,6 +121,7 @@ private:
 
     // Áreas de trabalho do audio thread (alocadas em prepareToPlay).
     std::vector<float> mono_;
+    std::array<std::vector<float>, 2> sidechain_; // cópia do sidechain do bloco (pré-alocada)
     std::array<ciphra::queda::EventoGolpe, ORCAMENTO_GOLPES> eventos_{};
     std::array<ciphra::queda::EventoNota, NOTAS_MAX> notas_{};
     // Note-offs que caem na amostra seguinte ao fim do bloco: saem na amostra 0 do próximo bloco, para o MIDI out
@@ -126,6 +132,7 @@ private:
 
     std::atomic<std::uint64_t> notasDescartadas_{0};
     std::atomic<std::uint64_t> midiDescartados_{0};
+    std::atomic<std::uint64_t> portadorAusente_{0};
 
     // Fontes de imagem e amostra (o que vai para o estado). Só threads não RT; o audio thread nunca toca.
     mutable std::mutex mutexFontes_;
