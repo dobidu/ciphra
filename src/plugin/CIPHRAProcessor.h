@@ -2,23 +2,42 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
-// Adaptador fino (CLAUDE.md, "JUCE só em src/plugin/"). Fase 00: silêncio.
+#include "Fundicao.h"
+#include "Ponte.h"
+#include "comum/TriploBuffer.h"
+#include "golpe/Amostra.h"
+#include "golpe/PoolVozes.h"
+#include "queda/Agendador.h"
+#include "queda/Molde.h"
+#include "tinta/Escrita.h"
+#include "tinta/ImageTable.h"
+
+#include <array>
+#include <atomic>
+#include <memory>
+#include <mutex>
+#include <vector>
+
+// Adaptador fino (CLAUDE.md, "JUCE só em src/plugin/"). Plano 05-01: cadeia QUEDA → GOLPE → TINTA com a
+// FUNDIÇÃO, APVTS de PARAMS e estado versionado. Detalhes em src/plugin/README-Plugin.md.
 // Assinaturas conferidas em JUCE 9.0.5,
 // modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h (FONTES F12).
 class CIPHRAProcessor final : public juce::AudioProcessor
 {
 public:
     CIPHRAProcessor();
-    ~CIPHRAProcessor() override = default;
+    ~CIPHRAProcessor() override;
 
     void prepareToPlay(double sampleRate, int maximumExpectedSamplesPerBlock) override;
-    void releaseResources() override {}
+    void releaseResources() override;
     bool isBusesLayoutSupported(const BusesLayout& layouts) const override;
     void processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override;
+    void processBlockBypassed(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override;
     using juce::AudioProcessor::processBlock;
+    using juce::AudioProcessor::processBlockBypassed;
 
-    juce::AudioProcessorEditor* createEditor() override { return nullptr; }
-    bool hasEditor() const override { return false; }
+    juce::AudioProcessorEditor* createEditor() override; // editor genérico até o 05-04 (ADR-022)
+    bool hasEditor() const override { return true; }
 
     const juce::String getName() const override { return JucePlugin_Name; }
     bool acceptsMidi() const override { return true; }
@@ -32,9 +51,84 @@ public:
     const juce::String getProgramName(int) override { return {}; }
     void changeProgramName(int, const juce::String&) override {}
 
-    void getStateInformation(juce::MemoryBlock&) override {}
-    void setStateInformation(const void*, int) override {}
+    void getStateInformation(juce::MemoryBlock& destino) override;
+    void setStateInformation(const void* dados, int tamanho) override;
+
+    juce::AudioProcessorParameter* getBypassParameter() const override;
+
+    // ---- Message thread / estado (não RT) ----
+    // Imagem de luminância W × H (row-major, linha 0 = topo, [0, 1]) e amostra mono do usuário.
+    bool carregarImagem(const float* lum, int W, int H);
+    bool carregarAmostra(const float* x, int n, double fs);
+    juce::AudioProcessorValueTreeState& parametros() noexcept { return apvts_; }
+
+    // ---- Diagnóstico (qualquer thread) ----
+    ciphra::fundicao::Contadores contadoresFundicao() const noexcept;
+    std::uint64_t notasDescartadas() const noexcept { return notasDescartadas_.load(std::memory_order_relaxed); }
+    std::uint64_t midiDescartados() const noexcept { return midiDescartados_.load(std::memory_order_relaxed); }
+    const ciphra::plugin::Ponte& ponte() const noexcept { return ponte_; }
+
+    // Capacidade de note-ons de entrada por bloco (RT-05: excesso descartado e contado).
+    static constexpr int NOTAS_MAX = 128;
+    // Orçamento B de golpes por bloco do Agendador (R3a: ⌊2048/18⌋; FONTES S2).
+    static constexpr int ORCAMENTO_GOLPES = 2048 / 18;
+    // Bytes de um golpe no MidiBuffer: note-on + note-off, 2 × (4 + 2 + 3) (README-Queda, R3a).
+    static constexpr int BYTES_POR_GOLPE = 18;
+    static constexpr int BYTES_POR_MENSAGEM = 9; // 4 (posição) + 2 (tamanho) + 3 (bytes MIDI)
+    // Bytes que os wrappers reservam no MidiBuffer (FONTES S2; juce_audio_plugin_client_VST3.cpp:3844,
+    // AU_1.mm:276, AUv3.mm:563, AAX.cpp:1938, conferido em 2026-12-01).
+    static constexpr int BYTES_MIDI_RESERVADOS = 2048;
 
 private:
+    struct FonteImagem
+    {
+        std::vector<float> lum;
+        int W = 0, H = 0;
+        bool usuario = false;
+    };
+    struct FonteAmostra
+    {
+        std::vector<float> x;
+        double fs = 48000.0;
+        bool usuario = false;
+    };
+
+    void carregarPadroes();
+    void enviarFontesParaFundicao(); // não RT; com mutexFontes_ tomado pelo chamador
+    ciphra::plugin::Alvos alvos() noexcept;
+    void preencherTransporte(ciphra::queda::Transporte& t, double& bpm) noexcept;
+
+    juce::AudioProcessorValueTreeState apvts_;
+    ciphra::plugin::Ponte ponte_;
+
+    std::unique_ptr<ciphra::comum::TriploBuffer<ciphra::queda::Molde>> moldes_;
+    std::unique_ptr<ciphra::comum::TriploBuffer<ciphra::tinta::ImageTable>> imagens_;
+    std::unique_ptr<ciphra::comum::TriploBuffer<ciphra::golpe::Amostra>> amostras_;
+    std::unique_ptr<ciphra::queda::Agendador> agendador_;
+    std::unique_ptr<ciphra::golpe::PoolVozes> pool_;
+    std::unique_ptr<ciphra::tinta::Escrita> escrita_;
+    std::unique_ptr<ciphra::fundicao::Fundicao> fundicao_;
+    bool preparado_ = false;
+
+    // Áreas de trabalho do audio thread (alocadas em prepareToPlay).
+    std::vector<float> mono_;
+    std::array<ciphra::queda::EventoGolpe, ORCAMENTO_GOLPES> eventos_{};
+    std::array<ciphra::queda::EventoNota, NOTAS_MAX> notas_{};
+    // Note-offs que caem na amostra seguinte ao fim do bloco: saem na amostra 0 do próximo bloco, para o MIDI out
+    // não depender do tamanho de bloco (AC-Q2 pelo adaptador). No máximo um por golpe do bloco.
+    std::array<std::uint8_t, ORCAMENTO_GOLPES> offsPendentes_{};
+    int nOffsPendentes_ = 0;
+    float ganhoAnterior_ = 1.0f;
+
+    std::atomic<std::uint64_t> notasDescartadas_{0};
+    std::atomic<std::uint64_t> midiDescartados_{0};
+
+    // Fontes de imagem e amostra (o que vai para o estado). Só threads não RT; o audio thread nunca toca.
+    mutable std::mutex mutexFontes_;
+    FonteImagem fonteImagem_;
+    FonteAmostra fonteAmostra_;
+
+    friend struct EstadoAcesso; // Estado.cpp
+
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CIPHRAProcessor)
 };

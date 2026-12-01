@@ -1,0 +1,188 @@
+#include "Ponte.h"
+
+#include "Parametros.h"
+
+#include <algorithm>
+#include <cmath>
+
+namespace ciphra::plugin
+{
+
+namespace
+{
+// Ordem = enum Ponte::P.
+constexpr const char* IDS[] = {
+    id::quedaModo, id::quedaDuracao, id::quedaSync, id::quedaRestituicao, id::quedaPeso, id::quedaDeriva,
+    id::quedaMesaAmp, id::quedaMesaBeta, id::quedaQuant, id::quedaGrade, id::quedaCurva, id::quedaFaixaDb,
+    id::quedaInverter, id::quedaGatilho, id::quedaPadrao, id::quedaDtMin, id::quedaSemente, id::quedaZonas,
+    id::golpeLigado, id::golpeAfinacao, id::golpeVarCents, id::golpeVarInicioMs, id::golpeLpBase, id::golpeLpVel,
+    id::golpeGanho,
+    id::tintaModo, id::tintaChaveN1, id::tintaM, id::tintaFLo, id::tintaLinhas, id::tintaColunasPorS, id::tintaBrilho,
+    id::tintaVeu, id::tintaPincel, id::tintaBandaBp, id::tintaInicio, id::tintaLoop, id::tintaSementeFase,
+    id::tintaPortador,
+    id::saidaGanho, id::saidaMidi, id::saidaBypass};
+
+constexpr int N1S[] = {8192, 16384, 32768}; // tinta.chave_n1 (PARAMS)
+
+int inteiro(float v) noexcept { return static_cast<int>(std::lround(v)); }
+bool ligado(float v) noexcept { return v >= 0.5f; }
+
+bool igual(const fundicao::PedidoMolde& a, const fundicao::PedidoMolde& b) noexcept
+{
+    return a.modo == b.modo && a.e == b.e && a.L_s == b.L_s && a.dtMin_s == b.dtMin_s && a.deriva == b.deriva &&
+           a.amp == b.amp && a.beta == b.beta && a.zonas == b.zonas && a.semente == b.semente;
+}
+
+bool igual(const fundicao::PedidoImagem& a, const fundicao::PedidoImagem& b) noexcept
+{
+    return a.chave.n1 == b.chave.n1 && a.chave.m == b.chave.m && a.chave.fLo == b.chave.fLo &&
+           a.chave.linhas == b.chave.linhas && a.brilho == b.brilho && a.sementeFase == b.sementeFase;
+}
+} // namespace
+
+static_assert(sizeof(IDS) / sizeof(IDS[0]) == 42, "um ID por parâmetro de PARAMS");
+
+void Ponte::ligar(juce::AudioProcessorValueTreeState& apvts)
+{
+    for (int i = 0; i < N_PARAMS; ++i)
+    {
+        p_[static_cast<std::size_t>(i)] = apvts.getRawParameterValue(IDS[i]);
+        jassert(p_[static_cast<std::size_t>(i)] != nullptr);
+    }
+}
+
+void Ponte::aplicar(const Alvos& a, double bpm) noexcept
+{
+    for (int i = 0; i < N_PARAMS; ++i)
+        v_[static_cast<std::size_t>(i)] = p_[static_cast<std::size_t>(i)]->load(std::memory_order_relaxed);
+    const auto v = [this](P k) noexcept { return v_[static_cast<std::size_t>(k)]; };
+    if (!(bpm > 0.0))
+        bpm = BPM_SEM_HOST;
+
+    // ---- QUEDA: parâmetros G e SB (cópia trivial a cada bloco; RT-06) ----
+    queda::Parametros qp;
+    qp.sync = ligado(v(QSync));
+    // [pendente] fórmula de compasso: 1 compasso = 4 PPQ (4/4), como no núcleo (README-Queda).
+    qp.duracaoPpq = 4.0 * duracaoCompassos(v(QDuracao));
+    qp.duracaoMs = duracaoMs(v(QDuracao));
+    qp.quant = v(QQuant);
+    qp.gradePpq = gradePpq(inteiro(v(QGrade)));
+    qp.inverter = ligado(v(QInverter));
+    qp.gatilho = inteiro(v(QGatilho)) == 1 ? queda::Gatilho::Transporte : queda::Gatilho::Nota;
+    qp.padrao = static_cast<std::uint16_t>(std::clamp(inteiro(v(QPadrao)), 0, 0xFFFF));
+    qp.dtMinMs = v(QDtMin);
+    qp.peso = v(QPeso);
+    qp.curva = v(QCurva);
+    qp.faixaDb = v(QFaixaDb);
+    if (a.agendador != nullptr)
+        a.agendador->setParametros(qp);
+
+    // ---- GOLPE (RT-13) ----
+    golpe::ParamsGolpe pg;
+    pg.ligado = ligado(v(GLigado));
+    pg.afinacaoSt = v(GAfinacao);
+    pg.varCents = v(GVarCents);
+    pg.varInicioMs = v(GVarInicio);
+    pg.lpBase = v(GLpBase);
+    pg.lpVel = v(GLpVel);
+    pg.ganhoDb = v(GGanho);
+    pg.peso = v(QPeso);
+    pg.semente = static_cast<std::uint32_t>(std::clamp(inteiro(v(QSemente)), 0, 65535));
+    if (a.pool != nullptr)
+        a.pool->setParametros(pg);
+
+    // ---- Molde (F): pedido só quando muda (RT-17) ----
+    fundicao::PedidoMolde pm;
+    pm.modo = inteiro(v(QModo)) == 1 ? fundicao::PedidoMolde::Modo::Caos : fundicao::PedidoMolde::Modo::Plana;
+    pm.e = v(QRestituicao);
+    pm.L_s = qp.sync ? qp.duracaoPpq * 60.0 / bpm : qp.duracaoMs / 1000.0;
+    pm.dtMin_s = qp.dtMinMs / 1000.0;
+    pm.deriva = v(QDeriva);
+    pm.amp = v(QMesaAmp);
+    pm.beta = v(QMesaBeta);
+    pm.zonas = std::clamp(inteiro(v(QZonas)), 1, 8);
+    pm.semente = static_cast<std::uint64_t>(pg.semente);
+    if (a.fundicao != nullptr && (primeira_ || !igual(pm, ultMolde_)))
+    {
+        a.fundicao->pedirMolde(pm); // FIFO coalescer: se cheia, fica pendente e bombear() empurra
+        ultMolde_ = pm;
+    }
+
+    // ---- ImageTable (F) ----
+    fundicao::PedidoImagem pi;
+    pi.chave.n1 = N1S[std::clamp(inteiro(v(TChaveN1)), 0, 2)];
+    pi.chave.m = std::clamp(inteiro(v(TM)), 3, 16);
+    pi.chave.fLo = v(TFLo);
+    pi.chave.linhas = std::clamp(inteiro(v(TLinhas)), tinta::R_MIN, tinta::R_MAX);
+    pi.brilho = static_cast<tinta::Brilho>(std::clamp(inteiro(v(TBrilho)), 0, 2));
+    pi.sementeFase = static_cast<std::uint64_t>(std::clamp(inteiro(v(TSementeFase)), 0, 65535));
+    if (a.fundicao != nullptr && (primeira_ || !igual(pi, ultImagem_)))
+    {
+        a.fundicao->pedirImagem(pi);
+        ultImagem_ = pi;
+    }
+
+    // ---- Escrita (RT-07, RT-14, RT-16): setters só quando mudam ----
+    if (a.escrita != nullptr)
+    {
+        const int modo = std::clamp(inteiro(v(TModo)), 0, 3);
+        if (modo != ultModoTinta_)
+        {
+            a.escrita->setModo(static_cast<tinta::ModoEscrita>(modo)); // crossfade de 50 ms (04-03)
+            ultModoTinta_ = modo;
+        }
+        // PARAMS: c ≤ δ/2 e B ≤ δ/2 com o δ da CHAVE pedida; a Escrita só confere o teto da janela viável.
+        const double meioDelta = 0.5 * pi.chave.delta();
+        double c = v(TColunas), B = v(TBanda);
+        if (c > meioDelta)
+        {
+            c = meioDelta;
+            limitacoes_.fetch_add(1, std::memory_order_relaxed);
+        }
+        if (B > meioDelta)
+        {
+            B = meioDelta;
+            limitacoes_.fetch_add(1, std::memory_order_relaxed);
+        }
+        if (c != ultC_ || cPendente_)
+        {
+            cPendente_ = !a.escrita->setColunasPorS(c);
+            if (cPendente_ && c != ultC_)
+                recusas_.fetch_add(1, std::memory_order_relaxed);
+            ultC_ = c;
+        }
+        if (B != ultB_ || bPendente_)
+        {
+            bPendente_ = !a.escrita->setBanda(B);
+            if (bPendente_ && B != ultB_)
+                recusas_.fetch_add(1, std::memory_order_relaxed);
+            ultB_ = B;
+        }
+        const double veu = v(TVeu), pincel = v(TPincel);
+        if (veu != ultVeu)
+        {
+            if (!a.escrita->setVeu(veu))
+                recusas_.fetch_add(1, std::memory_order_relaxed);
+            ultVeu = veu;
+        }
+        if (pincel != ultPincel)
+        {
+            if (!a.escrita->setPincel(pincel))
+                recusas_.fetch_add(1, std::memory_order_relaxed);
+            ultPincel = pincel;
+        }
+    }
+
+    if (a.fundicao != nullptr)
+        a.fundicao->bombear(); // RT-17: uma vez por bloco
+
+    // ---- Saída ----
+    saida_.ganhoSaida = static_cast<float>(std::pow(10.0, static_cast<double>(v(SGanho)) / 20.0));
+    saida_.midiOut = ligado(v(SMidi));
+    saida_.bypass = ligado(v(SBypass));
+    saida_.golpeLigado = pg.ligado;
+    saida_.portador = std::clamp(inteiro(v(TPortador)), 0, 2);
+    primeira_ = false;
+}
+
+} // namespace ciphra::plugin

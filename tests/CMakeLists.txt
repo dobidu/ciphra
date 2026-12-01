@@ -68,6 +68,27 @@ if(CIPHRA_BUILD_TOOLS)
     catch_discover_tests(ciphra_tests_render TEST_PREFIX "render." DISCOVERY_MODE PRE_TEST)
 endif()
 
+# Adaptador do plugin (plano 05-01): linka o shared code do juce_add_plugin (target CIPHRA, JUCEUtils.cmake).
+if(CIPHRA_BUILD_PLUGIN AND CIPHRA_BUILD_TOOLS)
+    add_executable(ciphra_tests_plugin
+        test_plugin_params.cpp
+        test_plugin_process.cpp
+    )
+    # Os módulos JUCE entram PRIVATE no CIPHRA: o teste usa os mesmos include dirs e definições
+    # (JucePlugin_*, JUCE_MODULE_AVAILABLE_*) do shared code; os objetos vêm da lib estática.
+    target_include_directories(ciphra_tests_plugin PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/plugin
+        $<TARGET_PROPERTY:CIPHRA,INCLUDE_DIRECTORIES>)
+    target_compile_definitions(ciphra_tests_plugin PRIVATE $<TARGET_PROPERTY:CIPHRA,COMPILE_DEFINITIONS>)
+    target_link_libraries(ciphra_tests_plugin PRIVATE CIPHRA ciphra_render_lib ciphra_warnings Catch2::Catch2WithMain)
+    target_compile_definitions(ciphra_tests_plugin PRIVATE
+        CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden"
+        CIPHRA_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(ciphra_tests_plugin PRIVATE -Wno-mismatched-new-delete)
+    endif()
+    catch_discover_tests(ciphra_tests_plugin TEST_PREFIX "plugin." DISCOVERY_MODE PRE_TEST)
+endif()
+
 # GCC 11–13: -Wmismatched-new-delete é falso positivo quando operator new/delete substituídos
 # (rt_alloc_guard.h, sobre malloc/free) são inlinados no chamador; o #pragma do header não cobre
 # o ponto de inlining (visto no CI ubuntu-22.04/gcc 11, plano 00-02). Só no executável de teste.

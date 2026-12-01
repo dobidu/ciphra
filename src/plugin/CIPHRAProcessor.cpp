@@ -1,13 +1,135 @@
 #include "CIPHRAProcessor.h"
 
-CIPHRAProcessor::CIPHRAProcessor()
-    : juce::AudioProcessor(BusesProperties().withOutput("Saida", juce::AudioChannelSet::stereo(), true))
+#include "CiphraDados.h"
+#include "Parametros.h"
+
+#include <algorithm>
+#include <cstring>
+
+using namespace ciphra;
+
+namespace
 {
+// Lê float32 little-endian de um recurso embutido (BinaryData). Plataformas-alvo são little-endian.
+std::vector<float> floatsDe(const char* dados, int bytes)
+{
+    std::vector<float> v(static_cast<std::size_t>(bytes) / sizeof(float));
+    std::memcpy(v.data(), dados, v.size() * sizeof(float));
+    return v;
+}
+} // namespace
+
+CIPHRAProcessor::CIPHRAProcessor()
+    : juce::AudioProcessor(BusesProperties().withOutput("Saida", juce::AudioChannelSet::stereo(), true)),
+      apvts_(*this, nullptr, "CIPHRA", plugin::criarLayout()),
+      moldes_(std::make_unique<comum::TriploBuffer<queda::Molde>>()),
+      imagens_(std::make_unique<comum::TriploBuffer<tinta::ImageTable>>()),
+      amostras_(std::make_unique<comum::TriploBuffer<golpe::Amostra>>()),
+      agendador_(std::make_unique<queda::Agendador>()),
+      pool_(std::make_unique<golpe::PoolVozes>()),
+      escrita_(std::make_unique<tinta::Escrita>()),
+      fundicao_(std::make_unique<fundicao::Fundicao>())
+{
+    ponte_.ligar(apvts_);
+    carregarPadroes();
 }
 
-void CIPHRAProcessor::prepareToPlay(double, int)
+CIPHRAProcessor::~CIPHRAProcessor()
 {
-    // Fase 00: nada a preparar. O núcleo (src/core) entra nas fases 01–04.
+    fundicao_->parar();
+}
+
+void CIPHRAProcessor::carregarPadroes()
+{
+    // Padrões do plano 05-01 (D2, ADR-023): rosto64 procedural (ADR-013) e a amostra de teste do GOLPE.
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    fonteImagem_.lum = floatsDe(CiphraDados::rosto64_f32, CiphraDados::rosto64_f32Size);
+    fonteImagem_.W = fonteImagem_.H = 64;
+    fonteImagem_.usuario = false;
+    fonteAmostra_.x = floatsDe(CiphraDados::golpe_amostra_48k_f32, CiphraDados::golpe_amostra_48k_f32Size);
+    fonteAmostra_.fs = 48000.0;
+    fonteAmostra_.usuario = false;
+}
+
+void CIPHRAProcessor::enviarFontesParaFundicao()
+{
+    fundicao_->carregarImagem(fonteImagem_.lum.data(), fonteImagem_.W, fonteImagem_.H);
+    fundicao_->carregarAmostra(fonteAmostra_.x.data(), static_cast<int>(fonteAmostra_.x.size()), fonteAmostra_.fs);
+}
+
+bool CIPHRAProcessor::carregarImagem(const float* lum, int W, int H)
+{
+    if (lum == nullptr || W < 1 || H < 1 || W > fundicao::Fundicao::IMAGEM_MAX || H > fundicao::Fundicao::IMAGEM_MAX)
+        return false;
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    fonteImagem_.lum.assign(lum, lum + static_cast<std::size_t>(W) * static_cast<std::size_t>(H));
+    fonteImagem_.W = W;
+    fonteImagem_.H = H;
+    fonteImagem_.usuario = true;
+    return fundicao_->carregarImagem(lum, W, H); // a thread da FUNDIÇÃO pega no próximo ciclo (ou após iniciar)
+}
+
+bool CIPHRAProcessor::carregarAmostra(const float* x, int n, double fs)
+{
+    if (x == nullptr || n < 1 || n > golpe::AMOSTRA_MAX || !(fs > 0.0))
+        return false;
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    fonteAmostra_.x.assign(x, x + n);
+    fonteAmostra_.fs = fs;
+    fonteAmostra_.usuario = true;
+    return fundicao_->carregarAmostra(x, n, fs);
+}
+
+fundicao::Contadores CIPHRAProcessor::contadoresFundicao() const noexcept
+{
+    return fundicao_->contadores();
+}
+
+plugin::Alvos CIPHRAProcessor::alvos() noexcept
+{
+    return {agendador_.get(), pool_.get(), escrita_.get(), fundicao_.get()};
+}
+
+void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSamplesPerBlock)
+{
+    // Processamento parado (contrato do host): aqui pode alocar. A FUNDIÇÃO para antes de mexer nos triplos
+    // buffers (é o único escritor deles) e reinicia depois (RT-02: prepare antes de qualquer leitura).
+    fundicao_->parar();
+    const int maxBlock = std::max(1, maximumExpectedSamplesPerBlock);
+
+    moldes_->prepare(queda::Molde{});
+    {
+        auto modeloImagem = std::make_unique<tinta::ImageTable>();
+        imagens_->prepare(*modeloImagem);
+        auto modeloAmostra = std::make_unique<golpe::Amostra>();
+        amostras_->prepare(*modeloAmostra);
+    }
+
+    agendador_->prepare(sampleRate, maxBlock, ORCAMENTO_GOLPES);
+    agendador_->ligarMoldes(moldes_.get()); // RT-06: só aqui, com o processamento parado
+    pool_->prepare(sampleRate, maxBlock);
+    pool_->ligarAmostras(amostras_.get());
+    escrita_->prepare(sampleRate, maxBlock, 2);
+    escrita_->ligarImagem(imagens_.get());
+    mono_.assign(static_cast<std::size_t>(maxBlock), 0.0f);
+    nOffsPendentes_ = 0;
+
+    fundicao_->iniciar(moldes_.get(), imagens_.get(), amostras_.get());
+    {
+        const std::lock_guard<std::mutex> trava(mutexFontes_);
+        enviarFontesParaFundicao();
+    }
+    // Pedidos iniciais e setters: o único produtor (o audio thread) ainda não roda (RT-17).
+    ponte_.reiniciar();
+    ponte_.aplicar(alvos(), plugin::BPM_SEM_HOST);
+    ganhoAnterior_ = ponte_.saida().ganhoSaida;
+    preparado_ = true;
+}
+
+void CIPHRAProcessor::releaseResources()
+{
+    fundicao_->parar();
+    preparado_ = false;
 }
 
 bool CIPHRAProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
@@ -16,11 +138,153 @@ bool CIPHRAProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
     return saida == juce::AudioChannelSet::stereo() || saida == juce::AudioChannelSet::mono();
 }
 
+void CIPHRAProcessor::preencherTransporte(queda::Transporte& t, double& bpm) noexcept
+{
+    // SPEC §3.5: PositionInfo uma vez por bloco; todo campo Optional pode faltar.
+    bpm = plugin::BPM_SEM_HOST;
+    auto* ph = getPlayHead();
+    if (ph == nullptr)
+        return;
+    const auto pos = ph->getPosition();
+    if (!pos.hasValue())
+        return;
+    t.disponivel = true;
+    if (const auto v = pos->getTimeInSamples())
+        t.timeInSamples = *v;
+    if (const auto v = pos->getPpqPosition())
+        t.ppq = *v;
+    if (const auto v = pos->getBpm())
+    {
+        t.bpm = *v;
+        if (*v > 0.0)
+            bpm = *v;
+    }
+    if (const auto v = pos->getPpqPositionOfLastBarStart())
+        t.ppqUltimoCompasso = *v;
+    if (const auto v = pos->getTimeSignature())
+    {
+        t.compassoNum = v->numerator;
+        t.compassoDen = v->denominator;
+    }
+    if (const auto v = pos->getLoopPoints())
+        t.loop = queda::Transporte::Loop{v->ppqStart, v->ppqEnd};
+    t.tocando = pos->getIsPlaying();
+    t.emLoop = pos->getIsLooping();
+}
+
 void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
-    juce::ScopedNoDenormals semDenormais; // CLAUDE.md, FTZ/DAZ no adaptador
-    buffer.clear();                       // fase 00: saída em silêncio (plano 00-01)
-    midi.clear();                         // sem MIDI out até a fase 01
+    juce::ScopedNoDenormals semDenormais; // CLAUDE.md, FTZ/DAZ no adaptador (RT-10)
+    const int n = buffer.getNumSamples();
+    const int nCanais = std::min(getTotalNumOutputChannels(), buffer.getNumChannels());
+    if (n <= 0 || nCanais <= 0 || !preparado_ || n > static_cast<int>(mono_.size()))
+        return; // base 20 B3/B4: 0 amostras ou nada preparado → nada a fazer; MIDI segue intacto
+
+    queda::Transporte t;
+    double bpm = plugin::BPM_SEM_HOST;
+    preencherTransporte(t, bpm);
+    ponte_.aplicar(alvos(), bpm);
+    const auto& s = ponte_.saida();
+
+    if (s.bypass)
+    {
+        processBlockBypassed(buffer, midi);
+        return;
+    }
+
+    // ---- MIDI in: note-ons → EventoNota (RT-05: excesso contado) ----
+    int nNotas = 0;
+    for (const auto meta : midi)
+    {
+        if (meta.numBytes < 3 || (meta.data[0] & 0xF0) != 0x90 || meta.data[2] == 0)
+            continue;
+        if (nNotas == NOTAS_MAX)
+        {
+            notasDescartadas_.fetch_add(1, std::memory_order_relaxed);
+            continue;
+        }
+        notas_[static_cast<std::size_t>(nNotas++)] = {std::clamp(meta.samplePosition, 0, n - 1), meta.data[1], meta.data[2]};
+    }
+
+    // ---- QUEDA → GOLPE ----
+    queda::SaidaEventos saidaEventos{eventos_.data(), ORCAMENTO_GOLPES, 0};
+    agendador_->process(t, nNotas > 0 ? notas_.data() : nullptr, nNotas, n, &saidaEventos);
+    float* mono = mono_.data();
+    std::fill_n(mono, n, 0.0f);
+    // Voz desligada: o pool segue sem golpes novos (caudas e troca de Amostra continuam), e a saída é zerada.
+    pool_->process(eventos_.data(), s.golpeLigado ? saidaEventos.n : 0, mono, n);
+    if (!s.golpeLigado)
+        std::fill_n(mono, n, 0.0f);
+
+    // ---- Portador nos canais (só GOLPE até o 05-02; tinta.portador registrado) ----
+    for (int ch = 0; ch < nCanais; ++ch)
+        std::copy_n(mono, n, buffer.getWritePointer(ch));
+    for (int ch = nCanais; ch < buffer.getNumChannels(); ++ch)
+        buffer.clear(ch, 0, n);
+
+    // ---- TINTA ----
+    std::array<float*, 2> io{buffer.getWritePointer(0), nCanais > 1 ? buffer.getWritePointer(1) : nullptr};
+    escrita_->process(io.data(), std::min(nCanais, 2), n);
+
+    // ---- Saída: rampa linear de ganho por bloco [recomendação] (base 16 §3) ----
+    for (int ch = 0; ch < nCanais; ++ch)
+        buffer.applyGainRamp(ch, 0, n, ganhoAnterior_, s.ganhoSaida);
+    ganhoAnterior_ = s.ganhoSaida;
+
+    // ---- MIDI out (R3a): só o que cabe nos bytes que os wrappers reservam, sem realocar (FONTES S2:
+    // VST3/AU/AUv3/AAX fazem ensureSize(2048); a capacidade do juce::Array não é pública). O MIDI in já
+    // presente é descontado. [pendente] Standalone: o AudioProcessorPlayer não reserva (05-01, APPLY-LOG).
+    // Note-off na amostra seguinte ao note-on ("one-shot" de percussão) [recomendação] (05-01); quando ela cai
+    // fora do bloco, sai na amostra 0 do próximo, com prioridade (não fica nota presa). ----
+    int livres = BYTES_MIDI_RESERVADOS - midi.data.size();
+    {
+        int k = 0;
+        for (; k < nOffsPendentes_ && livres >= BYTES_POR_MENSAGEM; ++k)
+        {
+            const juce::uint8 off[3] = {0x80, offsPendentes_[static_cast<std::size_t>(k)], 0};
+            midi.addEvent(off, 3, 0);
+            livres -= BYTES_POR_MENSAGEM;
+        }
+        // Os que não couberam seguem pendentes (raro: MIDI in quase enchendo os 2048 B).
+        std::copy(offsPendentes_.begin() + k, offsPendentes_.begin() + nOffsPendentes_, offsPendentes_.begin());
+        nOffsPendentes_ -= k;
+    }
+    if (s.midiOut && saidaEventos.n > 0)
+    {
+        const int cabem = std::max(0, std::min(livres / BYTES_POR_GOLPE, ORCAMENTO_GOLPES - nOffsPendentes_));
+        const int k = std::min(saidaEventos.n, cabem);
+        for (int i = 0; i < k; ++i)
+        {
+            const auto& e = eventos_[static_cast<std::size_t>(i)];
+            const juce::uint8 on[3] = {0x90, e.nota, e.velocity};
+            midi.addEvent(on, 3, e.offset);
+            if (e.offset + 1 < n)
+            {
+                const juce::uint8 off[3] = {0x80, e.nota, 0};
+                midi.addEvent(off, 3, e.offset + 1);
+            }
+            else
+                offsPendentes_[static_cast<std::size_t>(nOffsPendentes_++)] = e.nota;
+        }
+        if (k < saidaEventos.n)
+            midiDescartados_.fetch_add(static_cast<std::uint64_t>(saidaEventos.n - k), std::memory_order_relaxed);
+    }
+}
+
+void CIPHRAProcessor::processBlockBypassed(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+{
+    // Bypass: silêncio (o plugin é instrumento: não há entrada a repassar); MIDI in segue intacto.
+    buffer.clear();
+}
+
+juce::AudioProcessorParameter* CIPHRAProcessor::getBypassParameter() const
+{
+    return apvts_.getParameter(plugin::id::saidaBypass);
+}
+
+juce::AudioProcessorEditor* CIPHRAProcessor::createEditor()
+{
+    return new juce::GenericAudioProcessorEditor(*this);
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

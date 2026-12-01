@@ -24,7 +24,21 @@ juce_add_plugin(CIPHRA
 
 target_sources(CIPHRA PRIVATE
     CIPHRAProcessor.cpp
+    Parametros.cpp
+    Ponte.cpp
+    Estado.cpp
 )
+
+# Imagem e amostra padrão (plano 05-01, D2): rosto64 procedural (ADR-013) e a amostra de teste do GOLPE.
+juce_add_binary_data(CiphraDados
+    NAMESPACE CiphraDados
+    HEADER_NAME CiphraDados.h
+    SOURCES
+        ${PROJECT_SOURCE_DIR}/tests/golden/rosto64.f32
+        ${PROJECT_SOURCE_DIR}/tests/golden/golpe_amostra_48k.f32
+)
+# O VST3 é objeto compartilhado: as libs estáticas do núcleo entram nele e precisam de PIC (não muda o FP).
+set_target_properties(CiphraDados ciphra_core ciphra_fundicao PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 target_compile_definitions(CIPHRA PUBLIC
     JUCE_WEB_BROWSER=0   # sem WebView na v1 (ciphra_ui_ux.md, restrições)
@@ -36,6 +50,8 @@ target_compile_definitions(CIPHRA PUBLIC
 target_link_libraries(CIPHRA
     PRIVATE
         ciphra_core
+        ciphra_fundicao
+        CiphraDados
         juce::juce_audio_utils
     PUBLIC
         juce::juce_recommended_config_flags
@@ -45,5 +61,6 @@ target_link_libraries(CIPHRA
 
 # -Wall -Wextra -Wpedantic só nos nossos arquivos; os módulos JUCE ficam com as flags recomendadas do JUCE.
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
-    set_source_files_properties(CIPHRAProcessor.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic")
+    set_source_files_properties(CIPHRAProcessor.cpp Parametros.cpp Ponte.cpp Estado.cpp
+                                PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic")
 endif()

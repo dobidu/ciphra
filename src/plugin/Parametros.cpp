@@ -1,0 +1,148 @@
+#include "Parametros.h"
+
+#include <algorithm>
+#include <cmath>
+#include <memory>
+
+// Assinaturas conferidas em JUCE 9.0.5 (verificado em 2026-12-01, FONTES F12):
+//   juce_audio_processors_headless/utilities/juce_AudioParameter{Float,Int,Bool,Choice}.h (construtor com Attributes),
+//   juce_AudioProcessorParameterWithID.h (ParameterID(id, versionHint)),
+//   juce_core/maths/juce_NormalisableRange.h (setSkewForCentre).
+namespace ciphra::plugin
+{
+
+double duracaoCompassos(float u) noexcept
+{
+    const int passo = std::clamp(static_cast<int>(std::lround(static_cast<double>(u) * (DURACAO_PASSOS - 1))), 0,
+                                 DURACAO_PASSOS - 1);
+    return DURACAO_COMPASSOS[passo];
+}
+
+double duracaoMs(float u) noexcept
+{
+    const double v = std::clamp(static_cast<double>(u), 0.0, 1.0);
+    return 20.0 * std::pow(200.0, v); // PARAMS: 20–4000 ms
+}
+
+double gradePpq(int indice) noexcept
+{
+    // 1/8, 1/16, 1/32, 1/64 de semibreve (4 PPQ) e tercinas de 1/8, 1/16, 1/32 (2/3 do valor).
+    static constexpr double ppq[GRADES] = {0.5, 0.25, 0.125, 0.0625, 0.5 * 2.0 / 3.0, 0.25 * 2.0 / 3.0,
+                                           0.125 * 2.0 / 3.0};
+    return ppq[std::clamp(indice, 0, GRADES - 1)];
+}
+
+namespace
+{
+using Layout = juce::AudioProcessorValueTreeState::ParameterLayout;
+using juce::AudioParameterBool;
+using juce::AudioParameterChoice;
+using juce::AudioParameterFloat;
+using juce::AudioParameterFloatAttributes;
+using juce::AudioParameterInt;
+using juce::NormalisableRange;
+using juce::ParameterID;
+
+ParameterID pid(const char* s) { return ParameterID{s, VERSAO_PARAMETROS}; }
+
+// Nomes, unidades e escolhas são UTF-8 no fonte ("Substituição", "VÉU"): juce::String(const char*) os leria como
+// ASCII (mojibake no host). Achado pelo teste AC-1 (plano 05-01).
+juce::String u8(const char* s) { return juce::String::fromUTF8(s); }
+
+juce::StringArray u8(std::initializer_list<const char*> itens)
+{
+    juce::StringArray a;
+    for (const char* i : itens)
+        a.add(u8(i));
+    return a;
+}
+
+std::unique_ptr<AudioParameterFloat> flutuante(const char* id, const char* nome, float lo, float hi, float padrao,
+                                               const char* unidade, float centro = -1.0f)
+{
+    NormalisableRange<float> r(lo, hi);
+    if (centro > lo && centro < hi)
+        r.setSkewForCentre(centro);
+    return std::make_unique<AudioParameterFloat>(pid(id), u8(nome), r, padrao,
+                                                 AudioParameterFloatAttributes().withLabel(u8(unidade)));
+}
+
+std::unique_ptr<AudioParameterInt> inteiro(const char* id, const char* nome, int lo, int hi, int padrao)
+{
+    return std::make_unique<AudioParameterInt>(pid(id), u8(nome), lo, hi, padrao);
+}
+
+std::unique_ptr<AudioParameterBool> booleano(const char* id, const char* nome, bool padrao)
+{
+    return std::make_unique<AudioParameterBool>(pid(id), u8(nome), padrao);
+}
+
+std::unique_ptr<AudioParameterChoice> escolha(const char* id, const char* nome, std::initializer_list<const char*> itens,
+                                              int padrao)
+{
+    return std::make_unique<AudioParameterChoice>(pid(id), u8(nome), u8(itens), padrao);
+}
+} // namespace
+
+juce::AudioProcessorValueTreeState::ParameterLayout criarLayout()
+{
+    Layout l;
+    // ---- QUEDA (PARAMS.md) ----
+    l.add(escolha(id::quedaModo, "Superfície", {"Plana", "Caos"}, 0));
+    {
+        // Posição u ∈ [0, 1]; leitura por queda.sync (Parametros.h).
+        auto texto = [](float u, int) {
+            return juce::String(duracaoCompassos(u), 4) + " compasso / " + juce::String(duracaoMs(u), 0) + " ms";
+        };
+        l.add(std::make_unique<AudioParameterFloat>(
+            pid(id::quedaDuracao), u8("Duração L"), NormalisableRange<float>(0.0f, 1.0f), DURACAO_PADRAO_U,
+            AudioParameterFloatAttributes().withStringFromValueFunction(texto)));
+    }
+    l.add(booleano(id::quedaSync, "Sincronizar", true));
+    l.add(flutuante(id::quedaRestituicao, "Restituição e", 0.05f, 0.98f, 0.80f, ""));
+    l.add(flutuante(id::quedaPeso, "Peso", 0.25f, 4.0f, 1.0f, "x", 1.0f));
+    l.add(flutuante(id::quedaDeriva, "Deriva", 0.0f, 1.0f, 0.35f, ""));
+    l.add(flutuante(id::quedaMesaAmp, "Relevo da mesa", 0.0f, 0.5f, 0.15f, ""));
+    l.add(flutuante(id::quedaMesaBeta, "Mesa → restituição", 0.0f, 1.0f, 0.2f, ""));
+    l.add(flutuante(id::quedaQuant, "Quantização q", 0.0f, 1.0f, 0.0f, ""));
+    l.add(escolha(id::quedaGrade, "Grade", {"1/8", "1/16", "1/32", "1/64", "1/8T", "1/16T", "1/32T"}, 2));
+    l.add(flutuante(id::quedaCurva, "Curva de velocity γ", 0.25f, 4.0f, 1.0f, "", 1.0f));
+    l.add(flutuante(id::quedaFaixaDb, "Faixa dinâmica D", 12.0f, 60.0f, 36.0f, "dB"));
+    l.add(booleano(id::quedaInverter, "Inverter", false));
+    l.add(escolha(id::quedaGatilho, "Gatilho", {"Nota", "Transporte"}, 0));
+    l.add(inteiro(id::quedaPadrao, "Posições (Transporte)", 0, 0xFFFF, 0x0001)); // máscara de 16 passos; passo 1 = bit 0
+    l.add(flutuante(id::quedaDtMin, "Piso de intervalo", 1.0f, 20.0f, 3.0f, "ms"));
+    l.add(inteiro(id::quedaSemente, "Semente", 0, 65535, 1));
+    l.add(inteiro(id::quedaZonas, "Zonas", 1, 8, 4));
+    // ---- GOLPE ----
+    l.add(booleano(id::golpeLigado, "Voz interna", true));
+    l.add(flutuante(id::golpeAfinacao, "Afinação", -24.0f, 24.0f, 0.0f, "st"));
+    l.add(flutuante(id::golpeVarCents, "Variação de altura", 0.0f, 100.0f, 30.0f, "cents"));
+    l.add(flutuante(id::golpeVarInicioMs, "Variação de início", 0.0f, 10.0f, 2.0f, "ms"));
+    l.add(flutuante(id::golpeLpBase, "Corte base", 200.0f, 20000.0f, 12000.0f, "Hz", 2000.0f));
+    l.add(flutuante(id::golpeLpVel, "Corte × energia", 0.0f, 1.0f, 0.5f, ""));
+    l.add(flutuante(id::golpeGanho, "Ganho", -60.0f, 6.0f, 0.0f, "dB"));
+    // ---- TINTA ----
+    l.add(escolha(id::tintaModo, "Escrita", {"Desligada", "Positivo", "Entalhe", "Substituição"}, 3));
+    l.add(escolha(id::tintaChaveN1, "CHAVE N1", {"8192", "16384", "32768"}, 1));
+    l.add(inteiro(id::tintaM, "Espaçamento m", 3, 16, 4));
+    l.add(flutuante(id::tintaFLo, "Linha mais grave", 500.0f, 12000.0f, 3000.0f, "Hz", 3000.0f));
+    l.add(inteiro(id::tintaLinhas, "Fileiras R", 16, 128, 64));
+    l.add(flutuante(id::tintaColunasPorS, "Colunas/s c", 0.25f, static_cast<float>(DELTA_MAX_HZ / 2.0), 2.0f,
+                    "col/s", 2.0f));
+    l.add(escolha(id::tintaBrilho, "Mapeamento", {"Linear", "Log (60 dB)", "Gama 2,2"}, 0));
+    l.add(flutuante(id::tintaVeu, "VÉU (SMR)", -36.0f, 6.0f, -12.0f, "dB"));
+    l.add(flutuante(id::tintaPincel, "PINCEL p", 0.0f, 1.0f, 0.0f, ""));
+    l.add(flutuante(id::tintaBandaBp, "Banda B", 1.0f, static_cast<float>(DELTA_MAX_HZ / 2.0), 4.0f, "Hz", 4.0f));
+    l.add(inteiro(id::tintaInicio, "Início", 1, 999, 1));
+    l.add(booleano(id::tintaLoop, "Repetir imagem", false));
+    l.add(inteiro(id::tintaSementeFase, "Semente de fase", 0, 65535, 7));
+    l.add(escolha(id::tintaPortador, "Portador", {"GOLPE", "Sidechain", "Ambos"}, 0));
+    // ---- Saída ----
+    l.add(flutuante(id::saidaGanho, "Ganho de saída", -60.0f, 6.0f, 0.0f, "dB"));
+    l.add(booleano(id::saidaMidi, "MIDI out", true));
+    l.add(booleano(id::saidaBypass, "Bypass", false));
+    return l;
+}
+
+} // namespace ciphra::plugin
