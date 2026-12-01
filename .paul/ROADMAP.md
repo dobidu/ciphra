@@ -13,15 +13,16 @@ Progresso: 3 de 3 fases concluídas [██████████] 100% — **
 **Gate M1.** Todos os ACs acima verdes em Linux e macOS; relatório `rt-safety-reviewer` sem S1/S2 nos dois núcleos. **Estado (2026-11-06):** critérios cumpridos (checklist em `phases/02-tinta/02-02-RT-REPORT.md`, CI run 42167507080); **aprovado pelo Carlos em 2026-11-06**, com a issue 00-01 C2 fechada sem ADR.
 
 ## M2 — Fusão
-Progresso: fases 03 ✅ e 04 reaberta para o plano 04-07 (ADR-020) — **gate M2 pendente de AC-E1a e AC-E1b**
+Progresso: 2 de 2 fases [██████████] 100% (03 ✅, 04 ✅ com 7/7 planos) — **gate M2 aprovado com ressalva (Carlos, 2026-12-01, ADR-021)**
 | Fase | Nome | Entrega | ACs |
 |---|---|---|---|
 | 03 | golpe ✅ concluída em 2026-11-06 (3/3 planos; evidência só local, CI parado) | Pool de 32 vozes, Hermite, variação por golpe, Peso, auditoria de aliasing da leitura | AC-RT1, relatório `aliasing-auditor` |
-| 04 | acoplamentos (04-01 a 04-06 ✅ em 2026-11-07; **04-07 aberto pela ADR-020**) | Banco BP (SVF TPT double), Entalhe, Substituição, VÉU, PINCEL, FUNDIÇÃO com Caos e MESA; **04-07:** oráculo Python da Margem de mascaramento (NMR do PEAQ básico, Kabal 2003; variantes de magnitude e complexa), AC-E1a com critério fixado no PLAN (0 quadros > 1,5 dB na pior variante), escuta cega do Carlos. A Margem em C++ fica para a fase 05 (AC-L3) | AC-Q5, Q6, T4, T6, RT4; **AC-E1a, E1b** |
+| 04 | acoplamentos ✅ concluída em 2026-12-01 (7/7 planos; 04-07 pela ADR-020; evidência só local, CI parado) | Banco BP (SVF TPT double), Entalhe, Substituição, VÉU, PINCEL, FUNDIÇÃO com Caos e MESA; **04-07:** oráculo Python da Margem de mascaramento (NMR do PEAQ básico, Kabal 2003; variantes de magnitude e complexa), AC-E1a com critério fixado no PLAN (0 quadros > 1,5 dB na pior variante), escuta cega do Carlos. A Margem em C++ fica para a fase 05 (AC-L3) | AC-Q5, Q6, T4, T6, RT4; **AC-E1a, E1b** |
 
-**Gate M2 (revisto pela ADR-020, 2026-11-30).** AC-T4 verde (✓ ρ₁ 0,8096, ρ₂ 0,3691); AC-E1a verde; AC-E1b executado e registrado (detecção ≥ 14/16 → ADR de recalibração). O AC-E1 com ≥ 5 ouvintes saiu do M2 e foi para o gate M5. Revisão RT da fase 04 aprovada com S3 (`phases/04-acoplamentos/04-05-RT-REPORT.md`; refazer para o que o 04-07 adicionar). M3 só começa com o gate aprovado.
+**Gate M2 (revisto pela ADR-020, 2026-11-30).** AC-T4 verde; AC-E1a executado; AC-E1b executado; revisão RT da fase 04 aprovada com S3 (o 04-07 não toca `process()`). **Estado (2026-12-01):** AC-T4 ✓ (ρ₁ 0,8096, ρ₂ 0,3691); **AC-E1a reprova** (185–215 de 281 quadros com NMR > 1,5 dB por par, na banda da tinta); **AC-E1b detecta** (16/16). **Aprovado pelo Carlos com a tinta declarada audível (ADR-021)**; a recalibração vai para o M5. Relatório: `phases/04-acoplamentos/04-07-MARGEM.md`.
 
 ## M3 — Beta fechado (por convite; ADR-020)
+Progresso: 0 de 2 fases [░░░░░░░░░░] 0% — liberado pelo gate M2 (2026-12-01); próximo: fase 05 (decidir a direção de UI A/B antes do PLAN)
 | Fase | Nome | Entrega | ACs |
 |---|---|---|---|
 | 05 | plugin | Adaptador JUCE (APVTS com IDs de `PARAMS.md`), estado versionado, sidechain, CIPHRA e CIPHRA-Q, Margem de mascaramento em C++ (porta do oráculo do 04-07), UI conforme `docs/ui/` (E1–E7, estados, F4/F5; direção A/B decidida antes do PLAN) com LUPA; **funções do beta:** exportação PNG da LUPA, LUPA sobre arquivo, medidor ao vivo (ρ₁, ρ₂, Margem), presets de fábrica | AC-F2, F3, L1, L2, L3, R6 |
@@ -40,7 +41,8 @@ Progresso: fases 03 ✅ e 04 reaberta para o plano 04-07 (ADR-020) — **gate M2
 | Item | Entrega | ACs |
 |---|---|---|
 | Escuta | AC-E1 com ≥ 5 beta testers (página ABX offline, JSON por tester, `analisar.py`) | AC-E1 |
+| Recalibração da tinta (ADR-021) | Reduzir a audibilidade da Substituição padrão (B, R, banda, modo padrão, Substituição parcial), medida pelo `mascaramento_ref.py` (AC-E1a) e confirmada pelo AC-E1 | AC-E1a, AC-E1, AC-T4 |
 | Distribuição | Notarização macOS (conta Apple Developer), assinatura Windows [pendente], busca formal de marca CIPHRA (USPTO/EUIPO/INPI) | — |
 | Retorno do beta | Correções a partir dos relatos dos testers | por plano |
 
-**Gate M5.** AC-E1 executado e registrado (ADR de recalibração se negativo); builds assinados e notarizados; marca verificada. M4 (pesquisa) é independente e pode correr antes ou depois.
+**Gate M5.** Recalibração avaliada (ADR-021) e AC-E1 executado e registrado (ADR se negativo); builds assinados e notarizados; marca verificada. M4 (pesquisa) é independente e pode correr antes ou depois.

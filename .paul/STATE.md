@@ -1,28 +1,28 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-11-30 (replanejamento pela ADR-020: beta fechado sem avaliação por terceiros; gate M2 por AC-E1a + AC-E1b; plano 04-07 aberto; M3 = beta fechado; M5 = release público com o AC-E1); antes 2026-11-13 (retomada na máquina nova), 2026-11-07 (fase 04 concluída).
+**Atualizado.** 2026-12-01 (04-07 fechado: AC-E1a reprova, AC-E1b 16/16; **gate M2 aprovado com a tinta audível pela ADR-021**; fase 04 e M2 concluídos; M3 liberado); antes 2026-11-30 (replanejamento pela ADR-020).
 
 ## Posição no loop
-- Milestone: **M2** · Fase: **04-acoplamentos**, reaberta para o plano **04-07** (Margem de mascaramento, AC-E1a; escuta cega do Carlos, AC-E1b), pela ADR-020. Loop do 04-07: `PLAN ✓ → APPLY ✓ → UNIFY ○` (APPLY concluído em 2026-12-01: AC-E1a REPROVA, AC-E1b detecção 16/16).
-- Fase 04 (acoplamentos) ✅ concluída em 2026-11-07: 04-01 a 04-06 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/04-acoplamentos/04-0{1..6}-SUMMARY.md`; revisão RT da fase em `phases/04-acoplamentos/04-05-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 116/116, TSan local 116/116): CI parado. M1 completo e **gate M1 aprovado (Carlos, 2026-11-06)**.
+- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), não iniciada. Loop: `PLAN ○ → APPLY ○ → UNIFY ○` (pronto para planejar). Antes do PLAN: o Carlos decide a direção de UI (A/B/ambas).
+- Fase 04 (acoplamentos) ✅ concluída em 2026-12-01: 04-01 a 04-07 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/04-acoplamentos/04-0{1..7}-SUMMARY.md`; revisão RT da fase em `04-05-RT-REPORT.md` (aprovado com S3; o 04-07 não toca `process()`); Margem e escuta em `04-07-MARGEM.md`. Evidência só local (Linux 116/116, TSan local 116/116): CI parado. M1 e M2 completos.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
-- Progresso: M2 — fases 03 ✅ e 04 (04-01 a 04-06 ✅, 04-07 a fazer). **Gate M2 (ADR-020):** AC-T4 ✓; AC-E1a e AC-E1b pendentes. O AC-E1 com ≥ 5 ouvintes foi para o gate M5 (beta testers). M3 (fase 05, beta fechado) só começa com o gate aprovado.
+- Progresso: M2 [██████████] 100% (fases 03 e 04, 10 planos). **Gate M2 aprovado pelo Carlos em 2026-12-01 (ADR-021)**: AC-T4 ✓; AC-E1a reprova e AC-E1b detecta (16/16), e a tinta da Substituição padrão foi declarada audível; recalibração no M5. M3 [░░░░░░░░░░] 0%.
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: `/paul:unify .paul/phases/04-acoplamentos/04-07-PLAN.md` (decidir o gate M2 e a ADR de recalibração). Carlos em paralelo: destravar o CI (Settings → Billing → Actions).
+- Próxima ação única: `/paul:plan` da fase 05 (plugin), depois que o Carlos decidir a direção de UI (A/B/ambas, `docs/ui/README.md`). Em paralelo, o Carlos destrava o CI (Settings → Billing → Actions).
 
 ## Git
-- Último commit da fase: feat(04-acoplamentos) em `main` (fast-forward de `paul/04-06`, que contém `paul/04-01` a `paul/04-05`; sem CI). Branches `paul/04-01` a `paul/04-06` mantidos no remoto.
+- Último commit da fase: feat(04-acoplamentos) do 04-07 em `main` (fast-forward de `paul/04-07`; sem CI). Antes: `823f665` feat(04-acoplamentos) (04-01 a 04-06). Branches `paul/04-01` a `paul/04-06` no remoto; `paul/04-07` e os commits de 2026-11-13 a 2026-12-01 **ainda não enviados** (push pendente, a pedido do Carlos).
 - Fases anteriores: `d80aa3a` feat(03-golpe), `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Última sessão: 2026-11-30 — replanejamento (ADR-020): sem ouvintes nem parceiros até o beta; ROADMAP, ACCEPTANCE (AC-E1a/E1b, AC-L1–L3, AC-F3), VOCABULARIO v1.1 e PROJECT (R12–R14) atualizados. Antes, 2026-11-13: ambiente refeito na máquina nova (116/116, golden 38 sem divergência, páginas ABX o1–o5 e teste).
-- Parou em: APPLY do 04-07 concluído (branch `paul/04-07`); AC-E1a reprova (NMR +24 dB, ≥ 66 % dos quadros perturbados, na banda da tinta) e AC-E1b detecta (16/16).
-- Próxima ação: `/paul:unify .paul/phases/04-acoplamentos/04-07-PLAN.md`.
-- Arquivo de retomada: `.paul/phases/04-acoplamentos/04-07-PLAN.md`.
-- Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0); `out/` fora do git; golden: restaurar `queda_caos_seed*` de HEAD ao regenerar; página ABX sem teste real no navegador.
+- Última sessão: 2026-12-01 — 04-07 executado e unificado (oráculo da NMR validado contra o GstPEAQ; AC-E1a reprova; escuta cega 16/16; ADR-021 aprova o gate M2 com a tinta audível). Antes, 2026-11-30: replanejamento (ADR-020).
+- Parou em: fase 04 e M2 fechados; fase 05 pronta para planejar.
+- Próxima ação: decidir a direção de UI → `/paul:plan` da fase 05.
+- Arquivo de retomada: `.paul/ROADMAP.md` (M3, fase 05).
+- Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0); `out/` fora do git (resultados da escuta copiados para `phases/04-acoplamentos/04-07-*`); golden: restaurar `queda_caos_seed*` de HEAD ao regenerar; GstPEAQ só no scratchpad (refazer pelo APPLY-LOG do 04-07 se precisar).
 - Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
 
 ## Métricas
@@ -43,9 +43,10 @@
 | 04-04 | ~1h30 | 2/2 (pendência de não monotonia fechada; 1 decisão no UNIFY; CI não rodou) |
 | 04-05 | ~2h | 2/2 (2 correções de desenho na FUNDIÇÃO: coalescer e espera máxima; RT da fase aprovada com S3; CI não rodou) |
 | 04-06 | ~2h | 3/3 (ADR-019; número de falsa reprovação corrigido no APPLY; reprodução real da página não verificada; CI não rodou) |
+| 04-07 | ~2h de agente + escuta | 3/3 + checkpoint (AC-E1a reprova; AC-E1b 16/16; 2 correções no qualify; GstPEAQ compilado sem sudo; ADR-021 no UNIFY; CI não rodou) |
 
 ## Decisões acumuladas
-Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020.
+Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020 (com emenda do 04-07), 021.
 
 | Decisão | Fase | Impacto |
 |---|---|---|
@@ -75,6 +76,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-11-07: escuta por página ABX local (HTML autocontido, Web Audio, JSON) (Carlos) | 04-06 | tools/escuta |
 | 2026-11-30: ADR-020 (Carlos): beta fechado por convite sem avaliação por terceiros; gate M2 = AC-T4 + AC-E1a (Margem de mascaramento) + AC-E1b (escuta cega do Carlos, informativa); AC-E1 com ≥ 5 ouvintes → gate M5 (release público); sem notarização no beta (sem conta Apple Developer); funções do beta: LUPA sobre arquivo, PNG da LUPA, medidor ao vivo, presets | replanejamento | Plano 04-07; M3 renomeado; M5 novo; VOCABULARIO v1.1 |
 | 2026-11-30: PLAN do 04-07 (Carlos): só oráculo Python (C++ na fase 05); NMR do PEAQ básico (Kabal 2003) com variantes M (magnitude) e C (complexa); AC-E1a = 0 quadros com NMR > 1,5 dB na pior variante (único limiar com fonte, Kabal eq. 118), fixado antes de medir; calibração 92 dB SPL ±10 dB; controles negativo e positivo; escuta cega como checkpoint no fim do APPLY | 04-07 | Emenda da ADR-020 no APPLY |
+| 2026-12-01: ADR-021 (Carlos, UNIFY do 04-07): gate M2 aprovado com a Substituição padrão audível (AC-E1a reprova; AC-E1b 16/16); "oculta" vale para a imagem (ρ₂), não para o som; recalibração e AC-E1 com testers no M5 | 04-07 | USAGE declara; medidor mostra a Margem; M3 liberado |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
 ## Decisões pendentes (Carlos)
@@ -101,7 +103,9 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | ✓ Protocolo ABX (fonte): `docs/escuta/PROTOCOLO-AC-E1.md` (BS.1116-3 lida; Clark 1982 e Leventhal 1986 só resumo) | 04 |
 | ✓ Página ABX: reprodução real verificada pelo Carlos em 2026-12-01 (navegador no Windows, VOLT 2, DT 990 PRO); Safari não testado | 04-07 |
 | AC-E1: escuta com ≥ 5 beta testers e registro do resultado (ADR-020) | gate M5 |
-| ✓ AC-E1a medido (04-07): REPROVA; AC-E1b 16/16 (detecção) → ADR de recalibração (B, R, banda ou modo) | 04-07 → próximo plano |
+| ✓ AC-E1a medido (04-07): REPROVA; AC-E1b 16/16 → ADR-021: gate M2 aprovado com a tinta audível | 04-07 |
+| Recalibração da tinta para reduzir a audibilidade (B, R, banda, modo, Substituição parcial), medida pelo `mascaramento_ref.py` (ADR-021) | M5 |
+| Porta da Margem de mascaramento para C++ (golden: `reference/mascaramento_ref.py`) para o medidor ao vivo (AC-L3) | 05 |
 | DAWs disponíveis no Mac e no Windows do Carlos para o AC-Q7 em ≥ 3 hosts reais | 06 |
 | AC-L2: arquivo com fs ≠ 48 kHz — recusa ou reamostragem | 05 |
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
@@ -113,12 +117,12 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | RT-16 (setters da tinta::Escrita no audio thread, como RT-07/RT-14) | 05 |
 | RT-17 (Fundicao::pedir*/bombear: produtor único = audio thread; bombear() uma vez por bloco no adaptador) | 05 |
 | Espera máxima de 200 ms da FUNDIÇÃO sob mudança contínua [recomendação] | 05 |
-| E_lento do PINCEL em 0,1 Hz [recomendação] e partida fria Positivo → BP (~200 ms até −45 dB): escuta exploratória do Carlos no 04-07 | 04-07 |
+| E_lento do PINCEL em 0,1 Hz [recomendação] e partida fria Positivo → BP (~200 ms até −45 dB): escuta exploratória do Carlos (notas não fornecidas no 04-07) | 05 |
 | Substituição com realimentação externa diverge (04-02 C1): teto de Ē relativo à energia de entrada na banda (decidido pelo Carlos); fonte ou medição no plano | 05 |
 | Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
 | ✓ Fonte da Hermite de 4 pontos: Niemitalo 2001 §6.4, lida (FONTES) | 03 |
 | ✓ Lacunas da SPEC §3.6 fechadas pela ADR-016 (Carlos, 2026-11-06) | 03 |
-| Perda de agudos em pitch-up pelos níveis de oitava (+12 st: −6 dB em 12 kHz): escuta exploratória do Carlos no 04-07 (`explora_pitch12.wav`); meia oitava se incomodar | 04-07 |
+| Perda de agudos em pitch-up pelos níveis de oitava (+12 st: −6 dB em 12 kHz): escuta exploratória do Carlos (`explora_pitch12.wav`; notas não fornecidas no 04-07); meia oitava se incomodar | 05 |
 | Fade final da Amostra sem decaimento (README-Golpe): a FUNDIÇÃO ainda não aplica | 05 |
 | ✓ Molde Caos ordenado por t: moldeCaos produz t crescente (AC-Q6); FUNDIÇÃO publica direto (04-05) | 04 |
 

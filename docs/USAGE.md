@@ -24,7 +24,7 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 
 | Modo | O que faz | Quando usar |
 |---|---|---|
-| **Substituição** (padrão) | Retira do portador as linhas da CHAVE (passa-bandas de B = 4 Hz) e as repõe com a tinta, na mesma energia | Melhor compromisso medido: legível com a CHAVE (ρ₁ ≈ 0,81) e oculta no comum (ρ₂ ≈ 0,37) |
+| **Substituição** (padrão) | Retira do portador as linhas da CHAVE (passa-bandas de B = 4 Hz) e as repõe com a tinta, na mesma energia | Melhor compromisso visual medido: legível com a CHAVE (ρ₁ ≈ 0,81) e oculta no espectrograma comum (ρ₂ ≈ 0,37). **É audível** `[medido]` (04-07): a banda de ~3,0–3,8 kHz perde os ataques dos golpes; modelo de mascaramento e escuta cega (16/16) concordam (ADR-021) |
 | **Entalhe** | Só retira energia nas linhas: a imagem aparece escura sobre o rolo | Quando nada pode ser somado; pouco legível (ρ₁ ≈ 0,54 em 16 s, c = 2) |
 | **Positivo** | Soma a tinta; o nível segue o portador na banda (**VÉU**, SMR em dB) | Para mostrar a imagem com clareza; com SMR alto ela fica audível |
 | **Desligada** | Sem tinta | — |
@@ -38,6 +38,9 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **Sem reamostragem nem time-stretch depois:** as linhas são definidas em Hz e o espaçamento de 11,72 Hz é a CHAVE.
 - **Compressor, limitador e EQ depois do CIPHRA:** efeito sobre a tinta **[pendente]**, a medir. Um notch estreito na banda remove as linhas que atingir.
 - **Sem realimentação:** não ligue a saída do CIPHRA de volta na própria entrada (envio com feedback). A Substituição diverge nesse laço; um teto de proteção está previsto para a fase 05.
+
+## Oculta para os olhos, não para os ouvidos
+A Ocultação (ρ₂) mede só o espectrograma comum. No modo padrão, a tinta muda o timbre da banda que ocupa, e um ouvinte atento distingue o resultado do portador original (ADR-021). Recalibrar para reduzir isso está previsto para depois do beta (M5).
 
 ## O que a CHAVE não é
 Não é criptografia: qualquer pessoa que tente janelas longas encontra a imagem. É um segredo de ofício, no espírito do B-side "Equation".
