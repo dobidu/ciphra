@@ -94,9 +94,33 @@ O oráculo já serve de métrica para comparar essas variantes.
 
 ## AC-E1b: escuta cega do autor
 
-Pendente: checkpoint do APPLY.
-- **Página:** `out/escuta/abx_carlos.html`, semente 777, nova.
-- **Análise:** `analisar.py --autor`, com o crítico de 14/16.
+- **Data:** 2026-12-01.
+- **Ouvinte:** Carlos.
+- **Página:** `abx_carlos.html`, semente 777, que o Carlos nunca tinha visto.
+- **Equipamento:** interface Universal Audio VOLT 2; fones Beyerdynamic DT 990 PRO de 250 Ω (abertos; o protocolo §5 pede fechados ou com equalização de campo difuso, e o desvio fica registrado).
+- **Sala e posição do volume:** não informadas.
+- **Conhecimento prévio:** o Carlos já conhecia o resultado do AC-E1a. Cada tentativa continua cega, porque o X é sorteado pela semente.
+- **Integridade:** o SHA-256 dos estímulos no JSON é igual ao do manifest. Cópias em `04-07-abx_carlos.json` e `04-07-manifest-escuta.json`.
+
+| Par | Acertos |
+|---|---|
+| par1 | 4/4 |
+| par2 | 4/4 |
+| par3 | 4/4 |
+| par4 | 4/4 |
+| **Total** | **16/16** |
+
+- **Trocas:** 2 por tentativa (A → B → X), o mínimo.
+- **Tempo:** 5,7–15,2 s por tentativa; 2,8 min nas 16.
+- **`analisar.py --autor`:** crítico 14/16 (α = 0,01); p unilateral = 1/65536 ≈ 1,5·10⁻⁵ (`04-07-AC-E1b-relatorio.md`).
+
+### Veredito: **detecção**
+Abrir a ADR de recalibração (ADR-020).
+
+Com n = 1, o resultado não generaliza para outros ouvintes. Mas 16/16 com o mínimo de trocas indica uma diferença fácil, e isso concorda com o AC-E1a: NMR da ordem de +40 dB no p95 dos quadros, na banda da tinta.
+
+### Escuta exploratória
+Notas não fornecidas no checkpoint `[pendente]`: PINCEL p0 × p1, troca fria e pitch +12 st. As pendências do STATE ligadas a elas continuam abertas.
 
 ## Checklist do gate M2 (ADR-020)
 
@@ -104,7 +128,7 @@ Pendente: checkpoint do APPLY.
 |---|---|
 | AC-T4 | ✓ (ρ₁ 0,8096, ρ₂ 0,3691, ΔE −1,92 dB; 04-02/04-03) |
 | AC-E1a | ✗ **REPROVA** (≥ 185 quadros perturbados por par; controles válidos) |
-| AC-E1b | pendente (checkpoint) |
+| AC-E1b | ✗ **detecção** (16/16, p ≈ 1,5·10⁻⁵; n = 1) |
 | Revisão RT do que o 04-07 adiciona | não se aplica: nada alcançável de `process()` |
 
-**Consequência pela ADR-020:** AC-E1a negativo → ADR de recalibração (B, R ou banda). A decisão sobre o gate M2 e o próximo plano é do Carlos, no UNIFY.
+**Consequência pela ADR-020:** AC-E1a negativo e AC-E1b com detecção → ADR de recalibração (B, R ou banda). As duas evidências, independentes (modelo e escuta), concordam: a Substituição padrão é audível sobre este portador. A decisão sobre o gate M2 e o próximo plano é do Carlos, no UNIFY.

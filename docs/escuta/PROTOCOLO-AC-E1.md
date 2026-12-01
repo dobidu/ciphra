@@ -86,6 +86,16 @@ Anotações livres, só para as pendências de escuta da fase 04. Não decide o 
 | `explora_troca_frio.wav` | Troca Positivo → Substituição no meio: o transitório de ~200 ms do banco frio se ouve? |
 | `explora_pitch12.wav` × `explora_pitch0.wav` | Golpe a +12 st e a 0 st: a perda de agudos dos níveis por oitava (−6 dB em 12 kHz) incomoda? |
 
+## 9b. AC-E1b: escuta cega do autor (ADR-020, plano 04-07)
+
+- **Ouvinte:** o Carlos, numa página de semente própria e nova (`--ouvinte carlos:777`). Mesmo treino, mesmas 16 tentativas, mesmo JSON.
+- **Quem conduz:** não há; a página cega o X. O ouvinte pode conhecer resultados objetivos anteriores, e isso fica registrado.
+- **Análise:** `analisar.py --autor`, com o crítico de 14/16 (α = 0,01, o mesmo por ouvinte do AC-E1 com 5 ouvintes).
+  - ≥ 14/16 é detecção e aciona a ADR de recalibração.
+  - Abaixo disso, o resultado é "sem detecção" e, com n = 1, não aprova nada.
+- **Registro:** fones, interface, sala, posição do volume e duração, como em §5 e §7.
+- **Primeira aplicação:** 2026-12-01, 16/16 (`.paul/phases/04-acoplamentos/04-07-MARGEM.md`).
+
 ## 10. A definir pelo Carlos `[pendente]`
 
 - Recrutamento dos ouvintes (quem, quantos acima de 5) e local.

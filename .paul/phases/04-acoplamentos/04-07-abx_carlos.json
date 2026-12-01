@@ -1,0 +1,181 @@
+{
+  "ouvinte": "carlos",
+  "semente": 777,
+  "versao_protocolo": "1.0",
+  "sha256": {
+    "par1_puro": "c0d4c4a1a9c3b35cdcf18a925ebdf5b869c0f6094732f6311816d060a276a64b",
+    "par1_tinta": "a32804b57525ebd79fbef172b7008ff45f5c887cdeaec3b1ea7c446a67dc05a9",
+    "par2_puro": "6a95f795f7e30cc74a2bfa0cb4ab5e039867677038f58ac06f7ae1e7e8178531",
+    "par2_tinta": "fd17379b2426294aef488120d0c69a8d110603fd2f5cfc9a028df79a1d7fe9b6",
+    "par3_puro": "2cc1da7052b2b1f412479ccf5b5761855d8d7b3a0f5d71b48f42a706cccaa333",
+    "par3_tinta": "1aadb1e6eb65f6f5074aada0ae5605730267fc3cdcfecf656322ca4d6f19c069",
+    "par4_puro": "c9fa4641870eccf73673e7197f0c1d36bb0dfda8d9e618c49eba1878ee878495",
+    "par4_tinta": "a02938d9a3baab940c1e254ef0b7b71afe76ad9cf7019d3ec3b0e14a7816adf1",
+    "treino_puro": "6a95f795f7e30cc74a2bfa0cb4ab5e039867677038f58ac06f7ae1e7e8178531",
+    "treino_tinta": "1436be81bda81bfa6c2e5a4c2798e3f8811734d0673423d023f30acc913b7136"
+  },
+  "data": "2026-12-01T12:47:02.469Z",
+  "tentativas_treino_ate_4": true,
+  "resultados": [
+    {
+      "indice": 0,
+      "par": "par1",
+      "a_puro": true,
+      "x_eh_a": false,
+      "resposta_x_eh_a": false,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 10720
+    },
+    {
+      "indice": 1,
+      "par": "par2",
+      "a_puro": true,
+      "x_eh_a": false,
+      "resposta_x_eh_a": false,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 9718
+    },
+    {
+      "indice": 2,
+      "par": "par4",
+      "a_puro": false,
+      "x_eh_a": true,
+      "resposta_x_eh_a": true,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 9296
+    },
+    {
+      "indice": 3,
+      "par": "par2",
+      "a_puro": false,
+      "x_eh_a": true,
+      "resposta_x_eh_a": true,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 11217
+    },
+    {
+      "indice": 4,
+      "par": "par3",
+      "a_puro": false,
+      "x_eh_a": true,
+      "resposta_x_eh_a": true,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 9783
+    },
+    {
+      "indice": 5,
+      "par": "par1",
+      "a_puro": true,
+      "x_eh_a": true,
+      "resposta_x_eh_a": true,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 12607
+    },
+    {
+      "indice": 6,
+      "par": "par2",
+      "a_puro": true,
+      "x_eh_a": true,
+      "resposta_x_eh_a": true,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 12843
+    },
+    {
+      "indice": 7,
+      "par": "par3",
+      "a_puro": true,
+      "x_eh_a": false,
+      "resposta_x_eh_a": false,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 15226
+    },
+    {
+      "indice": 8,
+      "par": "par3",
+      "a_puro": false,
+      "x_eh_a": false,
+      "resposta_x_eh_a": false,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 12010
+    },
+    {
+      "indice": 9,
+      "par": "par4",
+      "a_puro": false,
+      "x_eh_a": false,
+      "resposta_x_eh_a": false,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 5737
+    },
+    {
+      "indice": 10,
+      "par": "par1",
+      "a_puro": true,
+      "x_eh_a": true,
+      "resposta_x_eh_a": true,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 7001
+    },
+    {
+      "indice": 11,
+      "par": "par2",
+      "a_puro": false,
+      "x_eh_a": false,
+      "resposta_x_eh_a": false,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 10668
+    },
+    {
+      "indice": 12,
+      "par": "par4",
+      "a_puro": false,
+      "x_eh_a": false,
+      "resposta_x_eh_a": false,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 12096
+    },
+    {
+      "indice": 13,
+      "par": "par1",
+      "a_puro": false,
+      "x_eh_a": false,
+      "resposta_x_eh_a": false,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 7826
+    },
+    {
+      "indice": 14,
+      "par": "par3",
+      "a_puro": false,
+      "x_eh_a": true,
+      "resposta_x_eh_a": true,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 7940
+    },
+    {
+      "indice": 15,
+      "par": "par4",
+      "a_puro": false,
+      "x_eh_a": true,
+      "resposta_x_eh_a": true,
+      "acerto": true,
+      "trocas": 2,
+      "tempo_ms": 11345
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "gerador": "tools/escuta/preparar.py (plano 04-06)",
+  "pyloudnorm": "0.2.0",
+  "norma": "ITU-R BS.1770 (pyloudnorm implementa a -4)",
+  "pares": {
+    "par1": {
+      "loudness_puro_LUFS": -25.959586166621182,
+      "loudness_tinta_antes_LUFS": -26.007434466124828,
+      "ganho_tinta_dB": 0.04784829950364511,
+      "residuo_LU": 0.0
+    },
+    "par2": {
+      "loudness_puro_LUFS": -25.96808219473926,
+      "loudness_tinta_antes_LUFS": -26.011445816546555,
+      "ganho_tinta_dB": 0.043363621807294805,
+      "residuo_LU": 3.552713678800501e-15
+    },
+    "par3": {
+      "loudness_puro_LUFS": -25.96076868013633,
+      "loudness_tinta_antes_LUFS": -26.00269881970449,
+      "ganho_tinta_dB": 0.04193013956816216,
+      "residuo_LU": -3.552713678800501e-15
+    },
+    "par4": {
+      "loudness_puro_LUFS": -25.947715603870545,
+      "loudness_tinta_antes_LUFS": -25.99626878475788,
+      "ganho_tinta_dB": 0.0485531808873354,
+      "residuo_LU": -3.552713678800501e-15
+    },
+    "treino": {
+      "loudness_puro_LUFS": -25.96808219473926,
+      "loudness_tinta_antes_LUFS": -25.730064373217402,
+      "ganho_tinta_dB": -0.2380178215218578,
+      "residuo_LU": 0.0
+    }
+  },
+  "escala_global_dB": 2.8504317968986297,
+  "pico_alvo_dBFS": -1.0,
+  "pior_residuo_LU": 3.552713678800501e-15,
+  "sha256": {
+    "par1_puro": "c0d4c4a1a9c3b35cdcf18a925ebdf5b869c0f6094732f6311816d060a276a64b",
+    "par1_tinta": "a32804b57525ebd79fbef172b7008ff45f5c887cdeaec3b1ea7c446a67dc05a9",
+    "par2_puro": "6a95f795f7e30cc74a2bfa0cb4ab5e039867677038f58ac06f7ae1e7e8178531",
+    "par2_tinta": "fd17379b2426294aef488120d0c69a8d110603fd2f5cfc9a028df79a1d7fe9b6",
+    "par3_puro": "2cc1da7052b2b1f412479ccf5b5761855d8d7b3a0f5d71b48f42a706cccaa333",
+    "par3_tinta": "1aadb1e6eb65f6f5074aada0ae5605730267fc3cdcfecf656322ca4d6f19c069",
+    "par4_puro": "c9fa4641870eccf73673e7197f0c1d36bb0dfda8d9e618c49eba1878ee878495",
+    "par4_tinta": "a02938d9a3baab940c1e254ef0b7b71afe76ad9cf7019d3ec3b0e14a7816adf1",
+    "treino_puro": "6a95f795f7e30cc74a2bfa0cb4ab5e039867677038f58ac06f7ae1e7e8178531",
+    "treino_tinta": "1436be81bda81bfa6c2e5a4c2798e3f8811734d0673423d023f30acc913b7136"
+  }
+}

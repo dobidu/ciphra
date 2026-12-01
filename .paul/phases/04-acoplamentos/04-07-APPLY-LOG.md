@@ -64,3 +64,58 @@ FONTES: seção "Mascaramento (plano 04-07)". `reference/README.md`: linha do sc
 - `analisar.py --autor`: veredito de n = 1 com o crítico de 14/16; casos no `--autoteste`, que dá ok; teste de ponta a ponta com JSON sintético (9/16 → "sem detecção").
 - README do kit: seção do AC-E1b.
 - Página `out/escuta/abx_carlos.html` (semente 777) gerada; os hashes de o1..o5, da página de teste, do manifest e dos WAV ficaram inalterados (`sha256sum -c`).
+
+## Checkpoint — Escuta do autor (2026-12-01): resolvido
+
+**AC-E1b:** `abx_carlos.json` em `out/escuta/resultados/`.
+- Semente 777; o sha256 dos estímulos é igual ao do manifest.
+- 16/16 acertos, 4/4 em cada par, 2 trocas por tentativa, 2,8 min no total.
+- Equipamento: VOLT 2 + DT 990 PRO de 250 Ω (abertos, desvio do protocolo §5).
+- Sala e posição do volume não informadas.
+- **Notas exploratórias não fornecidas** `[pendente]`.
+- Um `abx_teste.json` ficou em Downloads, fora de `resultados/`, e foi ignorado.
+
+## Task 3 — Registro e documentos do gate M2: DONE_WITH_CONCERNS · qualify PASS
+
+`analisar.py --autor` → crítico 14/16, p ≈ 1,5·10⁻⁵, **detecção**.
+
+**Cópias de evidência** na fase:
+- `04-07-AC-E1b-relatorio.md`
+- `04-07-abx_carlos.json`
+- `04-07-manifest-escuta.json`
+
+**Documentos atualizados:**
+- **Emenda da ADR-020:** modelo, variantes, calibração, critério e resultados `[medido]`.
+- **ACCEPTANCE:** o AC-E1a está sem `[pendente]`, com o critério fixado.
+- **Protocolo:** §9b (AC-E1b).
+- **MARGEM:** seção do AC-E1b e checklist do gate.
+
+**Concerns:**
+- **C1:** as notas exploratórias não vieram. Seguem pendentes: PINCEL, troca fria e pitch +12 st.
+- **C2:** fones abertos, fora do protocolo §5. Com 16/16, isso não muda o veredito.
+
+## Verificação do plano
+
+| Verificação | Resultado |
+|---|---|
+| `mascaramento_ref.py --autoteste` | ok |
+| `analisar.py --autoteste` | ok |
+| `gen_golden.py --check` | 38 arquivos, 0 divergência |
+| `ctest --test-dir build` | 116/116 |
+| `src/`, `tests/`, `abx_modelo.html`, `preparar.py`, VOCABULARIO | sem diff contra `main` |
+| Hashes dos WAV nivelados e das páginas o1..o5 | inalterados |
+
+## Resumo do APPLY
+| Task | Status | Qualify |
+|---|---|---|
+| 1 Oráculo + GstPEAQ | DONE | PASS |
+| 2 Medição do AC-E1a | DONE | PASS |
+| Checkpoint | escuta do autor | 16/16 |
+| 3 Registro | DONE_WITH_CONCERNS (C1, C2) | PASS |
+
+**Desvios:** nenhum de escopo.
+
+**Resultados:**
+- **AC-E1a:** REPROVA.
+- **AC-E1b:** detecção.
+- **Gate M2:** não aprovável como está. Próximo passo, pela ADR-020: ADR de recalibração. Decisão do Carlos no UNIFY.
