@@ -3,7 +3,7 @@
 **Atualizado.** 2026-12-01 (05-01 fechado: adaptador, APVTS, estado bit-exato, 126/126, TSan 0 avisos, RT aprovado com S3); antes, no mesmo dia, 04-07 e gate M2 (ADR-021).
 
 ## Posição no loop
-- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), planos 05-01 ✅ e 05-02 a 05-06 a fazer (ADR-022). Loop do 05-01: `PLAN ✓ → APPLY ✓ → UNIFY ✓`. Próximo: PLAN do 05-02.
+- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), 8 planos (ADR-024): 05-01 ✅; **05-02** (portador: sidechain + teto de Ē) `PLAN ✓ → APPLY ○ → UNIFY ○` (aguardando aprovação).
 - Fase 04 (acoplamentos) ✅ concluída em 2026-12-01: 04-01 a 04-07 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/04-acoplamentos/04-0{1..7}-SUMMARY.md`; revisão RT da fase em `04-05-RT-REPORT.md` (aprovado com S3; o 04-07 não toca `process()`); Margem e escuta em `04-07-MARGEM.md`. Evidência só local (Linux 116/116, TSan local 116/116): CI parado. M1 e M2 completos.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
 - Progresso: M2 [██████████] 100% (fases 03 e 04, 10 planos). **Gate M2 aprovado pelo Carlos em 2026-12-01 (ADR-021)**: AC-T4 ✓; AC-E1a reprova e AC-E1b detecta (16/16), e a tinta da Substituição padrão foi declarada audível; recalibração no M5. M3 [░░░░░░░░░░] 0%.
@@ -11,7 +11,7 @@
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: `/paul:plan` do 05-02 (CIPHRA-Q, MIDI, sidechain, proteções da tinta, âncora de coluna). Em paralelo, o Carlos destrava o CI.
+- Próxima ação única: aprovar o PLAN e `/paul:apply .paul/phases/05-plugin/05-02-PLAN.md` (skills required: dsp-implementer, rt-safety-reviewer, plugin-test-harness, aliasing-auditor). Em paralelo, o Carlos destrava o CI.
 
 ## Git
 - Último commit da fase: feat(04-acoplamentos) do 04-07 em `main` (fast-forward de `paul/04-07`; sem CI). Antes: `823f665` feat(04-acoplamentos) (04-01 a 04-06). Branches `paul/04-01` a `paul/04-06` no remoto; `paul/04-07` e os commits de 2026-11-13 a 2026-12-01 **ainda não enviados** (push pendente, a pedido do Carlos).
@@ -19,9 +19,9 @@
 
 ## Continuidade
 - Última sessão: 2026-12-01 — 04-07 unificado, gate M2 (ADR-021), ADR-022 (UI), 05-01 planejado, executado e unificado (ADR-023). A máquina travou no meio da verificação do 05-01; nada se perdeu.
-- Parou em: 05-01 fechado (SUMMARY); branch `paul/05-01` ainda não integrada em `main` (integra no fim da fase 05, por fast-forward).
-- Próxima ação: `/paul:plan` do 05-02.
-- Arquivo de retomada: `.paul/phases/05-plugin/05-01-SUMMARY.md`.
+- Parou em: PLAN do 05-02 criado (branch `paul/05-02`, a partir de `paul/05-01`); checkpoint de decisão no meio (regra do teto de Ē → ADR-025).
+- Próxima ação: aprovar o PLAN do 05-02 → `/paul:apply`.
+- Arquivo de retomada: `.paul/phases/05-plugin/05-02-PLAN.md`.
 - Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0); `out/` fora do git (resultados da escuta copiados para `phases/04-acoplamentos/04-07-*`); golden: restaurar `queda_caos_seed*` de HEAD ao regenerar; GstPEAQ só no scratchpad (refazer pelo APPLY-LOG do 04-07 se precisar).
 - Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
 
@@ -47,7 +47,7 @@
 | 05-01 | ~3h | 3/3 (8 correções no qualify, 2 achadas por teste: UTF-8 e note-off; RT-18/19; TSan do plugin 0 avisos; CI não rodou) |
 
 ## Decisões acumuladas
-Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020 (com emenda do 04-07), 021, 022, 023.
+Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020 (com emenda do 04-07), 021, 022, 023, 024.
 
 | Decisão | Fase | Impacto |
 |---|---|---|
@@ -80,6 +80,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-12-01: ADR-021 (Carlos, UNIFY do 04-07): gate M2 aprovado com a Substituição padrão audível (AC-E1a reprova; AC-E1b 16/16); "oculta" vale para a imagem (ρ₂), não para o som; recalibração e AC-E1 com testers no M5 | 04-07 | USAGE declara; medidor mostra a Margem; M3 liberado |
 | 2026-12-01: ADR-022 (Carlos): tema B (Fósforo) padrão + A (Caderno); "Contraste" no lugar de "Piso" na LUPA; vista da LUPA e tema como estado de UI (fora do APVTS); fase 05 com o áudio primeiro (05-01 a 05-06) | 05 | VOCABULARIO v1.2 no 05-04; PARAMS sem mudança |
 | 2026-12-01: ADR-023 (Carlos, PLAN do 05-01): estado v1 "CPHS" com fontes em float32 gzip (bit-exato, AC-F2) e padrões embutidos (rosto64, amostra de teste); note-off em off+1 absoluto e orçamento MIDI de 2048 B fixos [recomendação] | 05-01 | SPEC §6; RT-21 (Standalone) na fase 06 |
+| 2026-12-01: ADR-024 (Carlos): fase 05 em 8 planos (portador; tempo da tinta; CIPHRA-Q+MIDI; Margem; UI; LUPA; presets); sidechain ouvido como portador (Ambos = soma); coluna no compasso do host com relógio interno sem host; NOTA_TRANSPORTE = 36, BPM sem host = 120 | 05 | Lacunas da SPEC §3.5 fechadas (aplicar no 05-04) |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
 ## Decisões pendentes (Carlos)
@@ -111,7 +112,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | DAWs disponíveis no Mac e no Windows do Carlos para o AC-Q7 em ≥ 3 hosts reais | 06 |
 | AC-L2: arquivo com fs ≠ 48 kHz — recusa ou reamostragem | 05 |
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
-| Nota MIDI dos golpes de gatilho Transporte (`NOTA_TRANSPORTE = 36` provisória) e BPM sem host (120) — lacunas da SPEC §3.5 | 05 |
+| ✓ Nota dos golpes do gatilho Transporte = 36 e BPM sem host = 120 (ADR-024); aplicar nos comentários/README no 05-04 | 05-04 |
 | ✓ RT-02, RT-05, RT-06, RT-07, RT-10, RT-13, RT-14, RT-16, RT-17 fechados no adaptador (05-01-RT-REPORT) | 05-01 |
 | RT-20 (note-offs pendentes durante o bypass), tinta.inicio/tinta.loop sem âncora no núcleo, avisos de headers do núcleo sob as flags do JUCE (05-01 C1) | 05-02 |
 | RT-21 (Standalone: MidiBuffer não reservado pelo JUCE) | 06 |
