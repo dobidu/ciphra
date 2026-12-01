@@ -279,3 +279,31 @@ TEST_CASE("AC-3: nenhuma alocação em processBlock em todos os modos, com troca
     CHECK(alocadas == 0);
     p->releaseResources();
 }
+
+TEST_CASE("AC-3 (RT-19): sem prepare ou com bloco > maxBlock a saída é silêncio, não lixo", "[plugin][process]")
+{
+    teste::iniciarJuce();
+    auto silencio = [](const juce::AudioBuffer<float>& b) {
+        for (int ch = 0; ch < b.getNumChannels(); ++ch)
+            for (int i = 0; i < b.getNumSamples(); ++i)
+                if (b.getSample(ch, i) != 0.0f)
+                    return false;
+        return true;
+    };
+    juce::MidiBuffer midi;
+    {
+        CIPHRAProcessor semPrepare;
+        juce::AudioBuffer<float> buf(2, 256);
+        for (int ch = 0; ch < 2; ++ch)
+            juce::FloatVectorOperations::fill(buf.getWritePointer(ch), 0.5f, 256);
+        semPrepare.processBlock(buf, midi);
+        CHECK(silencio(buf));
+    }
+    auto p = novoPronto(256);
+    juce::AudioBuffer<float> grande(2, 1024);
+    for (int ch = 0; ch < 2; ++ch)
+        juce::FloatVectorOperations::fill(grande.getWritePointer(ch), 0.5f, 1024);
+    p->processBlock(grande, midi);
+    CHECK(silencio(grande));
+    p->releaseResources();
+}

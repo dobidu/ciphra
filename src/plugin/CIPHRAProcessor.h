@@ -112,7 +112,7 @@ private:
     std::unique_ptr<ciphra::golpe::PoolVozes> pool_;
     std::unique_ptr<ciphra::tinta::Escrita> escrita_;
     std::unique_ptr<ciphra::fundicao::Fundicao> fundicao_;
-    bool preparado_ = false;
+    std::atomic<bool> preparado_{false}; // RT-18: escrito em prepare/release, lido no processBlock
 
     // Áreas de trabalho do audio thread (alocadas em prepareToPlay).
     std::vector<float> mono_;

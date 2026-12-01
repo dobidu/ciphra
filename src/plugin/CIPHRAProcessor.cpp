@@ -99,6 +99,7 @@ plugin::Alvos CIPHRAProcessor::alvos() noexcept
 
 void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSamplesPerBlock)
 {
+    preparado_.store(false, std::memory_order_release); // RT-18
     // Processamento parado (contrato do host): aqui pode alocar. A FUNDIÇÃO para antes de mexer nos triplos
     // buffers (é o único escritor deles) e reinicia depois (RT-02: prepare antes de qualquer leitura).
     fundicao_->parar();
@@ -130,13 +131,13 @@ void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSample
     ponte_.reiniciar();
     ponte_.aplicar(alvos(), plugin::BPM_SEM_HOST);
     ganhoAnterior_ = ponte_.saida().ganhoSaida;
-    preparado_ = true;
+    preparado_.store(true, std::memory_order_release);
 }
 
 void CIPHRAProcessor::releaseResources()
 {
+    preparado_.store(false, std::memory_order_release);
     fundicao_->parar();
-    preparado_ = false;
 }
 
 bool CIPHRAProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
@@ -184,8 +185,13 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     juce::ScopedNoDenormals semDenormais; // CLAUDE.md, FTZ/DAZ no adaptador (RT-10)
     const int n = buffer.getNumSamples();
     const int nCanais = std::min(getTotalNumOutputChannels(), buffer.getNumChannels());
-    if (n <= 0 || nCanais <= 0 || !preparado_ || n > static_cast<int>(mono_.size()))
-        return; // base 20 B3/B4: 0 amostras ou nada preparado → nada a fazer; MIDI segue intacto
+    if (n <= 0 || nCanais <= 0)
+        return; // base 20 B3/B4: 0 amostras ou sem canais → nada a fazer; MIDI segue intacto
+    if (!preparado_.load(std::memory_order_acquire) || n > static_cast<int>(mono_.size()))
+    {
+        buffer.clear(); // RT-19: fora do contrato (sem prepare ou bloco > maxBlock, base 20 B5): silêncio, nunca lixo
+        return;
+    }
 
     queda::Transporte t;
     double bpm = plugin::BPM_SEM_HOST;
