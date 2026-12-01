@@ -39,16 +39,23 @@ CIPHRAProcessor::~CIPHRAProcessor()
     fundicao_->parar();
 }
 
+CIPHRAProcessor::FonteImagem CIPHRAProcessor::imagemPadrao()
+{
+    // Padrão do plano 05-01 (D2, ADR-023): rosto64 procedural (ADR-013), 64 × 64.
+    return {floatsDe(CiphraDados::rosto64_f32, CiphraDados::rosto64_f32Size), 64, 64, false};
+}
+
+CIPHRAProcessor::FonteAmostra CIPHRAProcessor::amostraPadrao()
+{
+    // Padrão: a amostra de teste do GOLPE, 48 kHz (tests/golden/golpe_amostra_48k.f32).
+    return {floatsDe(CiphraDados::golpe_amostra_48k_f32, CiphraDados::golpe_amostra_48k_f32Size), 48000.0, false};
+}
+
 void CIPHRAProcessor::carregarPadroes()
 {
-    // Padrões do plano 05-01 (D2, ADR-023): rosto64 procedural (ADR-013) e a amostra de teste do GOLPE.
     const std::lock_guard<std::mutex> trava(mutexFontes_);
-    fonteImagem_.lum = floatsDe(CiphraDados::rosto64_f32, CiphraDados::rosto64_f32Size);
-    fonteImagem_.W = fonteImagem_.H = 64;
-    fonteImagem_.usuario = false;
-    fonteAmostra_.x = floatsDe(CiphraDados::golpe_amostra_48k_f32, CiphraDados::golpe_amostra_48k_f32Size);
-    fonteAmostra_.fs = 48000.0;
-    fonteAmostra_.usuario = false;
+    fonteImagem_ = imagemPadrao();
+    fonteAmostra_ = amostraPadrao();
 }
 
 void CIPHRAProcessor::enviarFontesParaFundicao()

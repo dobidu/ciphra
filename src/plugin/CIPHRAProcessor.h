@@ -67,6 +67,8 @@ public:
     std::uint64_t notasDescartadas() const noexcept { return notasDescartadas_.load(std::memory_order_relaxed); }
     std::uint64_t midiDescartados() const noexcept { return midiDescartados_.load(std::memory_order_relaxed); }
     const ciphra::plugin::Ponte& ponte() const noexcept { return ponte_; }
+    // Message thread: motivo do último setStateInformation recusado (vazio se aplicou).
+    const juce::String& ultimoErroEstado() const noexcept { return ultimoErroEstado_; }
 
     // Capacidade de note-ons de entrada por bloco (RT-05: excesso descartado e contado).
     static constexpr int NOTAS_MAX = 128;
@@ -93,6 +95,8 @@ private:
         bool usuario = false;
     };
 
+    static FonteImagem imagemPadrao();
+    static FonteAmostra amostraPadrao();
     void carregarPadroes();
     void enviarFontesParaFundicao(); // não RT; com mutexFontes_ tomado pelo chamador
     ciphra::plugin::Alvos alvos() noexcept;
@@ -128,7 +132,7 @@ private:
     FonteImagem fonteImagem_;
     FonteAmostra fonteAmostra_;
 
-    friend struct EstadoAcesso; // Estado.cpp
+    juce::String ultimoErroEstado_; // message thread: motivo do último setStateInformation recusado
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(CIPHRAProcessor)
 };

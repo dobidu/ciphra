@@ -66,3 +66,4 @@ Legenda de suavização: `SB` = smoothing por sub-bloco nos offsets de evento (b
 - Imagem (PNG embutido, reamostrada para R×C na FUNDIÇÃO; C ≤ 1024).
 - Amostra do GOLPE (FLAC embutido, ≤ 10 s) ou uma por zona (≤ 8).
 - Versão de esquema (inteiro no início do blob).
+- **Formato (ADR-023, 2026-12-01):** imagem e amostra vão como float32 comprimido (gzip), não PNG/FLAC, para recarregar bit-exato (AC-F2); amostra limitada a AMOSTRA_MAX = 2^17 amostras (03-02). Formato completo em `src/plugin/Estado.h`.

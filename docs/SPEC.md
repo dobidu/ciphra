@@ -222,7 +222,7 @@ J(y) = Σ_{(k,τ)∈Ω₁} (|S₁(m+y)|_{k,τ} − T_{k,τ})² + λ·Σ_{b,τ} (
 
 ## 6. Estado e versão
 
-Blob com inteiro de esquema no início e migradores encadeados; IDs de parâmetro estáveis (strings de `PARAMS.md`), nunca índices (base 16 §4). Imagem e amostra salvas no estado como PNG/FLAC embutidos (tamanho limitado: imagem ≤ 128×1024, amostra ≤ 10 s) — **[pendente]** limite prático de tamanho de estado por host.
+Blob com mágico "CPHS" e inteiro de esquema no início, e migradores encadeados (v0 = XML do APVTS por `copyXmlToBinary`); IDs de parâmetro estáveis (strings de `PARAMS.md`), nunca índices (base 16 §4). Imagem e amostra do usuário salvas como **float32 comprimido (gzip)**, a fonte inteira, para recarregar bit-exato (AC-F2); sem carga do usuário, só a marca "padrão" (`rosto64` e a amostra de teste embutidas) — ADR-023, formato em `src/plugin/Estado.h`. Limites: imagem fonte ≤ 4096² (FUNDIÇÃO), amostra ≤ 2^17 amostras (AMOSTRA_MAX). **[pendente]** limite prático de tamanho de estado por host.
 
 ## 7. Formatos e licença
 
