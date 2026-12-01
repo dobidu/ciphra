@@ -22,7 +22,7 @@ Progresso: 2 de 2 fases [██████████] 100% (03 ✅, 04 ✅ co
 **Gate M2 (revisto pela ADR-020, 2026-11-30).** AC-T4 verde; AC-E1a executado; AC-E1b executado; revisão RT da fase 04 aprovada com S3 (o 04-07 não toca `process()`). **Estado (2026-12-01):** AC-T4 ✓ (ρ₁ 0,8096, ρ₂ 0,3691); **AC-E1a reprova** (185–215 de 281 quadros com NMR > 1,5 dB por par, na banda da tinta); **AC-E1b detecta** (16/16). **Aprovado pelo Carlos com a tinta declarada audível (ADR-021)**; a recalibração vai para o M5. Relatório: `phases/04-acoplamentos/04-07-MARGEM.md`.
 
 ## M3 — Beta fechado (por convite; ADR-020)
-Progresso: 0 de 2 fases [░░░░░░░░░░] 0% — liberado pelo gate M2 (2026-12-01). Fase 05 em andamento (ADR-024, 8 planos): 05-01 ✅ adaptador + APVTS + estado → 05-02 portador (sidechain, teto de Ē) → 05-03 tempo da tinta (âncora, inicio/loop, rampa de c, RT-08/15) → 05-04 CIPHRA-Q + MIDI → 05-05 Margem em C++ + medidor → 05-06 UI base + temas B/A → 05-07 LUPA, PNG, arquivo → 05-08 presets
+Progresso: 0 de 2 fases [░░░░░░░░░░] 0% — liberado pelo gate M2 (2026-12-01). Fase 05 em andamento (ADR-024, 8 planos): 05-01 ✅ adaptador + APVTS + estado → 05-02 ✅ portador (sidechain; guarda contra realimentação, ADR-025) → 05-03 tempo da tinta (âncora, inicio/loop, rampa de c, RT-08/15) → 05-04 CIPHRA-Q + MIDI → 05-05 Margem em C++ + medidor → 05-06 UI base + temas B/A → 05-07 LUPA, PNG, arquivo → 05-08 presets
 | Fase | Nome | Entrega | ACs |
 |---|---|---|---|
 | 05 | plugin | Adaptador JUCE (APVTS com IDs de `PARAMS.md`), estado versionado, sidechain, CIPHRA e CIPHRA-Q, Margem de mascaramento em C++ (porta do oráculo do 04-07), UI conforme `docs/ui/` (E1–E7, estados, F4/F5; direção A/B decidida antes do PLAN) com LUPA; **funções do beta:** exportação PNG da LUPA, LUPA sobre arquivo, medidor ao vivo (ρ₁, ρ₂, Margem), presets de fábrica | AC-F2, F3, L1, L2, L3, R6 |
@@ -41,7 +41,7 @@ Progresso: 0 de 2 fases [░░░░░░░░░░] 0% — liberado pelo ga
 | Item | Entrega | ACs |
 |---|---|---|
 | Escuta | AC-E1 com ≥ 5 beta testers (página ABX offline, JSON por tester, `analisar.py`) | AC-E1 |
-| Recalibração da tinta (ADR-021) | Reduzir a audibilidade da Substituição padrão (B, R, banda, modo padrão, Substituição parcial), medida pelo `mascaramento_ref.py` (AC-E1a) e confirmada pelo AC-E1 | AC-E1a, AC-E1, AC-T4 |
+| Recalibração da tinta (ADR-021, ADR-025) | Reduzir a audibilidade da Substituição padrão (B, R, banda, modo padrão, Substituição parcial), medida pelo `mascaramento_ref.py` (AC-E1a) e confirmada pelo AC-E1; corrigir o ganho +2,71 dB do banco na borda da banda (`realimentacao_ref.py`) | AC-E1a, AC-E1, AC-T4 |
 | Distribuição | Notarização macOS (conta Apple Developer), assinatura Windows [pendente], busca formal de marca CIPHRA (USPTO/EUIPO/INPI) | — |
 | Retorno do beta | Correções a partir dos relatos dos testers | por plano |
 
