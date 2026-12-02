@@ -42,10 +42,11 @@ Carlos (dobidu) em produção e live; produtores de IDM/eletrônica experimental
 | 05-01 (2026-12-01) | **R8 parcial:** estado versionado bit-exato com imagem e amostra (AC-F2 ✓, ADR-023). **R2/R3 no plugin:** cadeia igual ao núcleo (≤ 1e-6), MIDI out independente de bloco com orçamento R3a. **R7:** contratos do adaptador fechados (RT-02/05/06/07/10/13/14/16/17), 0 alocações, TSan 0 avisos, RT aprovado com S3. Editor genérico até o 05-04. |
 | 05-02 (2026-12-01) | **R4/R5 no plugin:** `tinta.portador` completo — sidechain ouvido como portador (Sidechain, Ambos; ADR-024). **R7:** guarda de segurança contra realimentação (ADR-025); a causa medida é estrutural (banco com +2,71 dB na borda da banda), correção no M5. |
 | 05-03 (2026-12-01) | **R4 no host:** a imagem fica presa ao compasso do host (`tinta.inicio`, `tinta.loop`), sem tinta fora dela, sem cliques em saltos e troca de CHAVE/B (RT-08, RT-15; ADR-026); sem host, comportamento bit a bit anterior. Documentação revista; README com capturas geradas pelo plugin (`tools/docs`). |
+| 05-04 (2026-12-01) | **R11 ✓:** CIPHRA-Q (MIDI FX) com MIDI out idêntico ao QUEDA do núcleo. **R3:** saída MIDI comum aos dois alvos; nenhuma nota presa em bypass (RT-20). Build sem avisos (58 → 0; errata dos planos 05-01 a 05-03). |
 
 **Requisitos emergentes (fase 00):**
 - [x] R3a: orçamento de bytes de MIDI out por bloco, com descarte contado (S2; base 20 C5). Núcleo na fase 01 (B = ⌊2048/18⌋ = 113); o adaptador desconta o MIDI de entrada repassado (fase 05).
-- [ ] R11: segundo alvo CIPHRA-Q, só MIDI, com `IS_MIDI_EFFECT` (ADR-003).
+- [x] R11: segundo alvo CIPHRA-Q, só MIDI, com `IS_MIDI_EFFECT` (ADR-003; implementado no 05-04, ADR-027: Lavd/CphQ, 21 parâmetros; validação em host e auval na fase 06).
 
 ## Decisões-chave
 Registro completo em `docs/DECISIONS.md`. Fase 00: ADR-001 GPLv3, ADR-002 nome CIPHRA (códigos Lavd/Cphr), ADR-003 dois alvos, ADR-012 CLAP condicionado (todas em 2026-11-05). Fase 01: ADR-015 AC-Q1 = k_max + 1 golpes; AC-Q2 sem descarte e com BPM constante (revisão do plano 01-02); `NOTA_TRANSPORTE` e BPM sem host como `[pendente]` até a fase 05. Fase 02: fasor da TINTA em double renormalizado por bloco; Nyquist da CHAVE = f_{R−1} + δ/2 < fs/2; ADR-014 mantida (fases pseudoaleatórias; Schroeder sem ganho de pico com imagem real, 2026-11-06). Fase 03: aliasing da leitura mitigado com níveis por oitava (AMOSTRA_MAX = 2^17); ADR-016 (mapeamento golpe → voz e troca de Amostra, com a emenda RT-12). Fase 04: BP com Q = f_r/B e anti-denormal por limiar; Ē causal; ADR-017 (Schroeder na Substituição); ADR-018 (VÉU causal e PINCEL); crossfade de ganho igual; AC-Q6 ≥ 5 só nas sementes do golden; FUNDIÇÃO com coalescer e espera máxima de 200 ms; ADR-019 (critério estatístico do AC-E1). Replanejamento e 04-07: ADR-020 (beta sem terceiros; gate M2 por AC-E1a + AC-E1b; emenda com o critério da NMR) e ADR-021 (gate M2 aprovado com a tinta audível; recalibração no M5).
@@ -77,4 +78,4 @@ Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo
 | Transporte de hosts com PPQ/tempo ausente | baixa | médio | contador interno e validação do host (RT-04, fase 01); AC-Q7 provado em host simulado, falta ≥ 3 hosts reais |
 
 ---
-*Última atualização: 2026-12-01, após o plano 05-03*
+*Última atualização: 2026-12-01, após o plano 05-04*

@@ -12,7 +12,7 @@ Branch `paul/05-04`. Data: 2026-12-01. Skills required já carregadas na sessão
 
 **Teste:** RT-20 com blocos de 1 amostra (todo note-off fica pendente). Com o bypass por parâmetro e por `processBlockBypassed`: o note-off sai na amostra 0 e os pendentes zeram, com 0 alocações.
 
-`ciphra_tests_plugin`: 19 casos, 672 753 asserções; os testes do 05-01 ao 05-03 seguem verdes. Commit `79a…` (ver `git log`).
+`ciphra_tests_plugin`: 19 casos, 672 753 asserções; os testes do 05-01 ao 05-03 seguem verdes. Commit `79b6403`.
 
 ## Task 2 — CIPHRA-Q: DONE · qualify PASS
 
