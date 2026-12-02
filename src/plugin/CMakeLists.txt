@@ -65,3 +65,55 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     set_source_files_properties(CIPHRAProcessor.cpp Parametros.cpp Ponte.cpp Estado.cpp SaidaMidi.cpp
                                 PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic")
 endif()
+
+# ---- CIPHRA-Q (ADR-003, ADR-027; plano 05-04): MIDI FX, só QUEDA. AU (aumi) no macOS; VST3 como Fx com MIDI out.
+set(CIPHRAQ_FORMATS VST3)
+if(APPLE)
+    list(APPEND CIPHRAQ_FORMATS AU)
+endif()
+
+juce_add_plugin(CIPHRAQ
+    PRODUCT_NAME "CIPHRA-Q"
+    COMPANY_NAME "LAViD"
+    PLUGIN_MANUFACTURER_CODE Lavd   # ADR-002
+    PLUGIN_CODE CphQ                # ADR-027: fixo, não mudar após release
+    IS_SYNTH FALSE
+    NEEDS_MIDI_INPUT TRUE
+    NEEDS_MIDI_OUTPUT TRUE
+    IS_MIDI_EFFECT TRUE
+    EDITOR_WANTS_KEYBOARD_FOCUS FALSE
+    COPY_PLUGIN_AFTER_BUILD FALSE
+    FORMATS ${CIPHRAQ_FORMATS}
+)
+
+target_sources(CIPHRAQ PRIVATE
+    CIPHRAQProcessor.cpp
+    Parametros.cpp
+    Ponte.cpp
+    Estado.cpp
+    SaidaMidi.cpp
+)
+
+target_compile_definitions(CIPHRAQ PUBLIC
+    JUCE_WEB_BROWSER=0
+    JUCE_USE_CURL=0
+    JUCE_VST3_CAN_REPLACE_VST2=0
+    JUCE_DISPLAY_SPLASH_SCREEN=0
+)
+
+target_link_libraries(CIPHRAQ
+    PRIVATE
+        ciphra_core
+        ciphra_fundicao
+        CiphraDados
+        juce::juce_audio_utils
+    PUBLIC
+        juce::juce_recommended_config_flags
+        juce::juce_recommended_lto_flags
+        juce::juce_recommended_warning_flags
+)
+
+if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+    set_source_files_properties(CIPHRAQProcessor.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic")
+endif()
+

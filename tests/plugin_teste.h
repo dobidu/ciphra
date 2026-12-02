@@ -1,6 +1,6 @@
 #pragma once
 // Utilidades dos testes do adaptador (plano 05-01).
-#include "CIPHRAProcessor.h"
+#include <juce_audio_processors/juce_audio_processors.h>
 
 #include <catch2/catch_test_macros.hpp>
 
@@ -18,7 +18,8 @@ inline void iniciarJuce()
 }
 
 // Define um parâmetro pelo valor real (não normalizado), como o host faria pela automação.
-inline void definir(CIPHRAProcessor& p, const char* id, float valor)
+template <class Proc>
+void definir(Proc& p, const char* id, float valor)
 {
     auto* par = p.parametros().getParameter(id);
     REQUIRE(par != nullptr);
@@ -27,7 +28,8 @@ inline void definir(CIPHRAProcessor& p, const char* id, float valor)
 
 // Espera a FUNDIÇÃO ficar ociosa: pelo menos `minimo` construções e nenhuma nova por `quieto`
 // (> debounce + espera máxima). Devolve false no prazo.
-inline bool esperarFundicao(const CIPHRAProcessor& p, std::uint64_t minimo,
+template <class Proc>
+bool esperarFundicao(const Proc& p, std::uint64_t minimo,
                             std::chrono::milliseconds quieto = std::chrono::milliseconds{400},
                             std::chrono::milliseconds prazo = std::chrono::milliseconds{8000})
 {

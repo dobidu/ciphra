@@ -6,6 +6,7 @@
 #include "Parametros.h"
 #include "Render.h"
 #include "golpe/Niveis.h"
+#include "CIPHRAProcessor.h"
 #include "plugin_teste.h"
 
 #include <catch2/catch_approx.hpp>

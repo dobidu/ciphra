@@ -6,6 +6,7 @@
 #include "Render.h"
 #include "comum/TriploBuffer.h"
 #include "golpe/Niveis.h"
+#include "CIPHRAProcessor.h"
 #include "plugin_teste.h"
 #include "tinta/Escrita.h"
 

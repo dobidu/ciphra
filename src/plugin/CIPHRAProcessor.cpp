@@ -1,6 +1,7 @@
 #include "CIPHRAProcessor.h"
 
 #include "CiphraDados.h"
+#include "Estado.h"
 #include "Parametros.h"
 
 #include <algorithm>
@@ -342,6 +343,49 @@ juce::AudioProcessorParameter* CIPHRAProcessor::getBypassParameter() const
 juce::AudioProcessorEditor* CIPHRAProcessor::createEditor()
 {
     return new juce::GenericAudioProcessorEditor(*this);
+}
+
+// ---- CIPHRAProcessor: estado (message thread; nunca o audio thread, SPEC §5) ----
+
+void CIPHRAProcessor::getStateInformation(juce::MemoryBlock& destino)
+{
+    namespace e = ciphra::plugin::estado;
+    e::Conteudo c;
+    c.parametros = apvts_.copyState();
+    {
+        const std::lock_guard<std::mutex> trava(mutexFontes_);
+        if (fonteImagem_.usuario)
+            c.imagem = e::Imagem{fonteImagem_.lum, fonteImagem_.W, fonteImagem_.H};
+        if (fonteAmostra_.usuario)
+            c.amostra = e::Amostra{fonteAmostra_.x, fonteAmostra_.fs};
+    }
+    e::escrever(c, destino);
+}
+
+void CIPHRAProcessor::setStateInformation(const void* dados, int tamanho)
+{
+    namespace e = ciphra::plugin::estado;
+    juce::String motivo;
+    auto c = e::ler(dados, tamanho, motivo);
+    if (!c)
+    {
+        ultimoErroEstado_ = motivo; // nada é aplicado; o estado atual (ou o padrão) fica
+        return;
+    }
+    ultimoErroEstado_.clear();
+    // Parâmetros: o APVTS publica nos atômicos; a ponte aplica no próximo bloco (RT-06/07/13/14/16).
+    apvts_.replaceState(c->parametros);
+    // Imagem e amostra: do usuário ou o padrão (D2); vão para a FUNDIÇÃO (não RT), que publica por triplo buffer.
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    if (c->imagem)
+        fonteImagem_ = {std::move(c->imagem->lum), c->imagem->W, c->imagem->H, true};
+    else
+        fonteImagem_ = imagemPadrao();
+    if (c->amostra)
+        fonteAmostra_ = {std::move(c->amostra->x), c->amostra->fs, true};
+    else
+        fonteAmostra_ = amostraPadrao();
+    enviarFontesParaFundicao();
 }
 
 juce::AudioProcessor* JUCE_CALLTYPE createPluginFilter()

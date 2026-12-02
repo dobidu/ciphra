@@ -55,6 +55,14 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **MIDI out:** cada golpe vira note-on e note-off na amostra seguinte ("one-shot"). Golpes do gatilho Transporte usam a nota 36 (C1); sem BPM do host, 120 (ADR-024). No Standalone, o JUCE não reserva o buffer de MIDI, então o MIDI out pode alocar nos primeiros blocos; em VST3 e AU isso não acontece.
 - **Estado:** a sessão guarda todos os parâmetros, a imagem e a amostra do usuário sem perda (float32 comprimido, ADR-023). Recarregar dá a mesma saída, amostra por amostra.
 
+## CIPHRA-Q (só MIDI)
+O CIPHRA-Q é o QUEDA sem som: o rolo físico vira notas MIDI para tocar qualquer bateria ou sampler.
+- **Instalação:** VST3 (aparece como efeito com MIDI out); no macOS, também AU MIDI FX.
+- **Ligação:** ponha o CIPHRA-Q antes do sampler e mande notas para ele (gatilho Nota) ou deixe o transporte tocar (gatilho Transporte, nota 36).
+- **Parâmetros:** os mesmos de QUEDA, mais MIDI out, Bypass e Fileiras R. Fileiras R controla a resolução vertical da MESA na superfície Caos; a MESA usa a imagem padrão até a carga de imagem.
+- **Bypass:** as notas que estavam soando recebem note-off; nenhuma fica presa.
+- **Igual ao CIPHRA:** com os mesmos parâmetros, o CIPHRA-Q emite as mesmas notas que o MIDI out do CIPHRA.
+
 ## Oculta para os olhos, não para os ouvidos
 A Ocultação (ρ₂) mede só o espectrograma comum. No modo padrão, a tinta muda o timbre da banda que ocupa, e um ouvinte atento distingue o resultado do portador original (ADR-021). Recalibrar para reduzir isso está previsto para depois do beta (M5).
 

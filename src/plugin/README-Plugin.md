@@ -1,6 +1,6 @@
-# src/plugin — adaptador JUCE do CIPHRA
+# src/plugin — adaptadores JUCE do CIPHRA e do CIPHRA-Q
 
-Plano 05-01. Única pasta com JUCE (CLAUDE.md). O núcleo (`src/core`) e a FUNDIÇÃO (`src/fundicao`) não sabem que o JUCE existe.
+Planos 05-01 a 05-04. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ` (MIDI FX, Lavd/CphQ, ADR-027), com as mesmas fontes comuns (Parametros, Ponte, Estado, SaidaMidi). Única pasta com JUCE (CLAUDE.md). O núcleo (`src/core`) e a FUNDIÇÃO (`src/fundicao`) não sabem que o JUCE existe.
 
 ## Arquivos
 
@@ -9,7 +9,9 @@ Plano 05-01. Única pasta com JUCE (CLAUDE.md). O núcleo (`src/core`) e a FUNDI
 | `Parametros.*` | `ParameterLayout` do APVTS a partir de `docs/PARAMS.md`: 42 IDs estáveis, `ParameterID` versão 1, nomes e escolhas em UTF-8 (`String::fromUTF8`) |
 | `Ponte.*` | Uma vez por bloco, no audio thread: lê os atômicos, preenche `queda::Parametros` e `golpe::ParamsGolpe`, chama os setters da `tinta::Escrita` só quando mudam, transforma parâmetros F em pedidos à FUNDIÇÃO e chama `bombear()` |
 | `CIPHRAProcessor.*` | `prepareToPlay` (aloca, liga triplos buffers, inicia a FUNDIÇÃO, envia as fontes) e `processBlock` (cadeia abaixo) |
-| `Estado.*` | Blob v1 "CPHS" (ADR-023); migrador v0 → v1 |
+| `Estado.*` | Formato do blob v1 "CPHS" (ADR-023) e migrador v0 → v1, comum aos dois alvos; os métodos `get/setStateInformation` ficam em cada processor |
+| `SaidaMidi.*` | MIDI out comum (05-04): orçamento de 2048 B menos o MIDI in, note-off em off + 1, pendente no bloco seguinte, liberado também em bypass (RT-20) |
+| `CIPHRAQProcessor.*` | CIPHRA-Q (ADR-003, ADR-027): MIDI FX, só QUEDA; 21 parâmetros (`criarLayoutQ`); a ponte usa o padrão de PARAMS para os ausentes |
 
 ## Cadeia do `processBlock`
 
@@ -44,7 +46,6 @@ Plano 05-01. Única pasta com JUCE (CLAUDE.md). O núcleo (`src/core`) e a FUNDI
 
 | Item | Onde |
 |---|---|
-| CIPHRA-Q, NOTA_TRANSPORTE e BPM sem host (ADR-024), RT-20 | 05-04 |
 | Margem de mascaramento e medidor ao vivo | 05-05 |
 | Editor próprio (temas B/A), LUPA, cargas, presets | 05-06 a 05-08 |
 

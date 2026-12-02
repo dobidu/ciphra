@@ -3,6 +3,7 @@
 #include "rt_alloc_guard.h"
 
 #include "Parametros.h"
+#include "CIPHRAProcessor.h"
 #include "plugin_teste.h"
 
 #include <cmath>

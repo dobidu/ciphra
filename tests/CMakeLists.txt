@@ -93,6 +93,20 @@ if(CIPHRA_BUILD_PLUGIN AND CIPHRA_BUILD_TOOLS)
     catch_discover_tests(ciphra_tests_plugin TEST_PREFIX "plugin." DISCOVERY_MODE PRE_TEST)
 endif()
 
+# CIPHRA-Q (plano 05-04): executável próprio (dois targets JUCE não cabem no mesmo binário).
+if(CIPHRA_BUILD_PLUGIN)
+    add_executable(ciphra_tests_q test_plugin_q.cpp)
+    target_include_directories(ciphra_tests_q PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/plugin
+        $<TARGET_PROPERTY:CIPHRAQ,INCLUDE_DIRECTORIES>)
+    target_compile_definitions(ciphra_tests_q PRIVATE $<TARGET_PROPERTY:CIPHRAQ,COMPILE_DEFINITIONS>
+        CIPHRA_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+    target_link_libraries(ciphra_tests_q PRIVATE CIPHRAQ ciphra_warnings Catch2::Catch2WithMain)
+    if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+        target_compile_options(ciphra_tests_q PRIVATE -Wno-mismatched-new-delete)
+    endif()
+    catch_discover_tests(ciphra_tests_q TEST_PREFIX "q." DISCOVERY_MODE PRE_TEST)
+endif()
+
 # GCC 11–13: -Wmismatched-new-delete é falso positivo quando operator new/delete substituídos
 # (rt_alloc_guard.h, sobre malloc/free) são inlinados no chamador; o #pragma do header não cobre
 # o ponto de inlining (visto no CI ubuntu-22.04/gcc 11, plano 00-02). Só no executável de teste.

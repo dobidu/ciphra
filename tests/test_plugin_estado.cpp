@@ -2,6 +2,7 @@
 // blobs vazio, truncado, de esquema futuro ou lixo não quebram; migrador v0 → v1.
 #include "Estado.h"
 #include "Parametros.h"
+#include "CIPHRAProcessor.h"
 #include "plugin_teste.h"
 
 #include <catch2/catch_approx.hpp>
