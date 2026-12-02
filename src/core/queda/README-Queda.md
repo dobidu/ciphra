@@ -124,6 +124,6 @@ O pior bloco isolado não é um p99,9: inclui preempção do WSL e o bloco de di
 ## Limites conhecidos
 
 - Mudança de tempo dentro de um bloco é aproximada pelo BPM do início (SPEC §3.5 item 2). Depois de um degrau, Δt_min vale no BPM do gatilho.
-- `NOTA_TRANSPORTE = 36` é provisória: a SPEC não fixa a nota dos golpes de gatilho Transporte (`[pendente]`, fase 05).
-- BPM sem host antes do primeiro `PositionInfo`: 120 (`[pendente]`, fase 05).
+- `NOTA_TRANSPORTE = 36` (C1, bumbo no General MIDI): nota dos golpes de gatilho Transporte, fixada pela ADR-024 (SPEC §3.5 item 9).
+- BPM sem host antes do primeiro `PositionInfo`: 120 (ADR-024; `plugin::BPM_SEM_HOST`).
 - O orçamento e o degrau de BPM tornam a lista dependente do bloco por construção. O AC-Q2 é verificado sem descarte e com BPM constante (plano 01-02, revisão).

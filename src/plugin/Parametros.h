@@ -4,6 +4,9 @@
 
 #include "tinta/Chave.h"
 
+#include <memory>
+#include <vector>
+
 // Parâmetros automatizáveis do CIPHRA (docs/PARAMS.md, normativo). Plano 05-01.
 // IDs = strings estáveis de PARAMS (base 16 §4); ParameterID com versionHint 1.
 // Escolhas na ordem da tabela de PARAMS: nunca reordenar depois do release (base 16 §4).
@@ -83,6 +86,12 @@ double gradePpq(int indice) noexcept;
 // ao δ/2 da CHAVE atual (AC-1).
 inline constexpr double DELTA_MAX_HZ = 4.0 * tinta::FS_REF / tinta::N2_REF / tinta::LINHAS_POR_LOBULO;
 
+// Todos os parâmetros de PARAMS, na ordem da tabela (fonte única dos dois layouts e dos padrões da ponte).
+std::vector<std::unique_ptr<juce::RangedAudioParameter>> criarParametros();
+// CIPHRA: os 42.
 juce::AudioProcessorValueTreeState::ParameterLayout criarLayout();
+// CIPHRA-Q (ADR-027): 18 de QUEDA, saida.midi, saida.bypass, tinta.linhas.
+bool pertenceAoQ(const juce::String& id);
+juce::AudioProcessorValueTreeState::ParameterLayout criarLayoutQ();
 
 } // namespace ciphra::plugin

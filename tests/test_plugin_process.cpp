@@ -307,3 +307,55 @@ TEST_CASE("AC-3 (RT-19): sem prepare ou com bloco > maxBlock a saída é silênc
     CHECK(silencio(grande));
     p->releaseResources();
 }
+
+TEST_CASE("AC-1 (05-04, RT-20): note-off pendente sai mesmo com o bypass ligado", "[plugin][process][midi]")
+{
+    // Com blocos de 1 amostra, todo golpe cai na última amostra do bloco: o note-off fica pendente.
+    auto p = novoPronto(512);
+    juce::AudioBuffer<float> buf(2, 1);
+    juce::MidiBuffer midi;
+    bool pendente = false;
+    for (int i = 0; i < 48000 && !pendente; ++i)
+    {
+        midi.clear();
+        midi.ensureSize(2048);
+        if (i == 0)
+        {
+            const juce::uint8 on[3] = {0x90, 60, 100};
+            midi.addEvent(on, 3, 0);
+        }
+        p->processBlock(buf, midi);
+        pendente = p->noteOffsPendentes() > 0;
+    }
+    REQUIRE(pendente);
+    teste::definir(*p, plugin::id::saidaBypass, 1.0f);
+    midi.clear();
+    midi.ensureSize(2048);
+    {
+        teste::ScopedThreadRt rt;
+        const auto a0 = teste::alocacoesRt();
+        p->processBlock(buf, midi);
+        CHECK(teste::alocacoesRt() == a0);
+    }
+    int offs = 0;
+    for (const auto meta : midi)
+        offs += (meta.data[0] & 0xF0) == 0x80 && meta.samplePosition == 0;
+    CHECK(offs > 0);
+    CHECK(p->noteOffsPendentes() == 0); // nenhuma nota presa
+    // O caminho do host (processBlockBypassed) também libera.
+    teste::definir(*p, plugin::id::saidaBypass, 0.0f);
+    pendente = false;
+    for (int i = 0; i < 48000 && !pendente; ++i)
+    {
+        midi.clear();
+        midi.ensureSize(2048);
+        p->processBlock(buf, midi);
+        pendente = p->noteOffsPendentes() > 0;
+    }
+    REQUIRE(pendente);
+    midi.clear();
+    midi.ensureSize(2048);
+    p->processBlockBypassed(buf, midi);
+    CHECK(p->noteOffsPendentes() == 0);
+    p->releaseResources();
+}

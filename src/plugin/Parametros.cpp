@@ -84,9 +84,13 @@ std::unique_ptr<AudioParameterChoice> escolha(const char* id, const char* nome, 
 }
 } // namespace
 
-juce::AudioProcessorValueTreeState::ParameterLayout criarLayout()
+std::vector<std::unique_ptr<juce::RangedAudioParameter>> criarParametros()
 {
-    Layout l;
+    struct Lista
+    {
+        std::vector<std::unique_ptr<juce::RangedAudioParameter>> v;
+        void add(std::unique_ptr<juce::RangedAudioParameter> p) { v.push_back(std::move(p)); }
+    } l;
     // ---- QUEDA (PARAMS.md) ----
     l.add(escolha(id::quedaModo, "Superfície", {"Plana", "Caos"}, 0));
     {
@@ -142,6 +146,30 @@ juce::AudioProcessorValueTreeState::ParameterLayout criarLayout()
     l.add(flutuante(id::saidaGanho, "Ganho de saída", -60.0f, 6.0f, 0.0f, "dB"));
     l.add(booleano(id::saidaMidi, "MIDI out", true));
     l.add(booleano(id::saidaBypass, "Bypass", false));
+    return std::move(l.v);
+}
+
+juce::AudioProcessorValueTreeState::ParameterLayout criarLayout()
+{
+    auto todos = criarParametros();
+    Layout l;
+    l.add(std::make_move_iterator(todos.begin()), std::make_move_iterator(todos.end()));
+    return l;
+}
+
+bool pertenceAoQ(const juce::String& id)
+{
+    // ADR-027: os 18 de QUEDA, saida.midi, saida.bypass e tinta.linhas.
+    return id.startsWith("queda.") || id == id::saidaMidi || id == id::saidaBypass || id == id::tintaLinhas;
+}
+
+juce::AudioProcessorValueTreeState::ParameterLayout criarLayoutQ()
+{
+    auto todos = criarParametros();
+    Layout l;
+    for (auto& p : todos)
+        if (pertenceAoQ(p->getParameterID()))
+            l.add(std::move(p));
     return l;
 }
 

@@ -36,7 +36,7 @@ struct SaidaPonte
     int portador = 0;        // tinta.portador: 0 GOLPE, 1 Sidechain, 2 Ambos (só GOLPE até o 05-02)
 };
 
-// BPM quando o host não informa. [pendente] lacuna da SPEC §3.5 (decisão no 05-02).
+// BPM quando o host não informa: 120 (ADR-024, lacuna da SPEC §3.5 fechada).
 inline constexpr double BPM_SEM_HOST = 120.0;
 
 class Ponte
@@ -76,6 +76,7 @@ private:
 
     std::array<std::atomic<float>*, N_PARAMS> p_{};
     std::array<float, N_PARAMS> v_{};
+    std::array<float, N_PARAMS> padrao_{}; // PARAMS; vale quando o parâmetro não existe no layout (CIPHRA-Q)
 
     bool primeira_ = true;
     fundicao::PedidoMolde ultMolde_{};

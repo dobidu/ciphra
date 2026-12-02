@@ -22,8 +22,8 @@ enum class Gatilho : std::uint8_t
 
 inline constexpr int ROLOS_MAX = 4; // SPEC §3.5 item 7: ≤ 4 rolos simultâneos
 
-// [pendente] A SPEC não diz qual nota MIDI os golpes de gatilho Transporte levam.
-// Constante provisória (C1 = 36, bumbo GM); decisão na fase 05 (registrado no STATE).
+// Nota MIDI dos golpes de gatilho Transporte: 36 (C1, bumbo no General MIDI). ADR-024 (2026-12-01) fechou a lacuna
+// da SPEC §3.5; SPEC §3.5 item 9.
 inline constexpr std::uint8_t NOTA_TRANSPORTE = 36;
 
 // Valores já convertidos para unidades do núcleo; o adaptador (fase 05) lê o APVTS e preenche.

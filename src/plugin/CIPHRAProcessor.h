@@ -4,6 +4,7 @@
 
 #include "Fundicao.h"
 #include "Ponte.h"
+#include "SaidaMidi.h"
 #include "comum/TriploBuffer.h"
 #include "golpe/Amostra.h"
 #include "golpe/PoolVozes.h"
@@ -65,7 +66,8 @@ public:
     // ---- Diagnóstico (qualquer thread) ----
     ciphra::fundicao::Contadores contadoresFundicao() const noexcept;
     std::uint64_t notasDescartadas() const noexcept { return notasDescartadas_.load(std::memory_order_relaxed); }
-    std::uint64_t midiDescartados() const noexcept { return midiDescartados_.load(std::memory_order_relaxed); }
+    std::uint64_t midiDescartados() const noexcept { return saidaMidi_.descartados(); }
+    int noteOffsPendentes() const noexcept { return saidaMidi_.pendentes(); }
     // Blocos com tinta.portador = Sidechain/Ambos e o sidechain desligado ou ausente (ADR-024).
     std::uint64_t portadorAusente() const noexcept { return portadorAusente_.load(std::memory_order_relaxed); }
 
@@ -84,11 +86,11 @@ public:
     // Orçamento B de golpes por bloco do Agendador (R3a: ⌊2048/18⌋; FONTES S2).
     static constexpr int ORCAMENTO_GOLPES = 2048 / 18;
     // Bytes de um golpe no MidiBuffer: note-on + note-off, 2 × (4 + 2 + 3) (README-Queda, R3a).
-    static constexpr int BYTES_POR_GOLPE = 18;
-    static constexpr int BYTES_POR_MENSAGEM = 9; // 4 (posição) + 2 (tamanho) + 3 (bytes MIDI)
+    static constexpr int BYTES_POR_GOLPE = ciphra::plugin::SaidaMidi::BYTES_POR_GOLPE;
+    static constexpr int BYTES_POR_MENSAGEM = ciphra::plugin::SaidaMidi::BYTES_POR_MENSAGEM;
     // Bytes que os wrappers reservam no MidiBuffer (FONTES S2; juce_audio_plugin_client_VST3.cpp:3844,
     // AU_1.mm:276, AUv3.mm:563, AAX.cpp:1938, conferido em 2026-12-01).
-    static constexpr int BYTES_MIDI_RESERVADOS = 2048;
+    static constexpr int BYTES_MIDI_RESERVADOS = ciphra::plugin::SaidaMidi::BYTES_RESERVADOS;
 
 private:
     struct FonteImagem
@@ -128,14 +130,10 @@ private:
     std::array<std::vector<float>, 2> sidechain_; // cópia do sidechain do bloco (pré-alocada)
     std::array<ciphra::queda::EventoGolpe, ORCAMENTO_GOLPES> eventos_{};
     std::array<ciphra::queda::EventoNota, NOTAS_MAX> notas_{};
-    // Note-offs que caem na amostra seguinte ao fim do bloco: saem na amostra 0 do próximo bloco, para o MIDI out
-    // não depender do tamanho de bloco (AC-Q2 pelo adaptador). No máximo um por golpe do bloco.
-    std::array<std::uint8_t, ORCAMENTO_GOLPES> offsPendentes_{};
-    int nOffsPendentes_ = 0;
+    ciphra::plugin::SaidaMidi saidaMidi_; // MIDI out (R3a, note-off pendente, RT-20)
     float ganhoAnterior_ = 1.0f;
 
     std::atomic<std::uint64_t> notasDescartadas_{0};
-    std::atomic<std::uint64_t> midiDescartados_{0};
     std::atomic<std::uint64_t> portadorAusente_{0};
     std::atomic<std::uint64_t> guardaAtivada_{0};
 

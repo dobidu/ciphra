@@ -125,7 +125,7 @@ void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSample
     mono_.assign(static_cast<std::size_t>(maxBlock), 0.0f);
     for (auto& c : sidechain_)
         c.assign(static_cast<std::size_t>(maxBlock), 0.0f);
-    nOffsPendentes_ = 0;
+    saidaMidi_.reset();
 
     fundicao_->iniciar(moldes_.get(), imagens_.get(), amostras_.get());
     {
@@ -322,50 +322,16 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
         }
     }
 
-    // ---- MIDI out (R3a): só o que cabe nos bytes que os wrappers reservam, sem realocar (FONTES S2:
-    // VST3/AU/AUv3/AAX fazem ensureSize(2048); a capacidade do juce::Array não é pública). O MIDI in já
-    // presente é descontado. [pendente] Standalone: o AudioProcessorPlayer não reserva (05-01, APPLY-LOG).
-    // Note-off na amostra seguinte ao note-on ("one-shot" de percussão) [recomendação] (05-01); quando ela cai
-    // fora do bloco, sai na amostra 0 do próximo, com prioridade (não fica nota presa). ----
-    int livres = BYTES_MIDI_RESERVADOS - midi.data.size();
-    {
-        int k = 0;
-        for (; k < nOffsPendentes_ && livres >= BYTES_POR_MENSAGEM; ++k)
-        {
-            const juce::uint8 off[3] = {0x80, offsPendentes_[static_cast<std::size_t>(k)], 0};
-            midi.addEvent(off, 3, 0);
-            livres -= BYTES_POR_MENSAGEM;
-        }
-        // Os que não couberam seguem pendentes (raro: MIDI in quase enchendo os 2048 B).
-        std::copy(offsPendentes_.begin() + k, offsPendentes_.begin() + nOffsPendentes_, offsPendentes_.begin());
-        nOffsPendentes_ -= k;
-    }
-    if (s.midiOut && saidaEventos.n > 0)
-    {
-        const int cabem = std::max(0, std::min(livres / BYTES_POR_GOLPE, ORCAMENTO_GOLPES - nOffsPendentes_));
-        const int k = std::min(saidaEventos.n, cabem);
-        for (int i = 0; i < k; ++i)
-        {
-            const auto& e = eventos_[static_cast<std::size_t>(i)];
-            const juce::uint8 on[3] = {0x90, e.nota, e.velocity};
-            midi.addEvent(on, 3, e.offset);
-            if (e.offset + 1 < n)
-            {
-                const juce::uint8 off[3] = {0x80, e.nota, 0};
-                midi.addEvent(off, 3, e.offset + 1);
-            }
-            else
-                offsPendentes_[static_cast<std::size_t>(nOffsPendentes_++)] = e.nota;
-        }
-        if (k < saidaEventos.n)
-            midiDescartados_.fetch_add(static_cast<std::uint64_t>(saidaEventos.n - k), std::memory_order_relaxed);
-    }
+    // ---- MIDI out (R3a, note-off pendente): SaidaMidi, comum ao CIPHRA-Q (plano 05-04) ----
+    saidaMidi_.escrever(midi, eventos_.data(), saidaEventos.n, n, s.midiOut);
 }
 
-void CIPHRAProcessor::processBlockBypassed(juce::AudioBuffer<float>& buffer, juce::MidiBuffer&)
+void CIPHRAProcessor::processBlockBypassed(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
-    // Bypass: silêncio (o plugin é instrumento: não há entrada a repassar); MIDI in segue intacto.
+    // Bypass: silêncio (o plugin é instrumento: não há entrada a repassar); MIDI in segue intacto, e os note-offs
+    // pendentes saem (RT-20: nenhuma nota presa).
     buffer.clear();
+    saidaMidi_.liberarPendentes(midi);
 }
 
 juce::AudioProcessorParameter* CIPHRAProcessor::getBypassParameter() const

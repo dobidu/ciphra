@@ -44,17 +44,26 @@ static_assert(sizeof(IDS) / sizeof(IDS[0]) == 42, "um ID por parâmetro de PARAM
 
 void Ponte::ligar(juce::AudioProcessorValueTreeState& apvts)
 {
+    // Padrões de PARAMS tirados da mesma lista dos layouts: parâmetro ausente (CIPHRA-Q, ADR-027) fica no padrão.
+    const auto todos = criarParametros();
     for (int i = 0; i < N_PARAMS; ++i)
     {
-        p_[static_cast<std::size_t>(i)] = apvts.getRawParameterValue(IDS[i]);
-        jassert(p_[static_cast<std::size_t>(i)] != nullptr);
+        const auto k = static_cast<std::size_t>(i);
+        p_[k] = apvts.getRawParameterValue(IDS[i]);
+        for (const auto& par : todos)
+            if (par->getParameterID() == IDS[i])
+                padrao_[k] = par->convertFrom0to1(par->getDefaultValue());
+        v_[k] = padrao_[k];
     }
 }
 
 void Ponte::aplicar(const Alvos& a, double bpm, const queda::Transporte& t) noexcept
 {
     for (int i = 0; i < N_PARAMS; ++i)
-        v_[static_cast<std::size_t>(i)] = p_[static_cast<std::size_t>(i)]->load(std::memory_order_relaxed);
+    {
+        const auto k = static_cast<std::size_t>(i);
+        v_[k] = p_[k] != nullptr ? p_[k]->load(std::memory_order_relaxed) : padrao_[k];
+    }
     const auto v = [this](P k) noexcept { return v_[static_cast<std::size_t>(k)]; };
     if (!(bpm > 0.0))
         bpm = BPM_SEM_HOST;
