@@ -1,6 +1,6 @@
 # UI/UX — CIPHRA
 
-Proposta de UI/UX que alimenta a fase 05 (plugin). **Somente leitura na implementação.** Mudança de layout ou de comportamento passa por ADR em `docs/DECISIONS.md`.
+Proposta de UI/UX que alimenta a fase 05 (plugin; UI própria no plano 05-06, ADR-024). Até lá o plugin usa o editor genérico do JUCE (captura em `docs/img/editor.png`). **Somente leitura na implementação.** Mudança de layout ou de comportamento passa por ADR em `docs/DECISIONS.md`.
 
 | Peça | Onde |
 |---|---|
@@ -45,9 +45,9 @@ Os arquivos `.dc.html` só renderizam dentro do canvas. No repositório eles val
 
 | Pendência | Tipo |
 |---|---|
-| Direção padrão: A, B, ou as duas como tema | decisão (Carlos) → ADR |
-| Termos de UI fora de `VOCABULARIO.md`: Enquadrar, Normalizar por fileira, Exportar revelação, Avançado, Gatilho, Relevo da mesa, Mesa → restituição | ADR + nova versão do vocabulário |
-| **Conflito:** "Piso" na LUPA (piso em dB da vista) colide com **Piso de intervalo** (`queda.dt_min`) | ADR: renomear na UI (ex.: "Contraste") ou qualificar |
-| Parâmetros de vista da LUPA (N, Enquadrar, Piso dB, Normalizar) e o tema são estado de UI, não APVTS? | ADR; não alterar `PARAMS.md` sem ADR |
+| ✓ Direção: **B (Fósforo) padrão, A (Caderno) como tema** | ADR-022 (2026-12-01) |
+| Termos de UI fora de `VOCABULARIO.md`: Enquadrar, Normalizar por fileira, Exportar revelação, Avançado, Gatilho, Relevo da mesa, Mesa → restituição, Contraste | ADR + VOCABULARIO v1.2 no plano da UI (05-06) |
+| ✓ **Conflito "Piso":** na LUPA vira **Contraste**; "Piso" fica só para o Piso de intervalo | ADR-022; entra na VOCABULARIO v1.2 no plano da UI (05-06) |
+| ✓ Vista da LUPA (N, Enquadrar, Contraste, Normalizar) e tema são **estado de UI**, fora do APVTS | ADR-022 |
 | Licenças das fontes (todas declaradas SIL OFL no briefing) | `[pendente]`: verificar e registrar em `FONTES.md` |
 | O nome no briefing ("CIFRA") diverge do nome no canvas ("CIPHRA") | depende do ADR-002 |

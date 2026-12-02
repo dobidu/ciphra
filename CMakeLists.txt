@@ -49,6 +49,9 @@ if(CIPHRA_BUILD_PLUGIN)
         GIT_TAG ${CIPHRA_JUCE_TAG}
     )
     add_subdirectory(src/plugin)
+    if(CIPHRA_BUILD_TOOLS)
+        add_subdirectory(tools/docs) # capturas do README (roda o plugin)
+    endif()
 endif()
 
 if(CIPHRA_BUILD_TESTS)

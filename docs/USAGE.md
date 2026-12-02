@@ -1,6 +1,6 @@
-# CIPHRA — Uso (rascunho de manual, v0.2)
+# CIPHRA — Uso (rascunho de manual, v0.3)
 
-> **Estado (2026-11-07):** descreve o comportamento dos núcleos já implementados e testados (fases 01–04). O plugin ainda não expõe esses controles: o adaptador JUCE, a UI e a LUPA são da fase 05. A versão final deste manual é da fase 06. IDs e faixas dos parâmetros em [`PARAMS.md`](PARAMS.md).
+> **Estado (2026-12-01):** o plugin (VST3, Standalone; AU no macOS) já toca a cadeia inteira, com os 42 parâmetros automatizáveis, MIDI out, sidechain, tempo da tinta e estado salvo com a sessão (planos 05-01 a 05-03). Por enquanto a janela é o editor genérico do JUCE: uma lista de controles (veja `docs/img/editor.png`). Não há LUPA nem carga de imagem ou amostra por arrastar; o plugin usa a imagem `rosto64` e a amostra de teste embutidas. A UI própria, a LUPA e as cargas são dos planos 05-06 e 05-07. A versão final deste manual é da fase 06. IDs e faixas dos parâmetros em [`PARAMS.md`](PARAMS.md).
 
 ## Em uma frase
 Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quique vira um golpe. O som dos golpes carrega uma imagem que só aparece num espectrograma com janela de 16384 pontos.
@@ -17,8 +17,21 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
    - Colunas claras são piso alto e quique vivo; escuras, piso baixo e golpe morto (`queda.mesa_amp`, `queda.mesa_beta`).
    - **Deriva** dá o empurrão lateral; **Zonas** dividem a largura para escolher variações.
    - O mesmo conjunto de semente e imagem dá sempre o mesmo rolo.
-6. **TINTA:** carregue a imagem (até 128 linhas × 1024 colunas, tons de cinza). O padrão é **Substituição**, a partir de 3000 Hz, a 2 colunas/s: uma imagem de 64 colunas leva 32 s.
-7. **LUPA** (fase 05): com N = 1024 vê-se o rolo; com N = 16384 aparece a imagem.
+6. **TINTA:** carregue a imagem (até 128 linhas × 1024 colunas, tons de cinza; carga pela UI a partir do 05-07, hoje a imagem padrão). O padrão é **Substituição**, a partir de 3000 Hz, a 2 colunas/s: uma imagem de 64 colunas leva 32 s.
+7. **Onde a imagem fica no tempo:** veja "Tempo da tinta" abaixo.
+8. **LUPA** (plano 05-07): com N = 1024 vê-se o rolo; com N = 16384 aparece a imagem. Até lá, use um analisador externo com janela Hann de 16384 pontos e zoom em 2950–3800 Hz (`docs/img/revelacao.png` mostra o resultado).
+
+## Tempo da tinta (`tinta.inicio`, `tinta.loop`; ADR-026)
+- **Com o transporte do host tocando,** a imagem fica presa à timeline. A coluna 0 começa no compasso `tinta.inicio`, pela fórmula de compasso do host. A mesma posição da timeline dá sempre a mesma coluna, então o render é igual à reprodução.
+- **Fora da imagem** (antes de `tinta.inicio`, ou depois da última coluna com `tinta.loop` desligado), o som sai **sem tinta**, igual à entrada, com transição de 50 ms.
+- **`tinta.loop`:** a imagem repete; a última coluna passa para a primeira em cosseno elevado.
+- **Parado ou sem host:** relógio interno desde que o plugin foi preparado. Nesse caso, `tinta.inicio` não vale.
+- **Mudar Colunas/s:**
+  - com host, a imagem salta para a nova posição, com transição;
+  - sem host, ela acelera ou desacelera sem saltar.
+- **Saltos do host** (loop, reposicionar) e **troca de CHAVE ou de Banda B:** a tinta baixa em 25 ms, a troca acontece com ela zerada e ela volta em 25 ms, sem clique.
+- **Limite:** se o BPM variar dentro do trecho da imagem, a posição usa o BPM de cada bloco. É exata com BPM constante.
+- `docs/img/tempo.png` mostra a imagem começando no compasso 3 e repetindo.
 
 ## Modos de escrita (`tinta.modo`)
 
@@ -38,7 +51,9 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **Sem reamostragem nem time-stretch depois:** as linhas são definidas em Hz e o espaçamento de 11,72 Hz é a CHAVE.
 - **Compressor, limitador e EQ depois do CIPHRA:** efeito sobre a tinta **[pendente]**, a medir. Um notch estreito na banda remove as linhas que atingir.
 - **Sem realimentação forte:** não ligue a saída do CIPHRA de volta na própria entrada com ganho acima de −3 dB (envio com feedback). A Substituição diverge nesse laço `[medido]` (05-02). Se isso acontecer, uma guarda de segurança silencia o bloco e reinicia a tinta quando a saída passa de +18 dBFS (ADR-025): você ouve cortes, não um estouro. Com o laço a −3 dB ou menos, fica estável.
-- **Sidechain como portador:** com `tinta.portador` em Sidechain, a imagem é escrita no áudio que chega pelo sidechain, e a voz interna fica muda (os golpes seguem no MIDI out). Em Ambos, voz e sidechain são somados (ADR-024).
+- **Sidechain como portador:** ligue o barramento de entrada "Sidechain" no host e ponha `tinta.portador` em Sidechain. A imagem é escrita no áudio que chega pelo sidechain, e a voz interna fica muda (os golpes seguem no MIDI out). Em Ambos, voz e sidechain são somados (ADR-024). Com o sidechain desligado, o portador Sidechain fica em silêncio.
+- **MIDI out:** cada golpe vira note-on e note-off na amostra seguinte ("one-shot"). Golpes do gatilho Transporte usam a nota 36 (C1); sem BPM do host, 120 (ADR-024). No Standalone, o JUCE não reserva o buffer de MIDI, então o MIDI out pode alocar nos primeiros blocos; em VST3 e AU isso não acontece.
+- **Estado:** a sessão guarda todos os parâmetros, a imagem e a amostra do usuário sem perda (float32 comprimido, ADR-023). Recarregar dá a mesma saída, amostra por amostra.
 
 ## Oculta para os olhos, não para os ouvidos
 A Ocultação (ρ₂) mede só o espectrograma comum. No modo padrão, a tinta muda o timbre da banda que ocupa, e um ouvinte atento distingue o resultado do portador original (ADR-021). Recalibrar para reduzir isso está previsto para depois do beta (M5).

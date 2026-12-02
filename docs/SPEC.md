@@ -100,6 +100,7 @@ Por análise dimensional, com geometria e velocidades adimensionais fixas, tempo
 6. Quantização morfável: t_f = (1−q)·t + q·round(t/G)·G, G = resolução da grade em PPQ; depois, ordenar e **fundir** golpes a menos de Δt_min (fica o de maior v). Garante monotonia e piso (AC-Q5).
 7. Pior caso por bloco: ≤ ⌈maxBlock/(Δt_min·fs)⌉ + 1 golpes por rolo, ≤ 4 rolos simultâneos → arrays fixos.
 8. MIDI out: velocity = 1 + 126·u, u = max(0, 1 + 20·log₁₀(v·Peso)/D)^γ, D = faixa em dB (36 padrão), γ = curva. `MidiBuffer` com capacidade reservada em `prepareToPlay`. `[fato]` (spike S2, FONTES): `addEvent` não realoca dentro da capacidade, e os wrappers VST3/AU reservam 2048 B, daí o orçamento R3a de B = ⌊2048/18⌋ = 113 golpes por bloco, com descarte contado (plano 01-02).
+9. Lacunas fechadas pela ADR-024 (2026-12-01): golpes do gatilho Transporte usam a nota MIDI 36 (C1, bumbo no General MIDI); sem BPM do host, 120. No adaptador (05-01), cada golpe vira note-on na amostra do golpe e note-off na amostra seguinte ("one-shot" de percussão) `[recomendação]`; o note-off que cai depois do fim do bloco sai na amostra 0 do bloco seguinte, então o MIDI out não depende do tamanho de bloco. O orçamento usa os 2048 B que os wrappers reservam, menos o MIDI in presente; o excesso é descartado e contado.
 
 ### 3.6 GOLPE — voz interna
 

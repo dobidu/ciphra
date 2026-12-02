@@ -8,7 +8,7 @@ Legenda de suavização: `SB` = smoothing por sub-bloco nos offsets de evento (b
 | ID | Nome | Faixa | Padrão | Unidade | Suav. | Notas |
 |---|---|---|---|---|---|---|
 | `queda.modo` | Superfície | Plana, Caos | Plana | — | F | |
-| `queda.duracao` | Duração L | 1/16 … 4 compassos (sync) ou 20–4000 ms | 1 compasso | PPQ/ms | G | `queda.sync` escolhe |
+| `queda.duracao` | Duração L | 1/16 … 4 compassos (sync) ou 20–4000 ms | 1 compasso | PPQ/ms | G | `queda.sync` escolhe. No APVTS (05-01) o ID guarda a posição u ∈ [0, 1]: sync = 7 passos (1/16, 1/8, 1/4, 1/2, 1, 2, 4 compassos); livre = 20·200^u ms |
 | `queda.sync` | Sincronizar | on/off | on | — | G | |
 | `queda.restituicao` | Restituição e | 0,05–0,98 | 0,80 | — | F | Plana: só G (forma fechada) |
 | `queda.peso` | Peso | 0,25–4 | 1 | × | SB | ex-Gravidade (ADR-004) |
@@ -16,7 +16,7 @@ Legenda de suavização: `SB` = smoothing por sub-bloco nos offsets de evento (b
 | `queda.mesa_amp` | Relevo da mesa | 0–0,5 | 0,15 | adim. | F | só Caos |
 | `queda.mesa_beta` | Mesa → restituição | 0–1 | 0,2 | — | F | só Caos |
 | `queda.quant` | Quantização q | 0–1 | 0 | — | G | 0,7 = "quase-swing" |
-| `queda.grade` | Grade | 1/8, 1/16, 1/32, 1/64, tercinas | 1/32 | — | G | |
+| `queda.grade` | Grade | 1/8, 1/16, 1/32, 1/64, tercinas | 1/32 | — | G | tercinas = 1/8T, 1/16T, 1/32T (05-01) |
 | `queda.curva` | Curva de velocity γ | 0,25–4 | 1 | — | G | |
 | `queda.faixa_db` | Faixa dinâmica D | 12–60 | 36 | dB | G | |
 | `queda.inverter` | Inverter | on/off | off | — | G | |
@@ -50,10 +50,10 @@ Legenda de suavização: `SB` = smoothing por sub-bloco nos offsets de evento (b
 | `tinta.veu` | VÉU (SMR) | −36–+6 | −12 | dB | SB | só Positivo; causal (ADR-018) |
 | `tinta.pincel` | PINCEL p | 0–1 | 0 | — | SB | 0 = envelope lento (0,1 Hz), 1 = segue o rolo (δ/4); só Positivo (ADR-018) |
 | `tinta.banda_bp` | Banda B | 1–δ/2 | 4 | Hz | F | Entalhe/Substituição |
-| `tinta.inicio` | Início | compasso 1–999 | 1 | compasso | — | âncora da coluna 0 |
-| `tinta.loop` | Repetir imagem | on/off | off | — | — | |
+| `tinta.inicio` | Início | compasso 1–999 | 1 | compasso | — | âncora da coluna 0 no compasso do host (ADR-026); sem host ou parado, relógio interno desde o prepare; antes dele, sem tinta |
+| `tinta.loop` | Repetir imagem | on/off | off | — | — | desligado: depois da última coluna, sem tinta (fade de 50 ms, ADR-026) |
 | `tinta.semente_fase` | Semente de fase | 0–65535 | 7 | — | F | fases do Positivo (ADR-014); a Substituição usa fases de Schroeder (ADR-017) |
-| `tinta.portador` | Portador | GOLPE, Sidechain, Ambos | GOLPE | — | — | |
+| `tinta.portador` | Portador | GOLPE, Sidechain, Ambos | GOLPE | — | — | Sidechain é ouvido (a voz fica muda; o MIDI out segue); Ambos = soma (ADR-024) |
 
 ## Saída
 | ID | Nome | Faixa | Padrão | Unidade | Suav. |

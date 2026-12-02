@@ -26,19 +26,23 @@ Você implementa **CIPHRA**, plugin C++20/JUCE 9.0.5 em que rolos de bateria ger
 - **Determinismo:** toda aleatoriedade vem de PRNG com semente explícita (`queda.semente`, `tinta.semente_fase`); nunca `std::random_device` no núcleo.
 - **Tempo do host:** `PositionInfo` uma vez por bloco; campos `Optional` podem faltar (SPEC §3.5).
 
-## Layout (atualizado em 2026-11-07, fim da fase 04; "(fase NN)" = ainda não existe)
+## Layout (atualizado em 2026-12-01, plano 05-03; "(fase NN)" = ainda não existe)
 ```
 CMakeLists.txt            cmake/ (CPM.cmake; Validators.cmake na fase 06)
 src/core/queda/           Molde, Plano, Caos + PerfilMesa (MESA), Agendador, Transporte, Velocity
 src/core/golpe/           Amostra, Niveis, Hermite, Voz, PoolVozes, Variacao
-src/core/tinta/           Chave, ImageTable, BancoOsc, BancoBP, PassaBaixaTPT, DetectorBanda, EnvelopeColunas,
-                          EscritaPositivo (VÉU/PINCEL), EscritaEntalhe, EscritaSubstituicao, Escrita (tinta.modo)
+src/core/tinta/           Chave, ImageTable, BancoOsc, BancoBP, PassaBaixaTPT, DetectorBanda, Colunas (RelogioImagem),
+                          EnvelopeColunas, EscritaPositivo (VÉU/PINCEL), EscritaEntalhe, EscritaSubstituicao,
+                          Escrita (tinta.modo, tempo da tinta, rampa de w)
 src/core/comum/           TriploBuffer, FifoSpsc, Prng (Smoothing na fase 05)
 src/fundicao/             Fundicao (thread de trabalho: Molde/ImageTable/Amostra), ReamostraImagem
-src/plugin/               CIPHRAProcessor (esqueleto); CIPHRAQProcessor, Editor, Lupa (fase 05)
-tests/                    Catch2, um executável por módulo; tests/golden/ gerados por reference/*.py; rt_alloc_guard.h
+src/plugin/               CIPHRAProcessor (cadeia, sidechain, guarda), Parametros (APVTS), Ponte (APVTS → núcleo,
+                          tempo do host), Estado (blob "CPHS"); CIPHRAQProcessor, Editor, Lupa (05-04, 05-06, 05-07)
+tests/                    Catch2, um executável por módulo (inclui ciphra_tests_plugin); tests/golden/ gerados por
+                          reference/*.py; rt_alloc_guard.h; plugin_teste.h
 tools/render/             ciphra_render (estímulos de escuta, só núcleo)
-tools/escuta/             preparar.py, abx_modelo.html, analisar.py (AC-E1)
+tools/escuta/             preparar.py, abx_modelo.html, analisar.py (AC-E1; --autor para o AC-E1b)
+tools/docs/               ciphra_capturas (roda o plugin) e figuras.py → docs/img/ (README)
 benchmarks/               pior caso p50/p99/p99,9 (fase 06)
 reference/                oráculos Python (NÃO editar sem plano; regenerar golden pelo script)
 tools/CIPHRA-gravura/     (M4)
@@ -52,6 +56,7 @@ CC=clang CXX=clang++ cmake -B build-tsan -DCIPHRA_TSAN=ON -DCIPHRA_BUILD_PLUGIN=
 python3 reference/gen_golden.py --check               # compara tests/golden/ pela tolerância (regenerar só dentro de um plano;
                                                       # restaurar queda_caos_* de HEAD e juntar o MANIFEST no formato canônico)
 ./build/tools/render/ciphra_render --saida out/escuta/render   # estímulos de escuta (tools/escuta/README.md)
+xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs && python3 tools/docs/figuras.py   # imagens do README
 ./build/benchmarks/CIPHRA_bench --json out/bench.json  # T5 (fase 06)
 ```
 Ambiente da referência: Python ≥ 3.10, numpy, scipy, matplotlib; ffmpeg para os testes de codec; pyloudnorm 0.2.0 só para `tools/escuta`.
