@@ -867,6 +867,80 @@
    "tolerancia": {
     "valor_abs": 1e-12
    }
+  },
+  {
+   "arquivo": "tinta_relogio_fora_c4_0a7s.f32",
+   "bytes": 1344000,
+   "formato": "f32 mono, 48000 Hz, 336000 amostras",
+   "origem": {
+    "c": 4.0,
+    "entrada": "tinta_portador_0a32s.f32 [0, 336000) (float32)",
+    "funcao": "relogio_ref.com_tinta",
+    "imagem": "rosto(64)[:, :16] (16 colunas)",
+    "loop": false,
+    "params": {
+     "B": 4.0,
+     "f_lo": 3000.0,
+     "fs": 48000,
+     "m": 4,
+     "n1": 16384
+    },
+    "relogio": "externo, p(n) = (n − fs)·c/fs"
+   },
+   "sha256": "fbcbe8602d940033853c768aa693a95f591ce8ad3ab4d01183e5d39a3cf31537",
+   "tolerancia": {
+    "rms_relativo_db": -90.0,
+    "status": "plano 05-03 (ADR-026): envelope do C++ interpolado a cada 32 amostras"
+   }
+  },
+  {
+   "arquivo": "tinta_relogio_loop_c4_0a10s.f32",
+   "bytes": 1920000,
+   "formato": "f32 mono, 48000 Hz, 480000 amostras",
+   "origem": {
+    "c": 4.0,
+    "entrada": "tinta_portador_0a32s.f32 [0, 480000) (float32)",
+    "funcao": "relogio_ref.com_tinta",
+    "imagem": "rosto(64)[:, :16] (16 colunas)",
+    "loop": true,
+    "params": {
+     "B": 4.0,
+     "f_lo": 3000.0,
+     "fs": 48000,
+     "m": 4,
+     "n1": 16384
+    },
+    "relogio": "externo, p(n) = (n − fs)·c/fs"
+   },
+   "sha256": "d7edaf9e1b7a2d34f24f9a346b80110878dcffc3b8fe3f80a18a532a047b4abc",
+   "tolerancia": {
+    "rms_relativo_db": -90.0,
+    "status": "plano 05-03 (ADR-026): envelope do C++ interpolado a cada 32 amostras"
+   }
+  },
+  {
+   "arquivo": "tinta_relogio_interno_c2a4_0a6s.f32",
+   "bytes": 1248000,
+   "formato": "f32 mono, 48000 Hz, 312000 amostras",
+   "origem": {
+    "entrada": "tinta_portador_0a32s.f32 [0, 312000) (float32)",
+    "funcao": "relogio_ref.com_tinta",
+    "imagem": "rosto(64)[:, :16] (16 colunas)",
+    "n1": 143872,
+    "params": {
+     "B": 4.0,
+     "f_lo": 3000.0,
+     "fs": 48000,
+     "m": 4,
+     "n1": 16384
+    },
+    "relogio": "interno: c = 2 até n1, depois 4 (posição contínua)"
+   },
+   "sha256": "6305250e9d28e670cac6c6a3679285ee354e35baeb7c8f8977091d43592089fe",
+   "tolerancia": {
+    "rms_relativo_db": -90.0,
+    "status": "plano 05-03 (ADR-026): envelope do C++ interpolado a cada 32 amostras"
+   }
   }
  ],
  "gerador": "reference/gen_golden.py",
@@ -876,5 +950,6 @@
  "nota_04_01": "tinta_portador_* e tinta_entalhe_* adicionados pelo plano 04-01; queda_caos_* restaurados do HEAD (ver D3 do 02-01)",
  "nota_04_02": "Plano 04-02: tinta_portador_0a16s.f32 substituído por tinta_portador_0a32s.f32 (os 16 s iniciais são os mesmos; AC-T4 precisa de 32 s); novo tinta_substituicao_rosto64_c2_B4_0a16s.f32. queda_caos_* mantidos de HEAD (regeneração muda ~1e-14; ver nota_04_01).",
  "nota_04_03": "Plano 04-03: tinta_substituicao_* regenerado com fases de Schroeder (ADR-017); novos tinta_veu_rosto64_c4_smr-12_p05_0a16s.f32 e tinta_veu_detector_sos.json (ADR-018). queda_caos_* mantidos de HEAD.",
- "nota_04_04": "Plano 04-04: novo queda_caos_x0.json (x0 do PCG64 por semente e perfil da MESA da imagem-degrau em 101 pontos). queda_caos_seed* mantidos de HEAD."
+ "nota_04_04": "Plano 04-04: novo queda_caos_x0.json (x0 do PCG64 por semente e perfil da MESA da imagem-degrau em 101 pontos). queda_caos_seed* mantidos de HEAD.",
+ "nota_05_03": "Plano 05-03: novos tinta_relogio_fora_c4_0a7s.f32, tinta_relogio_loop_c4_0a10s.f32 e tinta_relogio_interno_c2a4_0a6s.f32 (relogio_ref, ADR-026). Golden antigos inalterados; queda_caos_seed* mantidos de HEAD."
 }

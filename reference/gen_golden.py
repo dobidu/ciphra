@@ -34,6 +34,7 @@ import tinta_ref  # noqa: E402
 import golpe_ref  # noqa: E402
 import bancobp_ref  # noqa: E402
 import veu_ref  # noqa: E402
+import relogio_ref  # noqa: E402
 
 RAIZ = os.path.dirname(AQUI)
 DESTINO = os.path.join(RAIZ, "tests", "golden")
@@ -46,6 +47,7 @@ TOL_EXATA = {"exato": True}
 TOL_GOLPE = {"rms_relativo_db": -100.0, "status": "confirmada no plano 03-01 (AC-2): pior caso medido −153 dB"}
 TOL_ENTALHE = {"rms_relativo_db": -100.0, "status": "plano 04-01 (AC-2)"}
 TOL_SUBSTITUICAO = {"rms_relativo_db": -100.0, "status": "plano 04-02 (AC-2)"}
+TOL_RELOGIO = {"rms_relativo_db": -90.0, "status": "plano 05-03 (ADR-026): envelope do C++ interpolado a cada 32 amostras"}
 TOL_VEU = {"rms_relativo_db": -100.0, "status": "plano 04-03 (AC-2)"}
 TOL_SOS = {"valor_abs": 1e-12}
 TOL_PORTADOR = {"rms_relativo_db": -140.0, "status": "entrada sintética; só arredondamento de float32"}
@@ -206,6 +208,32 @@ def gerar():
     origem_sos = {"funcao": "veu_ref.sos_detector", "params": {"fs": [44100, 48000, 96000]}}
     corpo_sos["origem"] = origem_sos
     saidas.append(("tinta_veu_detector_sos.json", _json_bytes(corpo_sos), "json", TOL_SOS, origem_sos))
+
+    # ---- TINTA: tempo da tinta (ADR-026; plano 05-03). Imagem = 16 primeiras colunas do rosto(64), c = 4,
+    # Substituição padrão (B = 4, Schroeder), portador de referência. Relógio externo: p(n) = (n − 1 s)·c/fs.
+    I16 = rosto[::-1, :16]
+    fases_s = bancobp_ref.fases_schroeder(R)
+    car_full = car.astype("<f4").astype(np.float64)
+    c4, pre = 4.0, int(FS)
+    for nome, dur, loop in (("fora", 7.0, False), ("loop", 10.0, True)):
+        nn = int(dur * FS)
+        p_ext = (np.arange(nn) - pre) * c4 / FS
+        y, _ = relogio_ref.com_tinta(car_full[:nn], FS, freqs_e, B_PADRAO, I16, p_ext, loop, fases_s)
+        orig = {"funcao": "relogio_ref.com_tinta", "relogio": "externo, p(n) = (n − fs)·c/fs", "c": c4, "loop": loop,
+                "imagem": "rosto(64)[:, :16] (16 colunas)", "params": {"fs": FS, "n1": N1, "m": M, "f_lo": F_LO, "B": B_PADRAO},
+                "entrada": f"tinta_portador_0a{int(2 * RECORTE_S)}s.f32 [0, {nn}) (float32)"}
+        saidas.append((f"tinta_relogio_{nome}_c4_0a{int(dur)}s.f32", y.astype("<f4").tobytes(), f"f32 mono, {FS} Hz, {nn} amostras",
+                       TOL_RELOGIO, orig))
+    # Relógio interno: c = 2 até n1 (limite de bloco de 512), depois c = 4, posição contínua.
+    n1, nn = 281 * 512, int(6.5 * FS)
+    nv = np.arange(nn)
+    p_int = np.where(nv < n1, nv * 2.0 / FS, n1 * 2.0 / FS + (nv - n1) * c4 / FS)
+    y, _ = relogio_ref.com_tinta(car_full[:nn], FS, freqs_e, B_PADRAO, I16, p_int, False, fases_s)
+    orig = {"funcao": "relogio_ref.com_tinta", "relogio": "interno: c = 2 até n1, depois 4 (posição contínua)", "n1": n1,
+            "imagem": "rosto(64)[:, :16] (16 colunas)", "params": {"fs": FS, "n1": N1, "m": M, "f_lo": F_LO, "B": B_PADRAO},
+            "entrada": f"tinta_portador_0a{int(2 * RECORTE_S)}s.f32 [0, {nn}) (float32)"}
+    saidas.append(("tinta_relogio_interno_c2a4_0a6s.f32", y.astype("<f4").tobytes(), f"f32 mono, {FS} Hz, {nn} amostras",
+                   TOL_RELOGIO, orig))
     return saidas
 
 

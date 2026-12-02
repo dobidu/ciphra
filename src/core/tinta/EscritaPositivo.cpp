@@ -9,6 +9,7 @@ namespace ciphra::tinta
 void EscritaPositivo::prepare(double fs, int maxBlock, int nCanais)
 {
     fs_ = fs;
+    relogio_.fs = fs;
     maxBlock_ = std::max(0, maxBlock);
     nCanais_ = std::max(0, nCanais);
     trabalho_ = std::make_unique<double[]>(static_cast<std::size_t>(std::max(1, maxBlock_)));
@@ -20,6 +21,7 @@ void EscritaPositivo::prepare(double fs, int maxBlock, int nCanais)
 void EscritaPositivo::reset() noexcept
 {
     n_ = 0;
+    relogio_.ancorar(0.0, 0); // p = n·c/fs desde o reset
     env_.invalidar();
     det_.reset();
     if (linhasBanco_ > 0)
@@ -86,8 +88,8 @@ void EscritaPositivo::process(float* const* io, int nCanais, int n) noexcept
 {
     n = std::clamp(n, 0, maxBlock_);
 
-    // Troca de tabela só no início do bloco (SPEC §5; base 20 C3).
-    if (imagens_ != nullptr && imagens_->atualizar())
+    // Troca de tabela só no início do bloco (SPEC §5; base 20 C3). Com leitor externo, a Escrita faz isso.
+    if (!leitorExterno_ && imagens_ != nullptr && imagens_->atualizar())
         aplicarTabela(imagens_->leitura());
 
     const ImageTable* t = imagens_ != nullptr ? &imagens_->leitura() : nullptr;
@@ -107,13 +109,16 @@ void EscritaPositivo::process(float* const* io, int nCanais, int n) noexcept
     }
 
     const double c = std::min(c_, 0.5 * t->delta); // SPEC §4.3: c ≤ δ/2
+    relogio_.mudarC(c, n_); // relógio próprio: mudar c reancora sem salto (ADR-026)
+    const RelogioImagem& rel = relogioExt_ != nullptr ? *relogioExt_ : relogio_;
+    const bool loop = loopExt_ != nullptr && *loopExt_;
     double* buf = trabalho_.get();
     int i = 0;
     while (i < n)
     {
         const std::int64_t abs = n_ + i;
         const std::int64_t g = abs - (abs % PASSO_CONTROLE); // grade absoluta (n ≥ 0)
-        env_.pontos(*t, c, fs_, g);
+        env_.pontos(*t, rel, loop, g);
         const int k0 = static_cast<int>(abs - g);
         const int len = std::min(n - i, PASSO_CONTROLE - k0);
         banco_.gerar(env_.envA(), env_.denv(), k0, len, buf + i);

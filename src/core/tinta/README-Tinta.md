@@ -193,3 +193,28 @@ SPEC §4.6 estima 4 mult + 2 add por linha por amostra no fasor; aqui há també
 - A imagem é reamostrada para R × C pela FUNDIÇÃO (04-05); a decodificação de PNG é do adaptador (fase 05). Sem `tinta.loop` (depois da última coluna o envelope fica nela, como o clip do oráculo).
 - Contrato de thread: `setColunasPorS`/`setGanho` no audio thread, no início do bloco; `ligarImagem` só em prepare (como RT-06 do 01-02).
 - API só in-place (soma no buffer): "in-place = out-of-place" (AC-RT2) não se aplica.
+
+## Tempo da tinta (plano 05-03, ADR-026)
+
+Arquivos:
+- `Colunas.h`: `envelopePosicao`, `RelogioImagem`; `envelopeExato` virou um invólucro bit-exato.
+- `EnvelopeColunas.h`: `pontos` pelo relógio.
+- `Escrita.{h,cpp}`: `atualizarTempo`, `aplicarRampa`, API `setRelogioExterno`/`setPosicaoImagem`/`setLoop`/`avisarChaveNova`.
+- `EscritaPositivo`: relógio e loop da Escrita; leitor externo.
+
+Oráculo: `reference/relogio_ref.py` (golden `tinta_relogio_*`).
+
+| # | Equação | Linha |
+|---|---|---|
+| 25 | p(g) = p_A + (g − n_A)·c/fs; mudar c: p_A ← p(n), n_A ← n | `RelogioImagem::posicao`, `mudarC` (Colunas.h) |
+| 26 | Dentro: 0 ≤ p < C (loop: p ≥ 0, p mod C; i0 = ⌊p − ½⌋ mod C, i1 = i0 + 1 mod C) | `envelopePosicao` (Colunas.h) |
+| 27 | y = x + w·(molhado − x); w → alvo com passo 1/T (T = 50 ms fora; 25 ms trocas) | `Escrita::aplicarRampa` |
+| 28 | Salto: \|p_bloco − p(n)\| > ½ coluna; troca aplicada no início do bloco com w = 0 | `Escrita::atualizarTempo` |
+
+**Leitor único:** a Escrita chama `atualizar()` do triplo buffer e avisa o Positivo (`tabelaNova`). Com CHAVE nova avisada (`avisarChaveNova`), o `atualizar()` só acontece com w = 0. A tabela velha segue legível até lá, porque o slot do leitor não é tocado pelo escritor.
+
+`[medido]` (05-03, `test_tinta_relogio`):
+- golden −142,5 dB (fora/dentro), −140,6 dB (loop), −144,3 dB (c 2 → 4);
+- blocos idênticos;
+- troca de CHAVE e de B com a variação da tinta na janela do evento abaixo da do caso sem troca;
+- golden antigos inalterados.

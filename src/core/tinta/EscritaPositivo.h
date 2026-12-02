@@ -33,6 +33,21 @@ public:
     // processamento parado (contrato RT-06 do 01-02). O dono aloca o TriploBuffer no heap
     // (1,5 MB) fora do audio thread.
     void ligarImagem(comum::TriploBuffer<ImageTable>* imagens) noexcept { imagens_ = imagens; }
+    // Plano 05-03 (ADR-026): a Escrita é o único leitor do triplo buffer; ela chama atualizar() e avisa aqui
+    // (tabelaNova). Com leitor externo, process não chama atualizar(). Chamar só no prepare.
+    void usarLeitorExterno(bool externo) noexcept { leitorExterno_ = externo; }
+    void tabelaNova() noexcept
+    {
+        if (imagens_ != nullptr)
+            aplicarTabela(imagens_->leitura());
+    }
+    // Relógio da imagem e loop vindos da Escrita (ADR-026). Nulo = relógio próprio (p = n·c/fs), sem loop.
+    void ligarRelogio(const RelogioImagem* relogio, const bool* loop) noexcept
+    {
+        relogioExt_ = relogio;
+        loopExt_ = loop;
+        env_.invalidar();
+    }
 
     // Chamados no audio thread, no início do bloco, pelo adaptador (fase 05).
     // c ∈ [0,25; δ_max/2] (PARAMS tinta.colunas_por_s); fora disso é recusado (devolve false).
@@ -70,6 +85,10 @@ private:
     DetectorBanda det_;
     double detLo_ = 0.0, detHi_ = 0.0, detDelta_ = 0.0; // banda que configurou o detector
     std::int64_t n_ = 0; // amostra absoluta desde o reset
+    RelogioImagem relogio_;                  // relógio próprio (modo isolado): p = n·c/fs, contínuo ao mudar c
+    const RelogioImagem* relogioExt_ = nullptr;
+    const bool* loopExt_ = nullptr;
+    bool leitorExterno_ = false;
     bool reancorarPendente_ = false; // RT-09 (plano 04-03): reancoragem preguiçosa depois de io nulo
 
     comum::TriploBuffer<ImageTable>* imagens_ = nullptr;

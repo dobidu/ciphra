@@ -54,6 +54,24 @@ public:
     bool setVeu(double smrDb) noexcept { return positivo_.setVeu(smrDb); }
     bool setPincel(double p) noexcept { return positivo_.setPincel(p); }
 
+    // ---- Tempo da tinta (ADR-026, plano 05-03). Audio thread, no início do bloco. ----
+    // Relógio externo: a posição (em colunas) do início de cada bloco vem de setPosicaoImagem (compasso do host).
+    // Sem externo, relógio interno que integra c desde o reset. Trocar entre os dois é um salto (rampa de w).
+    void setRelogioExterno(bool externo) noexcept { externoPedido_ = externo; }
+    void setPosicaoImagem(double colunas) noexcept
+    {
+        pPedido_ = colunas;
+        temPedido_ = true;
+    }
+    void setLoop(bool loop) noexcept { loop_ = loop; }
+    // A próxima ImageTable publicada traz CHAVE nova (linhas, f_r, δ ou fases): adotá-la só com w = 0 (RT-08/RT-15).
+    // Quem pede a ImageTable (a ponte do plugin) avisa; uma tabela com a mesma CHAVE é adotada direto.
+    void avisarChaveNova() noexcept { chavePendente_ = true; }
+    // Diagnóstico: ganho de tinta w ∈ [0, 1] no fim do último bloco (−1 antes do primeiro bloco).
+    [[nodiscard]] double ganhoTinta() const noexcept { return w_; }
+    [[nodiscard]] const RelogioImagem& relogio() const noexcept { return rel_; }
+    [[nodiscard]] bool trocaPendente() const noexcept { return saltoPendente_ || aguardandoChave_ || aguardandoB_; }
+
     // Audio thread. io[ch] pode ser nulo; io nulo ou n = 0 só avança o tempo.
     void process(float* const* io, int nCanais, int n) noexcept;
 
@@ -70,13 +88,27 @@ private:
     // Núcleo BP: escreve Entalhe em outE e/ou Substituição em outS (nulos = não pedido) a partir de in.
     void renderBP(const ImageTable& t, float* const* in, int nc, int n, float* const* outE, float* const* outS) noexcept;
     void renderModo(ModoEscrita m, const ImageTable* t, float* const* in, int nc, int n, float* const* out) noexcept;
+    void atualizarTempo(const ImageTable* t) noexcept; // relógios, saltos, trocas pendentes (início do bloco)
+    void aplicarRampa(const ImageTable* t, const std::array<float*, 2>& seco, float* const* io, int nc, int n) noexcept;
 
     double fs_ = 48000.0;
     int maxBlock_ = 0;
     int nCanais_ = 0;
     double c_ = 2.0; // ADR-009
     double B_ = 4.0; // ADR-009
+    double bPedido_ = 4.0;
     std::int64_t n_ = 0;
+
+    // Tempo da tinta (ADR-026).
+    RelogioImagem relInt_, relExt_, rel_; // interno, externo e o ativo (cópia, versão por paridade)
+    bool externo_ = false, externoPedido_ = false, loop_ = false;
+    double pPedido_ = 0.0;
+    bool temPedido_ = false;
+    double w_ = -1.0;          // ganho de tinta; −1 = antes do primeiro bloco
+    int rampaSalto_ = 1200;    // 25 ms
+    int rampaFora_ = 2400;     // 50 ms
+    bool saltoPendente_ = false;
+    bool chavePendente_ = false, aguardandoChave_ = false, aguardandoB_ = false;
 
     ModoEscrita modo_ = ModoEscrita::Substituicao; // PARAMS: padrão Substituição (ADR-009)
     ModoEscrita pedido_ = ModoEscrita::Substituicao;

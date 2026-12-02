@@ -136,6 +136,13 @@ Modular a amplitude de uma linha cria bandas laterais a ±(frequência de modula
 
 Custo de projeto: uma imagem de 64 colunas a 2 col/s dura 32 s.
 
+**Tempo da tinta (ADR-026, plano 05-03).** A coluna vem de um relógio da imagem: a posição p (em colunas) na amostra g é p(g) = p_A + (g − n_A)·c/fs.
+- **Relógio interno** (sem host ou parado): integra c desde o reset. Mudar c reancora em g, então p é contínua.
+- **Relógio externo** (host tocando): p do início de cada bloco vem do compasso `tinta.inicio` (o plugin calcula). Diferença > ½ coluna em relação ao esperado é **salto**.
+- **Envelope:** pos = p − 0,5, cosseno elevado; dentro da imagem 0 ≤ p < C. Com `tinta.loop`, p ≥ 0 é tomada mod C e a transição C−1 → 0 é em cosseno elevado. Sem loop, as bordas ficam presas (tinta_ref).
+- **Ganho de tinta w:** y = x + w·(molhado − x), rampa linear. Vai a 0 fora da imagem, em 50 ms. Também desce a 0, em 25 ms, para adotar saltos, CHAVE nova (avisada por quem pede a ImageTable) ou B novo com o banco BP rodando (RT-08, RT-15), e depois sobe em 25 ms. w = 1 deixa o molhado intocado.
+- **Padrão:** relógio interno com c constante dá p = n·c/fs, a conta anterior; os golden dentro da imagem não mudam (`[medido]` 05-03).
+
 ### 4.4 Modos de escrita
 
 **Positivo** (proposta original): y[n] = x[n] + G[n]·Σ_r a_r[n]·sin(2π·f_r·n/fs + φ_r), banco de osciladores em quadratura (rotação de fasor, renormalização por bloco). G(t) do VÉU: G = E_banda(portador)·10^(SMR/20)/RMS_tinta, com E_banda = env do PINCEL (§4.3) e RMS_tinta global, calculado na construção da ImageTable (ADR-018). Fases φ_r pseudoaleatórias com semente, para evitar que R linhas igualmente espaçadas em fase somem um trem de pulsos de período 1/δ. Comparação com fases de Schroeder feita: no Positivo vale a ADR-014 (sem ganho de fator de crista com imagem real); na Substituição vale a ADR-017 (Schroeder φ_r = −π·r(r−1)/R; ρ₂ −0,073 sob portador, plano 04-02). As fases são **por modo**: a ImageTable leva as fases de semente (Positivo); a Substituição calcula as de Schroeder a partir de R (plano 04-03).

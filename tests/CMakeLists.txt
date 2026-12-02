@@ -32,6 +32,7 @@ add_executable(ciphra_tests_tinta
     test_tinta_substituicao.cpp
     test_tinta_veu.cpp
     test_tinta_escrita.cpp
+    test_tinta_relogio.cpp
 )
 target_include_directories(ciphra_tests_tinta PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
 target_link_libraries(ciphra_tests_tinta PRIVATE ciphra_core ciphra_warnings Catch2::Catch2WithMain)

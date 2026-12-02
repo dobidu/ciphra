@@ -15,6 +15,7 @@ Implementações de referência em double (NumPy/SciPy) que (a) validaram a viab
 | `varredura_ref.py` | efeito da taxa de colunas no modo Substituição | `out/metricas_varredura.json`, `out/substituicao_*` |
 | `mascaramento_ref.py` | Margem de mascaramento: NMR do modelo FFT do PEAQ básico (Kabal 2003 §2, §5.1, §5.5), variantes M (magnitude, eq. 115) e C (diferença complexa); `--autoteste`; validado contra o GstPEAQ — AC-E1a (plano 04-07) | `out/metricas_mascaramento.json` |
 | `realimentacao_ref.py` | Substituição sob realimentação externa (contínua e recirculação), com linha de base transparente e candidatos de teto de Ē; base da ADR-025 (o teto não resolve; causa estrutural +2,71 dB) — plano 05-02 | `out/metricas_realimentacao.json` |
+| `relogio_ref.py` | Tempo da tinta: envelope pela posição (fora/loop) e ganho de tinta com rampa de 50 ms, sobre a Substituição causal — ADR-026, plano 05-03 | golden `tinta_relogio_*` via `gen_golden.py` |
 
 Requisitos: Python ≥ 3.10, numpy, scipy, matplotlib, ffmpeg (libmp3lame, aac). Tempo: `tinta_ref.py` ~1 min; `gravura_ref.py` e `varredura_ref.py` alguns minutos num núcleo.
 

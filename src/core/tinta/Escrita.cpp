@@ -15,6 +15,11 @@ void Escrita::prepare(double fs, int maxBlock, int nCanais)
     nCanais_ = std::clamp(nCanais, 0, BancoBP::CANAIS_MAX);
     positivo_.prepare(fs_, maxBlock_, nCanais_);
     positivo_.ligarVeu(true); // ADR-018: o Positivo da Escrita sempre usa o VÉU
+    positivo_.usarLeitorExterno(true); // ADR-026: a Escrita é o único leitor do triplo buffer
+    positivo_.ligarRelogio(&rel_, &loop_);
+    relInt_.fs = relExt_.fs = rel_.fs = fs_;
+    rampaSalto_ = std::max(1, static_cast<int>(std::lround(0.025 * fs_))); // ADR-026: 25 ms + 25 ms
+    rampaFora_ = std::max(1, static_cast<int>(std::lround(0.05 * fs_)));   // ADR-026: 50 ms
     const std::size_t m = static_cast<std::size_t>(std::max(1, maxBlock_));
     mem_ = std::make_unique<float[]>(8 * m);
     for (std::size_t ch = 0; ch < 2; ++ch)
@@ -43,6 +48,15 @@ void Escrita::reset() noexcept
     fadeRestante_ = 0;
     modo_ = pedido_;
     velho_ = pedido_;
+    // Tempo da tinta (ADR-026): relógios na amostra 0, sem salto nem troca pendente; w definido no 1.º bloco.
+    relInt_.ancorar(0.0, 0);
+    relExt_.ancorar(0.0, 0);
+    externo_ = externoPedido_;
+    temPedido_ = false;
+    saltoPendente_ = aguardandoChave_ = aguardandoB_ = false;
+    chavePendente_ = false;
+    B_ = bPedido_;
+    w_ = -1.0;
 }
 
 void Escrita::ligarImagem(comum::TriploBuffer<ImageTable>* imagens) noexcept
@@ -66,7 +80,9 @@ bool Escrita::setBanda(double B) noexcept
     const double deltaMax = 4.0 * FS_REF / N2_REF / LINHAS_POR_LOBULO;
     if (!(B >= 1.0) || B > 0.5 * deltaMax) // PARAMS tinta.banda_bp: 1..δ/2
         return false;
-    B_ = B;
+    bPedido_ = B;
+    if (w_ < 0.0)
+        B_ = B; // antes do primeiro bloco: vale direto (sem rampa)
     return true;
 }
 
@@ -145,7 +161,6 @@ void Escrita::renderBP(const ImageTable& t, float* const* in, int nc, int n, flo
         oscAncorado_ = true;
     }
 
-    const double c = std::min(c_, 0.5 * t.delta); // SPEC §4.3
     const int R = linhasBanco_;
     const double invR = 1.0 / static_cast<double>(R);
     double* ink = tinta_.get();
@@ -155,7 +170,7 @@ void Escrita::renderBP(const ImageTable& t, float* const* in, int nc, int n, flo
     {
         const std::int64_t abs = n_ + i;
         const std::int64_t g = abs - (abs % PASSO_CONTROLE); // grade absoluta (SPEC §4.6)
-        env_.pontos(t, c, fs_, g);
+        env_.pontos(t, rel_, loop_, g); // posição do relógio ativo (ADR-026)
         const int k0 = static_cast<int>(abs - g);
         const int len = std::min(n - i, PASSO_CONTROLE - k0);
         const double* eA = env_.envA();
@@ -207,10 +222,130 @@ void Escrita::renderBP(const ImageTable& t, float* const* in, int nc, int n, flo
     }
 }
 
+void Escrita::atualizarTempo(const ImageTable* t) noexcept
+{
+    const bool primeiro = w_ < 0.0;
+    // c efetivo (SPEC §4.3: c ≤ δ/2 da tabela atual); o relógio interno integra c (mudar c não salta, ADR-026).
+    double c = c_;
+    if (t != nullptr && t->linhas > 0)
+        c = std::min(c_, 0.5 * t->delta);
+    relInt_.mudarC(c, n_);
+    relExt_.mudarC(c, n_);
+
+    // Relógio externo: posição do bloco; diferença > meia coluna, ou troca interno ↔ externo, é salto.
+    if (externoPedido_ != externo_)
+    {
+        if (primeiro)
+            externo_ = externoPedido_;
+        else
+            saltoPendente_ = true;
+    }
+    if (temPedido_ && externoPedido_)
+    {
+        const double esperado = relExt_.posicao(n_);
+        if (primeiro || !externo_)
+        {
+            if (primeiro)
+                relExt_.ancorar(pPedido_, n_);
+        }
+        else if (std::abs(pPedido_ - esperado) > 0.5)
+            saltoPendente_ = true;
+        else if (pPedido_ != esperado && !saltoPendente_)
+            relExt_.ancorar(pPedido_, n_); // deriva pequena (BPM, arredondamento): segue o host
+    }
+
+    // ImageTable: CHAVE nova só com w = 0; mesma CHAVE, direto (a Escrita é o único leitor do triplo buffer).
+    if (imagens_ != nullptr && !aguardandoChave_ && imagens_->temNovo())
+    {
+        if (chavePendente_ && !primeiro)
+            aguardandoChave_ = true;
+        else if (imagens_->atualizar())
+        {
+            positivo_.tabelaNova();
+            chavePendente_ = false;
+        }
+    }
+    // B novo (zera o banco BP, RT-15): com o núcleo BP parado vale direto; rodando, só com w = 0.
+    if (bPedido_ != B_)
+    {
+        if (primeiro || !bancoAtivo_)
+            B_ = bPedido_;
+        else
+            aguardandoB_ = true;
+    }
+
+    // Trocas adiadas: aplicadas no início do bloco em que w já chegou a 0.
+    if (!primeiro && w_ <= 0.0 && (saltoPendente_ || aguardandoChave_ || aguardandoB_))
+    {
+        if (saltoPendente_)
+        {
+            externo_ = externoPedido_;
+            if (externo_ && temPedido_)
+                relExt_.ancorar(pPedido_, n_);
+            saltoPendente_ = false;
+        }
+        if (aguardandoChave_)
+        {
+            if (imagens_->atualizar())
+                positivo_.tabelaNova();
+            aguardandoChave_ = false;
+            chavePendente_ = false;
+        }
+        if (aguardandoB_)
+        {
+            B_ = bPedido_;
+            aguardandoB_ = false;
+        }
+    }
+    temPedido_ = false;
+
+    // Relógio ativo (cópia); a versão distingue os dois relógios pela paridade (invalida os pontos de controle).
+    const RelogioImagem& a = externo_ ? relExt_ : relInt_;
+    rel_ = a;
+    rel_.versao = a.versao * 2u + (externo_ ? 1u : 0u);
+}
+
+void Escrita::aplicarRampa(const ImageTable* t, const std::array<float*, 2>& seco, float* const* io, int nc, int n) noexcept
+{
+    // y = x + w·(molhado − x), w com rampa linear (ADR-026): 25 ms para trocas pendentes, 50 ms para entrar e sair
+    // da imagem. w = 1 deixa o molhado intocado (bit a bit): o padrão não muda.
+    const bool temImagem = t != nullptr && t->linhas > 0 && t->colunas > 0;
+    const double C = temImagem ? static_cast<double>(t->colunas) : 0.0;
+    const bool pendente = saltoPendente_ || aguardandoChave_ || aguardandoB_;
+    auto dentro = [&](std::int64_t amostra) {
+        if (!temImagem)
+            return true;
+        const double p = rel_.posicao(amostra);
+        return p >= 0.0 && (loop_ || p < C);
+    };
+    if (w_ < 0.0)
+        w_ = (!pendente && dentro(n_)) ? 1.0 : 0.0;
+    const double passo = 1.0 / static_cast<double>(pendente ? rampaSalto_ : rampaFora_);
+    for (int k = 0; k < n; ++k)
+    {
+        const double alvo = (!pendente && dentro(n_ + k)) ? 1.0 : 0.0;
+        if (w_ < alvo)
+            w_ = std::min(alvo, w_ + passo);
+        else if (w_ > alvo)
+            w_ = std::max(alvo, w_ - passo);
+        if (w_ >= 1.0)
+            continue;
+        for (int ch = 0; ch < nc; ++ch)
+        {
+            float* y = io[ch];
+            const float* x = seco[static_cast<std::size_t>(ch)];
+            if (y == nullptr || x == nullptr)
+                continue;
+            y[k] = static_cast<float>(static_cast<double>(x[k]) + w_ * (static_cast<double>(y[k]) - x[k]));
+        }
+    }
+}
+
 void Escrita::process(float* const* io, int nCanais, int n) noexcept
 {
     n = std::clamp(n, 0, maxBlock_);
     const int nc = std::min(nCanais, nCanais_);
+    atualizarTempo(imagens_ != nullptr ? &imagens_->leitura() : nullptr);
 
     if (fadeRestante_ == 0 && pedido_ != modo_)
     {
@@ -224,7 +359,9 @@ void Escrita::process(float* const* io, int nCanais, int n) noexcept
 
     if (io == nullptr || n == 0 || mem_ == nullptr)
     {
-        positivo_.process(nullptr, nc, n); // tempo e tabela
+        positivo_.process(nullptr, nc, n); // tempo
+        if (n > 0 && w_ < 0.0)
+            w_ = 1.0;
         n_ += n;
         if (n > 0)
             oscAncorado_ = false;
@@ -241,7 +378,7 @@ void Escrita::process(float* const* io, int nCanais, int n) noexcept
             std::memcpy(in_[static_cast<std::size_t>(ch)], io[ch], static_cast<std::size_t>(n) * sizeof(float));
         }
 
-    // Positivo primeiro (consome a troca de ImageTable do triplo buffer).
+    // Positivo (a troca de ImageTable já foi feita em atualizarTempo).
     std::array<float*, 2> aux{nullptr, nullptr};
     if (precisaP)
     {
@@ -330,6 +467,7 @@ void Escrita::process(float* const* io, int nCanais, int n) noexcept
                 y[k] = b[k];
         }
     }
+    aplicarRampa(t, in, io, nc, n); // ganho de tinta w (ADR-026)
     fadeRestante_ = std::max(0, fadeRestante_ - n);
     n_ += n;
 }
