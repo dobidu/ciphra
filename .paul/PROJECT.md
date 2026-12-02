@@ -41,6 +41,7 @@ Carlos (dobidu) em produção e live; produtores de IDM/eletrônica experimental
 | 04-07 (2026-12-01) | **Margem de mascaramento** (R13, parte do oráculo): `reference/mascaramento_ref.py`, NMR do PEAQ básico (Kabal 2003), igual ao GstPEAQ a ≤ 0,001 dB. **AC-E1a reprova** (185–215 de 281 quadros perturbados por par, ≥ 92 % na banda da tinta) e **AC-E1b detecta** (16/16). **Gate M2 aprovado com a tinta audível pela ADR-021**; recalibração no M5. "Oculta" vale para a imagem (ρ₂), não para o som. |
 | 05-01 (2026-12-01) | **R8 parcial:** estado versionado bit-exato com imagem e amostra (AC-F2 ✓, ADR-023). **R2/R3 no plugin:** cadeia igual ao núcleo (≤ 1e-6), MIDI out independente de bloco com orçamento R3a. **R7:** contratos do adaptador fechados (RT-02/05/06/07/10/13/14/16/17), 0 alocações, TSan 0 avisos, RT aprovado com S3. Editor genérico até o 05-04. |
 | 05-02 (2026-12-01) | **R4/R5 no plugin:** `tinta.portador` completo — sidechain ouvido como portador (Sidechain, Ambos; ADR-024). **R7:** guarda de segurança contra realimentação (ADR-025); a causa medida é estrutural (banco com +2,71 dB na borda da banda), correção no M5. |
+| 05-03 (2026-12-01) | **R4 no host:** a imagem fica presa ao compasso do host (`tinta.inicio`, `tinta.loop`), sem tinta fora dela, sem cliques em saltos e troca de CHAVE/B (RT-08, RT-15; ADR-026); sem host, comportamento bit a bit anterior. Documentação revista; README com capturas geradas pelo plugin (`tools/docs`). |
 
 **Requisitos emergentes (fase 00):**
 - [x] R3a: orçamento de bytes de MIDI out por bloco, com descarte contado (S2; base 20 C5). Núcleo na fase 01 (B = ⌊2048/18⌋ = 113); o adaptador desconta o MIDI de entrada repassado (fase 05).
@@ -76,4 +77,4 @@ Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo
 | Transporte de hosts com PPQ/tempo ausente | baixa | médio | contador interno e validação do host (RT-04, fase 01); AC-Q7 provado em host simulado, falta ≥ 3 hosts reais |
 
 ---
-*Última atualização: 2026-12-01, após o plano 04-07 e o fechamento do M2 (ADR-021)*
+*Última atualização: 2026-12-01, após o plano 05-03*
