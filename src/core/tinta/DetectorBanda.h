@@ -33,7 +33,7 @@ public:
     double amostra(double x) noexcept
     {
         double y = ganho_ * x;
-        for (int s = 0; s < SECOES; ++s)
+        for (std::size_t s = 0; s < static_cast<std::size_t>(SECOES); ++s)
         {
             // b = [1, 0, −1], a = [1, a1, a2] (DF2T)
             const double o = y + z1_[s];

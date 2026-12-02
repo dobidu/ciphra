@@ -98,3 +98,5 @@ Branch `paul/05-01`. Datas: 2026-12-01 (com uma interrupção: a máquina travou
 - C2: `tinta.inicio` e `tinta.loop` → 05-02.
 - PIC ligado para as libs do núcleo pelo CMake do plugin.
 - Nota na seção não automatizável de PARAMS.
+
+> **Errata (2026-12-01, plano 05-04):** a afirmação "sem avisos nos arquivos do plugin" estava errada. O filtro usado (`grep 'warning: .*src/plugin'`) nunca casava, porque o GCC imprime o caminho antes de "warning:". Havia 58 avisos (`-Wfloat-equal`, `-Wsign-conversion`) sob as flags do JUCE, corrigidos no 05-04 (ver `05-04-APPLY-LOG.md`).

@@ -7,6 +7,7 @@
 #include "Render.h"
 #include "golpe/Niveis.h"
 #include "CIPHRAProcessor.h"
+#include "comum/Exato.h"
 #include "plugin_teste.h"
 
 #include <catch2/catch_approx.hpp>
@@ -287,7 +288,7 @@ TEST_CASE("AC-3 (RT-19): sem prepare ou com bloco > maxBlock a saída é silênc
     auto silencio = [](const juce::AudioBuffer<float>& b) {
         for (int ch = 0; ch < b.getNumChannels(); ++ch)
             for (int i = 0; i < b.getNumSamples(); ++i)
-                if (b.getSample(ch, i) != 0.0f)
+                if (!ciphra::comum::igualExato(b.getSample(ch, i), 0.0f))
                     return false;
         return true;
     };

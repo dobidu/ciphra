@@ -4,6 +4,7 @@
 
 #include "Parametros.h"
 #include "CIPHRAProcessor.h"
+#include "comum/Exato.h"
 #include "plugin_teste.h"
 
 #include <cmath>
@@ -90,7 +91,8 @@ double maxDelta(const Saida& a, const Saida& b, std::int64_t de, std::int64_t at
     double m = 0.0;
     for (std::int64_t n = std::max<std::int64_t>(de, 1); n < ate; ++n)
     {
-        const double d1 = static_cast<double>(a.l[n]) - b.l[n], d0 = static_cast<double>(a.l[n - 1]) - b.l[n - 1];
+        const auto k = static_cast<std::size_t>(n);
+        const double d1 = static_cast<double>(a.l[k]) - b.l[k], d0 = static_cast<double>(a.l[k - 1]) - b.l[k - 1];
         m = std::max(m, std::abs(d1 - d0));
     }
     return m;
@@ -106,10 +108,10 @@ TEST_CASE("AC-5: sem tinta antes do compasso tinta.inicio; começa nele; render 
     const auto b = tocar(DESLIGADA, 7.0, ppqContinuo);
     REQUIRE(a.l.size() == b.l.size());
     for (std::int64_t n = 0; n < INICIO; ++n)
-        REQUIRE(a.l[static_cast<std::size_t>(n)] == b.l[static_cast<std::size_t>(n)]); // antes do compasso 3: sem tinta
+        REQUIRE(ciphra::comum::igualExato(a.l[static_cast<std::size_t>(n)], b.l[static_cast<std::size_t>(n)])); // antes do compasso 3: sem tinta
     std::int64_t primeiro = -1;
     for (std::size_t n = 0; n < a.l.size() && primeiro < 0; ++n)
-        if (a.l[n] != b.l[n])
+        if (!ciphra::comum::igualExato(a.l[n], b.l[n]))
             primeiro = static_cast<std::int64_t>(n);
     INFO("primeira amostra com tinta: " << primeiro);
     CHECK(primeiro >= INICIO);
@@ -140,7 +142,7 @@ TEST_CASE("AC-5: loop do host para trás passa pela rampa; transporte parado →
     bool comTinta = false, finito = true;
     for (std::size_t n = static_cast<std::size_t>(salto + 4800); n < c.l.size(); ++n)
     {
-        comTinta = comTinta || c.l[n] != d.l[n];
+        comTinta = comTinta || !ciphra::comum::igualExato(c.l[n], d.l[n]);
         finito = finito && std::isfinite(c.l[n]);
     }
     CHECK(comTinta);

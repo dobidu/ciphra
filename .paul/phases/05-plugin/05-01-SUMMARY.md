@@ -101,3 +101,5 @@ Skill audit: `/plugin-test-harness` e `/rt-safety-reviewer` (required) carregado
 
 ---
 *Fase: 05-plugin, plano: 01 · Concluído: 2026-12-01*
+
+> **Errata (2026-12-01, plano 05-04):** a afirmação "sem avisos nos arquivos do plugin" estava errada. O filtro usado (`grep 'warning: .*src/plugin'`) nunca casava, porque o GCC imprime o caminho antes de "warning:". Havia 58 avisos (`-Wfloat-equal`, `-Wsign-conversion`) sob as flags do JUCE, corrigidos no 05-04 (ver `05-04-APPLY-LOG.md`).

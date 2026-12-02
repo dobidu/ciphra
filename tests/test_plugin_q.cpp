@@ -6,6 +6,7 @@
 #include "Parametros.h"
 #include "SaidaMidi.h"
 #include "params_md.h"
+#include "comum/Exato.h"
 #include "plugin_teste.h"
 #include "queda/Plano.h"
 
@@ -161,8 +162,8 @@ TEST_CASE("AC-2 (05-04): CIPHRA-Q expõe só os 21 parâmetros da ADR-027 e é M
             if (ref->getParameterID() == r->getParameterID())
             {
                 CHECK(r->getName(200) == ref->getName(200));
-                CHECK(r->getNormalisableRange().start == ref->getNormalisableRange().start);
-                CHECK(r->getNormalisableRange().end == ref->getNormalisableRange().end);
+                CHECK(ciphra::comum::igualExato(r->getNormalisableRange().start, ref->getNormalisableRange().start));
+                CHECK(ciphra::comum::igualExato(r->getNormalisableRange().end, ref->getNormalisableRange().end));
                 CHECK(r->getDefaultValue() == Catch::Approx(ref->getDefaultValue()));
                 CHECK(r->getNumSteps() == ref->getNumSteps());
             }

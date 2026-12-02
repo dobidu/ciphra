@@ -35,7 +35,7 @@ struct ImageTable
     double delta = 0.0;               // δ em Hz (limite c ≤ δ/2, SPEC §4.3)
     double rmsTinta = 0.0;            // RMS global de Σ_r env_r·sin/√R (VÉU, ADR-018; calculado em construir)
 
-    float amp(int c, int r) const noexcept { return a[static_cast<std::size_t>(c) * R_MAX + r]; }
+    float amp(int c, int r) const noexcept { return a[static_cast<std::size_t>(c) * R_MAX + static_cast<std::size_t>(r)]; }
 };
 
 static_assert(std::is_trivially_copyable_v<ImageTable>); // triplo buffer copia slots inteiros

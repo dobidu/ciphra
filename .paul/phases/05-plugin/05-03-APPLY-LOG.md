@@ -108,3 +108,5 @@ Commit `9fd1207`.
 - Golden com 16 colunas (mais curtos) em vez da imagem inteira.
 
 **Pendente:** BPM variável dentro do trecho usa o BPM do bloco.
+
+> **Errata (2026-12-01, plano 05-04):** a afirmação "sem avisos nos arquivos do plugin" estava errada. O filtro usado (`grep 'warning: .*src/plugin'`) nunca casava, porque o GCC imprime o caminho antes de "warning:". Havia 58 avisos (`-Wfloat-equal`, `-Wsign-conversion`) sob as flags do JUCE, corrigidos no 05-04 (ver `05-04-APPLY-LOG.md`).

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ImageTable.h"
+#include "comum/Exato.h"
 
 #include <algorithm>
 #include <cmath>
@@ -92,7 +93,7 @@ struct RelogioImagem
     // Reancora em n mantendo a posição (mudança de c sem salto, relógio interno).
     void mudarC(double cNovo, std::int64_t n) noexcept
     {
-        if (cNovo == c)
+        if (comum::igualExato(cNovo, c))
             return;
         pA = posicao(n);
         nA = n;

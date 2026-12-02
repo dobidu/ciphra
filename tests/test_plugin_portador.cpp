@@ -7,6 +7,7 @@
 #include "comum/TriploBuffer.h"
 #include "golpe/Niveis.h"
 #include "CIPHRAProcessor.h"
+#include "comum/Exato.h"
 #include "plugin_teste.h"
 #include "tinta/Escrita.h"
 
@@ -196,7 +197,7 @@ TEST_CASE("AC-1: Sidechain desligado com portador Sidechain → portador silenci
     const auto s = tocar(*p, sc, 512);
     for (const auto& c : s.y)
         for (float v : c)
-            REQUIRE(v == 0.0f);
+            REQUIRE(ciphra::comum::igualExato(v, 0.0f));
     CHECK(p->portadorAusente() > 0);
     // Layouts aceitos.
     auto l = p->getBusesLayout();
@@ -292,7 +293,7 @@ TEST_CASE("ADR-025: guarda de segurança contém a realimentação a 0 dB e não
         }
         CHECK(finito);
         CHECK(pico <= CIPHRAProcessor::LIMIAR_GUARDA);
-        if (gDb == 0.0)
+        if (ciphra::comum::igualExato(gDb, 0.0))
             CHECK(p->guardaAtivada() > 0); // a 0 dB a Substituição diverge (05-02): a guarda segura
         else
             CHECK(p->guardaAtivada() == 0); // a −3 dB é estável: a guarda não interfere

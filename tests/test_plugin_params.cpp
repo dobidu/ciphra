@@ -2,6 +2,7 @@
 #include "Parametros.h"
 #include "CIPHRAProcessor.h"
 #include "params_md.h"
+#include "comum/Exato.h"
 #include "plugin_teste.h"
 
 #include <catch2/catch_approx.hpp>
@@ -39,11 +40,11 @@ TEST_CASE("AC-1: cada ID de PARAMS existe no APVTS com tipo, faixa e padrão da 
             // Posição u ∈ [0, 1] com leitura por queda.sync (Parametros.h): padrão "1 compasso".
             auto* f = dynamic_cast<juce::AudioParameterFloat*>(par);
             REQUIRE(f != nullptr);
-            CHECK(f->range.start == 0.0f);
-            CHECK(f->range.end == 1.0f);
-            CHECK(plugin::duracaoCompassos(f->get()) == 1.0);
+            CHECK(ciphra::comum::igualExato(f->range.start, 0.0f));
+            CHECK(ciphra::comum::igualExato(f->range.end, 1.0f));
+            CHECK(ciphra::comum::igualExato(plugin::duracaoCompassos(f->get()), 1.0));
             CHECK(plugin::duracaoCompassos(0.0f) == Approx(1.0 / 16));
-            CHECK(plugin::duracaoCompassos(1.0f) == 4.0);
+            CHECK(ciphra::comum::igualExato(plugin::duracaoCompassos(1.0f), 4.0));
             CHECK(plugin::duracaoMs(0.0f) == Approx(20.0));
             CHECK(plugin::duracaoMs(1.0f) == Approx(4000.0));
             continue;

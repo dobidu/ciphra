@@ -120,3 +120,5 @@ O PLAN previa o teto de Ē no núcleo (`EscritaSubstituicao`, `bancobp_ref`, gol
 - Task 3 sem teto de Ē e sem mudança no núcleo (ADR-025).
 - `realimentacao_ref.py` ganhou o cenário de recirculação e a linha de base, que não estavam no AC-3.
 - O AC-3 pedia D = 1 amostra; usei D = 64 e D = 512, porque o laço por amostra em Python ficaria lento demais. Registrado.
+
+> **Errata (2026-12-01, plano 05-04):** a afirmação "sem avisos nos arquivos do plugin" estava errada. O filtro usado (`grep 'warning: .*src/plugin'`) nunca casava, porque o GCC imprime o caminho antes de "warning:". Havia 58 avisos (`-Wfloat-equal`, `-Wsign-conversion`) sob as flags do JUCE, corrigidos no 05-04 (ver `05-04-APPLY-LOG.md`).

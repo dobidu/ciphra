@@ -55,7 +55,8 @@ public:
         double acc = 0.0;
         double* __restrict c1 = ic1_[static_cast<std::size_t>(ch)].data();
         double* __restrict c2 = ic2_[static_cast<std::size_t>(ch)].data();
-        for (int r = 0; r < linhas_; ++r)
+        const auto nl = static_cast<std::size_t>(linhas_);
+        for (std::size_t r = 0; r < nl; ++r)
         {
             const double v3 = x - c2[r];
             const double v1 = a1_[r] * c1[r] + a2_[r] * v3;
@@ -72,7 +73,8 @@ public:
     {
         double* c1 = ic1_[static_cast<std::size_t>(ch)].data();
         double* c2 = ic2_[static_cast<std::size_t>(ch)].data();
-        for (int r = 0; r < linhas_; ++r)
+        const auto nl = static_cast<std::size_t>(linhas_);
+        for (std::size_t r = 0; r < nl; ++r)
         {
             const double v3 = x - c2[r];
             const double v1 = a1_[r] * c1[r] + a2_[r] * v3;

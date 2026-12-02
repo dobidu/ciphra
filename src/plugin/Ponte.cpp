@@ -1,6 +1,7 @@
 #include "Ponte.h"
 
 #include "Parametros.h"
+#include "comum/Exato.h"
 
 #include <algorithm>
 #include <cmath>
@@ -29,13 +30,15 @@ bool ligado(float v) noexcept { return v >= 0.5f; }
 
 bool igual(const fundicao::PedidoMolde& a, const fundicao::PedidoMolde& b) noexcept
 {
-    return a.modo == b.modo && a.e == b.e && a.L_s == b.L_s && a.dtMin_s == b.dtMin_s && a.deriva == b.deriva &&
-           a.amp == b.amp && a.beta == b.beta && a.zonas == b.zonas && a.semente == b.semente;
+    using comum::igualExato; // detectar mudança de pedido: igualdade exata intencional (ADR-027)
+    return a.modo == b.modo && igualExato(a.e, b.e) && igualExato(a.L_s, b.L_s) && igualExato(a.dtMin_s, b.dtMin_s) &&
+           igualExato(a.deriva, b.deriva) && igualExato(a.amp, b.amp) && igualExato(a.beta, b.beta) &&
+           a.zonas == b.zonas && a.semente == b.semente;
 }
 
 bool igual(const fundicao::PedidoImagem& a, const fundicao::PedidoImagem& b) noexcept
 {
-    return a.chave.n1 == b.chave.n1 && a.chave.m == b.chave.m && a.chave.fLo == b.chave.fLo &&
+    return a.chave.n1 == b.chave.n1 && a.chave.m == b.chave.m && comum::igualExato(a.chave.fLo, b.chave.fLo) &&
            a.chave.linhas == b.chave.linhas && a.brilho == b.brilho && a.sementeFase == b.sementeFase;
 }
 } // namespace
@@ -130,7 +133,7 @@ void Ponte::aplicar(const Alvos& a, double bpm, const queda::Transporte& t) noex
         // CHAVE (linhas, f_r, δ) ou fases novas: a Escrita só adota a tabela com o ganho de tinta em 0 (ADR-026,
         // RT-08/RT-15). Só o brilho mudou: mesma CHAVE, adoção direta.
         const bool chaveNova = !primeira_ && (pi.chave.n1 != ultImagem_.chave.n1 || pi.chave.m != ultImagem_.chave.m ||
-                                              pi.chave.fLo != ultImagem_.chave.fLo ||
+                                              !comum::igualExato(pi.chave.fLo, ultImagem_.chave.fLo) ||
                                               pi.chave.linhas != ultImagem_.chave.linhas ||
                                               pi.sementeFase != ultImagem_.sementeFase);
         if (chaveNova && a.escrita != nullptr)
@@ -162,28 +165,30 @@ void Ponte::aplicar(const Alvos& a, double bpm, const queda::Transporte& t) noex
             limitacoes_.fetch_add(1, std::memory_order_relaxed);
         }
         cTinta_ = c; // c efetivo (≤ δ/2) para a posição do relógio externo
-        if (c != ultC_ || cPendente_)
+        // Setters só quando o valor muda: igualdade exata intencional (ADR-027).
+        const bool cMudou = !comum::igualExato(c, ultC_), bMudou = !comum::igualExato(B, ultB_);
+        if (cMudou || cPendente_)
         {
             cPendente_ = !a.escrita->setColunasPorS(c);
-            if (cPendente_ && c != ultC_)
+            if (cPendente_ && cMudou)
                 recusas_.fetch_add(1, std::memory_order_relaxed);
             ultC_ = c;
         }
-        if (B != ultB_ || bPendente_)
+        if (bMudou || bPendente_)
         {
             bPendente_ = !a.escrita->setBanda(B);
-            if (bPendente_ && B != ultB_)
+            if (bPendente_ && bMudou)
                 recusas_.fetch_add(1, std::memory_order_relaxed);
             ultB_ = B;
         }
         const double veu = v(TVeu), pincel = v(TPincel);
-        if (veu != ultVeu)
+        if (!comum::igualExato(veu, ultVeu))
         {
             if (!a.escrita->setVeu(veu))
                 recusas_.fetch_add(1, std::memory_order_relaxed);
             ultVeu = veu;
         }
-        if (pincel != ultPincel)
+        if (!comum::igualExato(pincel, ultPincel))
         {
             if (!a.escrita->setPincel(pincel))
                 recusas_.fetch_add(1, std::memory_order_relaxed);
