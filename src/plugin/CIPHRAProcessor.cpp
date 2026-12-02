@@ -214,7 +214,7 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     queda::Transporte t;
     double bpm = plugin::BPM_SEM_HOST;
     preencherTransporte(t, bpm);
-    ponte_.aplicar(alvos(), bpm);
+    ponte_.aplicar(alvos(), bpm, t);
     const auto& s = ponte_.saida();
 
     if (s.bypass)

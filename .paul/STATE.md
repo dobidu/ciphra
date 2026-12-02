@@ -3,7 +3,7 @@
 **Atualizado.** 2026-12-01 (05-02 fechado: sidechain ouvido como portador; guarda de segurança pela ADR-025; 132/132, TSan 0 avisos); antes, no mesmo dia, 05-01, 04-07 e gate M2.
 
 ## Posição no loop
-- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), 8 planos (ADR-024): 05-01 ✅, 05-02 ✅; **05-03** (tempo da tinta) `PLAN ✓ → APPLY ○ → UNIFY ○` (aguardando aprovação).
+- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), 8 planos (ADR-024): 05-01 ✅, 05-02 ✅; **05-03** (tempo da tinta) `PLAN ✓ → APPLY ✓ → UNIFY ○` (140/140, TSan 0 avisos).
 - Fase 04 (acoplamentos) ✅ concluída em 2026-12-01: 04-01 a 04-07 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/04-acoplamentos/04-0{1..7}-SUMMARY.md`; revisão RT da fase em `04-05-RT-REPORT.md` (aprovado com S3; o 04-07 não toca `process()`); Margem e escuta em `04-07-MARGEM.md`. Evidência só local (Linux 116/116, TSan local 116/116): CI parado. M1 e M2 completos.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
 - Progresso: M2 [██████████] 100% (fases 03 e 04, 10 planos). **Gate M2 aprovado pelo Carlos em 2026-12-01 (ADR-021)**: AC-T4 ✓; AC-E1a reprova e AC-E1b detecta (16/16), e a tinta da Substituição padrão foi declarada audível; recalibração no M5. M3 [░░░░░░░░░░] 0%.
@@ -11,7 +11,7 @@
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: aprovar o PLAN e `/paul:apply .paul/phases/05-plugin/05-03-PLAN.md`. Em paralelo, o Carlos destrava o CI.
+- Próxima ação única: `/paul:unify .paul/phases/05-plugin/05-03-PLAN.md`. Em paralelo, o Carlos destrava o CI.
 
 ## Git
 - Último commit da fase: feat(04-acoplamentos) do 04-07 em `main` (fast-forward de `paul/04-07`; sem CI). Antes: `823f665` feat(04-acoplamentos) (04-01 a 04-06). Branches `paul/04-01` a `paul/04-06` no remoto; `paul/04-07` e os commits de 2026-11-13 a 2026-12-01 **ainda não enviados** (push pendente, a pedido do Carlos).
@@ -19,8 +19,8 @@
 
 ## Continuidade
 - Última sessão: 2026-12-01 — 04-07 unificado, gate M2 (ADR-021), ADR-022 (UI), 05-01 planejado, executado e unificado (ADR-023). A máquina travou no meio da verificação do 05-01; nada se perdeu.
-- Parou em: PLAN do 05-03 criado (branch `paul/05-03`); ADR-026 registrada.
-- Próxima ação: aprovar o PLAN do 05-03 → `/paul:apply`.
+- Parou em: APPLY do 05-03 concluído (branch `paul/05-03`): imagem presa ao compasso, fora sem tinta, rampa para saltos e troca de CHAVE.
+- Próxima ação: `/paul:unify .paul/phases/05-plugin/05-03-PLAN.md`.
 - Arquivo de retomada: `.paul/phases/05-plugin/05-03-PLAN.md`.
 - Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0); `out/` fora do git (resultados da escuta copiados para `phases/04-acoplamentos/04-07-*`); golden: restaurar `queda_caos_seed*` de HEAD ao regenerar; GstPEAQ só no scratchpad (refazer pelo APPLY-LOG do 04-07 se precisar).
 - Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
@@ -117,17 +117,17 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
 | ✓ Nota dos golpes do gatilho Transporte = 36 e BPM sem host = 120 (ADR-024); aplicar nos comentários/README no 05-04 | 05-04 |
 | ✓ RT-02, RT-05, RT-06, RT-07, RT-10, RT-13, RT-14, RT-16, RT-17 fechados no adaptador (05-01-RT-REPORT) | 05-01 |
-| RT-20 (note-offs pendentes durante o bypass), tinta.inicio/tinta.loop sem âncora no núcleo, avisos de headers do núcleo sob as flags do JUCE (05-01 C1) | 05-02 |
+| RT-20 (note-offs pendentes durante o bypass) e avisos de headers do núcleo sob as flags do JUCE (05-01 C1) | 05-04 |
 | RT-21 (Standalone: MidiBuffer não reservado pelo JUCE) | 06 |
 | RT-10 (estado do 1 polo subnormal em cauda longa: FTZ no adaptador); RT-11 fechado (ADR-016); RT-12 fechado (emenda da ADR-016: descarta golpes durante a troca); RT-13 (setParametros/ligarAmostras do pool no audio thread) | 03/05 |
-| RT-07 (setColunasPorS/setGanho da TINTA no audio thread), RT-08 (troca de CHAVE: fade de 50 ms e salto de fase); ✓ RT-09 corrigido no 04-03 (reancoragem preguiçosa) | 05 |
-| RT-14 (setColunasPorS/setBanda do Entalhe e da Substituição no audio thread), RT-15 (troca de linhas/fases/B/δ zera BP e LP e reancora fasores: fade de 50 ms) | 05 |
+| ✓ RT-07 (05-01), RT-08 (05-03: rampa de tinta); ✓ RT-09 corrigido no 04-03 | 05 |
+| ✓ RT-14 (05-01), RT-15 (05-03: troca com o ganho de tinta em 0); RT-25 aberto (CHAVE nova sem aviso cai no caminho antigo) | 05 |
 | RT-16 (setters da tinta::Escrita no audio thread, como RT-07/RT-14) | 05 |
 | RT-17 (Fundicao::pedir*/bombear: produtor único = audio thread; bombear() uma vez por bloco no adaptador) | 05 |
 | Espera máxima de 200 ms da FUNDIÇÃO sob mudança contínua [recomendação] | 05 |
 | E_lento do PINCEL em 0,1 Hz [recomendação] e partida fria Positivo → BP (~200 ms até −45 dB): escuta exploratória do Carlos (notas não fornecidas no 04-07) | 05 |
 | ✓ Realimentação externa (04-02 C1): causa estrutural medida (+2,71 dB na borda); guarda de segurança no adaptador (ADR-025); correção do banco no M5 | 05-02 → M5 |
-| Mudança de c (colunas/s) no meio do áudio faz a coluna saltar: âncora `tinta.inicio` e rampa | 05 |
+| ✓ Mudança de c: relógio interno contínuo; com host, salto com rampa; âncora `tinta.inicio`/`tinta.loop` (05-03, ADR-026); BPM variável dentro do trecho usa o BPM do bloco [pendente] | 05-03 |
 | ✓ Fonte da Hermite de 4 pontos: Niemitalo 2001 §6.4, lida (FONTES) | 03 |
 | ✓ Lacunas da SPEC §3.6 fechadas pela ADR-016 (Carlos, 2026-11-06) | 03 |
 | Perda de agudos em pitch-up pelos níveis de oitava (+12 st: −6 dB em 12 kHz): escuta exploratória do Carlos (`explora_pitch12.wav`; notas não fornecidas no 04-07); meia oitava se incomodar | 05 |

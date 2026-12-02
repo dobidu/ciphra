@@ -16,7 +16,7 @@ Plano 05-01. Única pasta com JUCE (CLAUDE.md). O núcleo (`src/core`) e a FUNDI
 1. `ScopedNoDenormals` (RT-10).
 2. 0 amostras, sem canais ou não preparado → retorno (base 20 B3/B4).
 3. `PositionInfo` → `queda::Transporte`. Campos `Optional` ausentes ficam ausentes (SPEC §3.5).
-4. Ponte (parâmetros → núcleo, pedidos à FUNDIÇÃO).
+4. Ponte (parâmetros → núcleo, pedidos à FUNDIÇÃO). Tempo da tinta (ADR-026): com o transporte tocando (PPQ e BPM presentes), relógio externo com posição = (PPQ − PPQ do compasso `tinta.inicio`)·60/BPM·c, compasso pela fórmula do host (4/4 se ausente); senão, relógio interno. `tinta.loop` → `setLoop`. Pedido de imagem com CHAVE ou semente de fase nova → `avisarChaveNova()` (troca só com o ganho de tinta em 0).
 5. Bypass (`saida.bypass`, também `getBypassParameter`) → silêncio, com o MIDI in intacto.
 6. MIDI in: note-ons → `EventoNota`, até 128 por bloco, com o excesso contado (RT-05).
 7. Agendador, com orçamento B = 113 golpes por bloco para a voz (R3a).
@@ -37,13 +37,13 @@ Plano 05-01. Única pasta com JUCE (CLAUDE.md). O núcleo (`src/core`) e a FUNDI
   - Sem sync: 20·200^u ms.
 - **`queda.grade`:** tercinas = 1/8T, 1/16T e 1/32T.
 - **Tetos de c e B no APVTS:** δ_max/2 da janela viável (SPEC §4.2). A ponte limita ao δ/2 da CHAVE atual e conta (`limitacoes()`).
-- **1 compasso = 4 PPQ (4/4):** `[pendente]`, como no núcleo.
+- **1 compasso = 4 PPQ (4/4):** `[pendente]` no QUEDA, como no núcleo. A âncora da tinta usa a fórmula do host (4·num/den).
+- **BPM variável dentro do trecho:** a posição da tinta usa o BPM do bloco (exata com BPM constante) `[pendente]`.
 
 ## O que ainda não está aqui
 
 | Item | Onde |
 |---|---|
-| `tinta.inicio`, `tinta.loop`, rampa de c, fades de troca de CHAVE (RT-08/RT-15) | 05-03 |
 | CIPHRA-Q, NOTA_TRANSPORTE e BPM sem host (ADR-024), RT-20 | 05-04 |
 | Margem de mascaramento e medidor ao vivo | 05-05 |
 | Editor próprio (temas B/A), LUPA, cargas, presets | 05-06 a 05-08 |

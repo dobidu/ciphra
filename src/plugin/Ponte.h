@@ -49,8 +49,8 @@ public:
     // Força reaplicar tudo no próximo aplicar() (prepareToPlay).
     void reiniciar() noexcept { primeira_ = true; }
 
-    // Audio thread. `bpm` do PositionInfo do bloco, ou BPM_SEM_HOST.
-    void aplicar(const Alvos& a, double bpm) noexcept;
+    // Audio thread. `bpm` do PositionInfo do bloco, ou BPM_SEM_HOST. `t` dá o relógio externo da tinta (ADR-026).
+    void aplicar(const Alvos& a, double bpm, const queda::Transporte& t = {}) noexcept;
 
     const SaidaPonte& saida() const noexcept { return saida_; }
 
@@ -83,6 +83,7 @@ private:
     int ultModoTinta_ = -1;
     double ultC_ = -1.0, ultB_ = -1.0, ultVeu = 1e9, ultPincel = -1.0;
     bool cPendente_ = false, bPendente_ = false;
+    double cTinta_ = 2.0;
     SaidaPonte saida_{};
     std::atomic<std::uint64_t> limitacoes_{0};
     std::atomic<std::uint64_t> recusas_{0};

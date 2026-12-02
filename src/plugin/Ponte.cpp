@@ -51,7 +51,7 @@ void Ponte::ligar(juce::AudioProcessorValueTreeState& apvts)
     }
 }
 
-void Ponte::aplicar(const Alvos& a, double bpm) noexcept
+void Ponte::aplicar(const Alvos& a, double bpm, const queda::Transporte& t) noexcept
 {
     for (int i = 0; i < N_PARAMS; ++i)
         v_[static_cast<std::size_t>(i)] = p_[static_cast<std::size_t>(i)]->load(std::memory_order_relaxed);
@@ -118,6 +118,14 @@ void Ponte::aplicar(const Alvos& a, double bpm) noexcept
     pi.sementeFase = static_cast<std::uint64_t>(std::clamp(inteiro(v(TSementeFase)), 0, 65535));
     if (a.fundicao != nullptr && (primeira_ || !igual(pi, ultImagem_)))
     {
+        // CHAVE (linhas, f_r, δ) ou fases novas: a Escrita só adota a tabela com o ganho de tinta em 0 (ADR-026,
+        // RT-08/RT-15). Só o brilho mudou: mesma CHAVE, adoção direta.
+        const bool chaveNova = !primeira_ && (pi.chave.n1 != ultImagem_.chave.n1 || pi.chave.m != ultImagem_.chave.m ||
+                                              pi.chave.fLo != ultImagem_.chave.fLo ||
+                                              pi.chave.linhas != ultImagem_.chave.linhas ||
+                                              pi.sementeFase != ultImagem_.sementeFase);
+        if (chaveNova && a.escrita != nullptr)
+            a.escrita->avisarChaveNova();
         a.fundicao->pedirImagem(pi);
         ultImagem_ = pi;
     }
@@ -144,6 +152,7 @@ void Ponte::aplicar(const Alvos& a, double bpm) noexcept
             B = meioDelta;
             limitacoes_.fetch_add(1, std::memory_order_relaxed);
         }
+        cTinta_ = c; // c efetivo (≤ δ/2) para a posição do relógio externo
         if (c != ultC_ || cPendente_)
         {
             cPendente_ = !a.escrita->setColunasPorS(c);
@@ -170,6 +179,24 @@ void Ponte::aplicar(const Alvos& a, double bpm) noexcept
             if (!a.escrita->setPincel(pincel))
                 recusas_.fetch_add(1, std::memory_order_relaxed);
             ultPincel = pincel;
+        }
+    }
+
+    // ---- Tempo da tinta (ADR-024 item 3, ADR-026): com o transporte tocando, posição presa à timeline ----
+    if (a.escrita != nullptr)
+    {
+        a.escrita->setLoop(ligado(v(TLoop)));
+        const bool externo = t.disponivel && t.tocando && t.ppq.has_value() && t.bpm.has_value() && *t.bpm > 0.0;
+        a.escrita->setRelogioExterno(externo);
+        if (externo)
+        {
+            // Compasso em PPQ pela fórmula do host (4/4 se ausente); tinta.inicio é 1-based.
+            // [pendente] BPM variável dentro do trecho: usa o BPM do bloco (exato com BPM constante).
+            const int num = t.compassoNum.value_or(4), den = t.compassoDen.value_or(4);
+            const double compassoPpq = den > 0 ? 4.0 * num / den : 4.0;
+            const double ppqInicio = (std::max(1, inteiro(v(TInicio))) - 1) * compassoPpq;
+            const double segundos = (*t.ppq - ppqInicio) * 60.0 / *t.bpm;
+            a.escrita->setPosicaoImagem(segundos * cTinta_);
         }
     }
 
