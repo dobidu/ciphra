@@ -70,6 +70,9 @@ public:
     // Diagnóstico: ganho de tinta w ∈ [0, 1] no fim do último bloco (−1 antes do primeiro bloco).
     [[nodiscard]] double ganhoTinta() const noexcept { return w_; }
     [[nodiscard]] const RelogioImagem& relogio() const noexcept { return rel_; }
+    // Amostras processadas desde o reset (a amostra absoluta do próximo bloco). Com relogio(), dá a posição da
+    // imagem no início do último bloco: relogio().posicao(amostras() − n) (Medidor, plano 05-05).
+    [[nodiscard]] std::int64_t amostras() const noexcept { return n_; }
     [[nodiscard]] bool trocaPendente() const noexcept { return saltoPendente_ || aguardandoChave_ || aguardandoB_; }
 
     // Audio thread. io[ch] pode ser nulo; io nulo ou n = 0 só avança o tempo.

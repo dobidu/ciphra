@@ -80,8 +80,11 @@ public:
 
     // Fora do audio thread. Os triplos buffers já preparados (RT-02) e não nulos; a FUNDIÇÃO passa a ser
     // o único escritor deles. Inicia a thread.
+    // imagensMedidor (opcional, plano 05-05): a mesma ImageTable é publicada também ali, para o Medidor. Cada
+    // triplo buffer tem um só leitor (RT-24): `imagens` o audio thread, `imagensMedidor` a thread do Medidor.
     void iniciar(comum::TriploBuffer<queda::Molde>* moldes, comum::TriploBuffer<tinta::ImageTable>* imagens,
                  comum::TriploBuffer<golpe::Amostra>* amostras,
+                 comum::TriploBuffer<tinta::ImageTable>* imagensMedidor = nullptr,
                  std::chrono::milliseconds periodoPolling = std::chrono::milliseconds{5});
     // Para a thread (idempotente). Pedidos pendentes são abandonados.
     void parar();
@@ -115,6 +118,7 @@ private:
 
     comum::TriploBuffer<queda::Molde>* moldes_ = nullptr;
     comum::TriploBuffer<tinta::ImageTable>* imagens_ = nullptr;
+    comum::TriploBuffer<tinta::ImageTable>* imagensMedidor_ = nullptr;
     comum::TriploBuffer<golpe::Amostra>* amostras_ = nullptr;
     std::chrono::milliseconds periodo_{5};
 

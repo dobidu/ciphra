@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Fft.h"
+
 #include <array>
 #include <complex>
 #include <cstddef>
@@ -108,6 +110,7 @@ private:
     // Trabalho (reutilizado entre chamadas).
     std::vector<std::complex<double>> buf_;
     std::vector<double> quadro_;
+    FftTabelada fft_;
 };
 
 } // namespace ciphra::analise

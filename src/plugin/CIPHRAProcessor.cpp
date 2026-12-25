@@ -19,6 +19,24 @@ std::vector<float> floatsDe(const char* dados, int bytes)
     std::memcpy(v.data(), dados, v.size() * sizeof(float));
     return v;
 }
+
+// Média dos canais 0..nCanais−1 do buffer em `saida` (n amostras). Audio thread: sem alocação.
+void mediaCanais(const juce::AudioBuffer<float>& buffer, int nCanais, int n, float* saida) noexcept
+{
+    std::copy_n(buffer.getReadPointer(0), n, saida);
+    for (int ch = 1; ch < nCanais; ++ch)
+    {
+        const float* x = buffer.getReadPointer(ch);
+        for (int i = 0; i < n; ++i)
+            saida[i] += x[i];
+    }
+    if (nCanais > 1)
+    {
+        const float k = 1.0f / static_cast<float>(nCanais);
+        for (int i = 0; i < n; ++i)
+            saida[i] *= k;
+    }
+}
 } // namespace
 
 CIPHRAProcessor::CIPHRAProcessor()
@@ -32,7 +50,9 @@ CIPHRAProcessor::CIPHRAProcessor()
       agendador_(std::make_unique<queda::Agendador>()),
       pool_(std::make_unique<golpe::PoolVozes>()),
       escrita_(std::make_unique<tinta::Escrita>()),
-      fundicao_(std::make_unique<fundicao::Fundicao>())
+      fundicao_(std::make_unique<fundicao::Fundicao>()),
+      imagensMedidor_(std::make_unique<comum::TriploBuffer<tinta::ImageTable>>()),
+      medidor_(std::make_unique<medidor::Medidor>())
 {
     ponte_.ligar(apvts_);
     carregarPadroes();
@@ -40,6 +60,7 @@ CIPHRAProcessor::CIPHRAProcessor()
 
 CIPHRAProcessor::~CIPHRAProcessor()
 {
+    medidor_->parar();
     fundicao_->parar();
 }
 
@@ -107,12 +128,14 @@ void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSample
     // Processamento parado (contrato do host): aqui pode alocar. A FUNDIÇÃO para antes de mexer nos triplos
     // buffers (é o único escritor deles) e reinicia depois (RT-02: prepare antes de qualquer leitura).
     fundicao_->parar();
+    medidor_->parar(); // leitor único do triplo buffer do Medidor: parado antes do prepare (RT-02)
     const int maxBlock = std::max(1, maximumExpectedSamplesPerBlock);
 
     moldes_->prepare(queda::Molde{});
     {
         auto modeloImagem = std::make_unique<tinta::ImageTable>();
         imagens_->prepare(*modeloImagem);
+        imagensMedidor_->prepare(*modeloImagem);
         auto modeloAmostra = std::make_unique<golpe::Amostra>();
         amostras_->prepare(*modeloAmostra);
     }
@@ -126,9 +149,13 @@ void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSample
     mono_.assign(static_cast<std::size_t>(maxBlock), 0.0f);
     for (auto& c : sidechain_)
         c.assign(static_cast<std::size_t>(maxBlock), 0.0f);
+    portadorMono_.assign(static_cast<std::size_t>(maxBlock), 0.0f);
+    saidaMono_.assign(static_cast<std::size_t>(maxBlock), 0.0f);
     saidaMidi_.reset();
 
-    fundicao_->iniciar(moldes_.get(), imagens_.get(), amostras_.get());
+    medidor_->prepare(sampleRate, maxBlock);
+    medidor_->iniciar(imagensMedidor_.get());
+    fundicao_->iniciar(moldes_.get(), imagens_.get(), amostras_.get(), imagensMedidor_.get());
     {
         const std::lock_guard<std::mutex> trava(mutexFontes_);
         enviarFontesParaFundicao();
@@ -147,6 +174,7 @@ void CIPHRAProcessor::releaseResources()
 {
     preparado_.store(false, std::memory_order_release);
     fundicao_->parar();
+    medidor_->parar();
 }
 
 bool CIPHRAProcessor::isBusesLayoutSupported(const BusesLayout& layouts) const
@@ -290,9 +318,24 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     for (int ch = nCanais; ch < buffer.getNumChannels(); ++ch)
         buffer.clear(ch, 0, n);
 
+    // ---- Medidor (ADR-028): portador antes da TINTA, média dos canais. Só copia com o Medidor ligado. ----
+    const bool comMedidor = medidor_->ligado();
+    if (comMedidor)
+        mediaCanais(buffer, nCanais, n, portadorMono_.data());
+
     // ---- TINTA ----
     std::array<float*, 2> io{buffer.getWritePointer(0), nCanais > 1 ? buffer.getWritePointer(1) : nullptr};
     escrita_->process(io.data(), std::min(nCanais, 2), n);
+    // Saída da TINTA para o Medidor, antes do ganho de saída (a Margem compara com o portador sem ganho), e a
+    // posição da imagem no início do bloco (relógio ativo do bloco, ADR-026).
+    double p0 = 0.0, dp = 0.0;
+    if (comMedidor)
+    {
+        mediaCanais(buffer, nCanais, n, saidaMono_.data());
+        const auto& rel = escrita_->relogio();
+        p0 = rel.posicao(escrita_->amostras() - n);
+        dp = rel.c / rel.fs;
+    }
 
     // ---- Saída: rampa linear de ganho por bloco [recomendação] (base 16 §3) ----
     for (int ch = 0; ch < nCanais; ++ch)
@@ -320,8 +363,13 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
                 buffer.clear(ch, 0, n);
             escrita_->reset();
             guardaAtivada_.fetch_add(1, std::memory_order_relaxed);
+            if (comMedidor)
+                std::fill_n(saidaMono_.data(), n, 0.0f); // o Medidor vê o silêncio que saiu
         }
     }
+    // Desligado: só conta as amostras (ponteiros nulos), sem copiar nada.
+    medidor_->empurrar(comMedidor ? portadorMono_.data() : nullptr, comMedidor ? saidaMono_.data() : nullptr, n, p0, dp,
+                       s.loop, s.chaveN1);
 
     // ---- MIDI out (R3a, note-off pendente): SaidaMidi, comum ao CIPHRA-Q (plano 05-04) ----
     saidaMidi_.escrever(midi, eventos_.data(), saidaEventos.n, n, s.midiOut);
@@ -333,6 +381,9 @@ void CIPHRAProcessor::processBlockBypassed(juce::AudioBuffer<float>& buffer, juc
     // pendentes saem (RT-20: nenhuma nota presa).
     buffer.clear();
     saidaMidi_.liberarPendentes(midi);
+    // Medidor: o trecho em bypass não entra na janela (só conta as amostras: a lacuna reinicia a janela).
+    if (preparado_.load(std::memory_order_acquire))
+        medidor_->empurrar(nullptr, nullptr, buffer.getNumSamples(), 0.0, 0.0, false, 16384);
 }
 
 juce::AudioProcessorParameter* CIPHRAProcessor::getBypassParameter() const
@@ -340,9 +391,34 @@ juce::AudioProcessorParameter* CIPHRAProcessor::getBypassParameter() const
     return apvts_.getParameter(plugin::id::saidaBypass);
 }
 
+void CIPHRAProcessor::ligarMedidor(bool sim) noexcept
+{
+    const int antes = leitoresMedidor_.fetch_add(sim ? 1 : -1, std::memory_order_acq_rel);
+    medidor_->ligar(antes + (sim ? 1 : -1) > 0);
+}
+
+namespace
+{
+// Editor genérico até o 05-06 (ADR-022) que liga o Medidor enquanto existe (ADR-028: só calcula com leitor).
+// AudioProcessor::editorBeingDeleted não é virtual no JUCE 9.0.5 (juce_AudioProcessor.h:1333, conferido em
+// 2026-12-25): o desligamento fica no destrutor do editor.
+class EditorComMedidor final : public juce::GenericAudioProcessorEditor
+{
+public:
+    explicit EditorComMedidor(CIPHRAProcessor& p) : juce::GenericAudioProcessorEditor(p), proc_(p)
+    {
+        proc_.ligarMedidor(true);
+    }
+    ~EditorComMedidor() override { proc_.ligarMedidor(false); }
+
+private:
+    CIPHRAProcessor& proc_;
+};
+} // namespace
+
 juce::AudioProcessorEditor* CIPHRAProcessor::createEditor()
 {
-    return new juce::GenericAudioProcessorEditor(*this);
+    return new EditorComMedidor(*this);
 }
 
 // ---- CIPHRAProcessor: estado (message thread; nunca o audio thread, SPEC §5) ----

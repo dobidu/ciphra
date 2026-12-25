@@ -12,11 +12,13 @@ namespace ciphra::fundicao
 {
 
 void Fundicao::iniciar(comum::TriploBuffer<queda::Molde>* moldes, comum::TriploBuffer<tinta::ImageTable>* imagens,
-                       comum::TriploBuffer<golpe::Amostra>* amostras, std::chrono::milliseconds periodoPolling)
+                       comum::TriploBuffer<golpe::Amostra>* amostras,
+                       comum::TriploBuffer<tinta::ImageTable>* imagensMedidor, std::chrono::milliseconds periodoPolling)
 {
     parar();
     moldes_ = moldes;
     imagens_ = imagens;
+    imagensMedidor_ = imagensMedidor;
     amostras_ = amostras;
     periodo_ = std::max(periodoPolling, std::chrono::milliseconds{1});
     // Áreas de trabalho da thread: alocadas aqui (a FUNDIÇÃO pode alocar, mas evita no laço).
@@ -172,6 +174,11 @@ void Fundicao::construirImagem()
     {
         nRecusados_.fetch_add(1, std::memory_order_relaxed);
         return;
+    }
+    if (imagensMedidor_ != nullptr)
+    {
+        imagensMedidor_->escrita() = imagens_->escrita(); // cópia de 512 KB nesta thread, antes de publicar (05-05)
+        imagensMedidor_->publicar();
     }
     imagens_->publicar();
     nConstruidos_.fetch_add(1, std::memory_order_relaxed);

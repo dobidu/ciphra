@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Fft.h"
+
 #include <complex>
 #include <cstddef>
 #include <vector>
@@ -26,7 +28,7 @@ public:
     // x: len amostras; pos: posição da imagem em colunas por amostra (relógio do 05-03), mesmo len.
     // Equivalências com scipy.signal.stft(x, fs, "hann", nperseg=n, noverlap=n − n/hopFrac, boundary=None):
     //   Hann periódica, escala 1/Σw, padded (zeros no fim até (len − n) ser múltiplo do hop), centro do quadro na
-    //   amostra j·hop + n/2. Coluna do quadro = ⌊p⌋ do centro (sem loop: 0 ≤ p < C; loop: ⌊p mod C⌋, p ≥ 0),
+    //   amostra j·hop + n/2. Coluna do quadro = ⌊p + 1e-9⌋ do centro (sem loop: 0 ≤ p < C; loop: ⌊p mod C⌋, p ≥ 0),
     //   como tinta/Colunas.h envelopePosicao; quadro com centro fora do trecho ou fora da imagem é ignorado.
     //   np.interp linear nas freqs das linhas (f_k = k·fs/n).
     // Devolve false (e esvazia a saída) se n não for potência de 2, len < n ou R, C < 1.
@@ -43,6 +45,13 @@ private:
     std::vector<double> w_;
     double somaW_ = 0.0;
     std::vector<std::complex<double>> buf_;
+    FftTabelada fft_;
+    struct Quadro
+    {
+        std::size_t ini;
+        int col;
+    };
+    std::vector<Quadro> quadros_;
 };
 
 } // namespace ciphra::analise

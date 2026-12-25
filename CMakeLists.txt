@@ -38,6 +38,7 @@ endif()
 
 add_subdirectory(src/core)
 add_subdirectory(src/fundicao)
+add_subdirectory(src/medidor)
 if(CIPHRA_BUILD_TOOLS)
     add_subdirectory(tools/render)
 endif()

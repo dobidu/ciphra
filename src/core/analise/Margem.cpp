@@ -117,6 +117,7 @@ Margem::Margem()
 
     buf_.resize(NF);
     quadro_.resize(NF);
+    fft_.preparar(NF);
 }
 
 double Margem::ganhoGL(double lpDb, double amax)
@@ -152,7 +153,7 @@ void Margem::dftQuadro(const double* x, std::complex<double>* X)
 {
     for (int k = 0; k < NF; ++k)
         buf_[static_cast<std::size_t>(k)] = {x[k] * janela_[static_cast<std::size_t>(k)], 0.0};
-    fftRadix2(buf_.data(), NF);
+    fft_.transformar(buf_.data());
     for (int k = 0; k < NBINS; ++k)
         X[k] = buf_[static_cast<std::size_t>(k)] / static_cast<double>(NF); // Kabal eq. 4: escala 1/NF
 }

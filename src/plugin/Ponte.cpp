@@ -223,6 +223,8 @@ void Ponte::aplicar(const Alvos& a, double bpm, const queda::Transporte& t) noex
     saida_.bypass = ligado(v(SBypass));
     saida_.golpeLigado = pg.ligado;
     saida_.portador = std::clamp(inteiro(v(TPortador)), 0, 2);
+    saida_.chaveN1 = pi.chave.n1;
+    saida_.loop = ligado(v(TLoop));
     primeira_ = false;
 }
 

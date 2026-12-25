@@ -69,6 +69,18 @@ target_link_libraries(ciphra_tests_analise PRIVATE ciphra_core ciphra_warnings C
 target_compile_definitions(ciphra_tests_analise PRIVATE CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
 catch_discover_tests(ciphra_tests_analise TEST_PREFIX "analise." DISCOVERY_MODE PRE_TEST)
 
+# MEDIDOR (plano 05-05): thread do medidor ao vivo; a TU do guarda de alocação é test_medidor.cpp.
+add_executable(ciphra_tests_medidor
+    test_medidor.cpp
+)
+target_include_directories(ciphra_tests_medidor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(ciphra_tests_medidor PRIVATE ciphra_medidor ciphra_fundicao ciphra_core ciphra_warnings Catch2::Catch2WithMain)
+target_compile_definitions(ciphra_tests_medidor PRIVATE CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
+if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+    target_compile_options(ciphra_tests_medidor PRIVATE -Wno-mismatched-new-delete)
+endif()
+catch_discover_tests(ciphra_tests_medidor TEST_PREFIX "medidor." DISCOVERY_MODE PRE_TEST)
+
 # Render dos estímulos de escuta (plano 04-06), só com as ferramentas ligadas.
 if(CIPHRA_BUILD_TOOLS)
     add_executable(ciphra_tests_render test_render.cpp)

@@ -39,7 +39,7 @@ juce_add_binary_data(CiphraDados
         ${PROJECT_SOURCE_DIR}/tests/golden/golpe_amostra_48k.f32
 )
 # O VST3 é objeto compartilhado: as libs estáticas do núcleo entram nele e precisam de PIC (não muda o FP).
-set_target_properties(CiphraDados ciphra_core ciphra_fundicao PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(CiphraDados ciphra_core ciphra_fundicao ciphra_medidor PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 target_compile_definitions(CIPHRA PUBLIC
     JUCE_WEB_BROWSER=0   # sem WebView na v1 (ciphra_ui_ux.md, restrições)
@@ -52,6 +52,7 @@ target_link_libraries(CIPHRA
     PRIVATE
         ciphra_core
         ciphra_fundicao
+        ciphra_medidor
         CiphraDados
         juce::juce_audio_utils
     PUBLIC

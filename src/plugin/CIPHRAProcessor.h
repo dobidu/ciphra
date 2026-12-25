@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 
 #include "Fundicao.h"
+#include "Medidor.h"
 #include "Ponte.h"
 #include "SaidaMidi.h"
 #include "comum/TriploBuffer.h"
@@ -62,6 +63,13 @@ public:
     bool carregarImagem(const float* lum, int W, int H);
     bool carregarAmostra(const float* x, int n, double fs);
     juce::AudioProcessorValueTreeState& parametros() noexcept { return apvts_; }
+
+    // ---- Medidor ao vivo (ADR-028, AC-L3; plano 05-05) ----
+    // Liga com o editor (createEditor) e desliga quando ele é destruído; também por API (testes, 05-06).
+    // Qualquer thread. Contagem: dois editores abertos mantêm o Medidor ligado até o último fechar.
+    void ligarMedidor(bool sim) noexcept;
+    const ciphra::medidor::Medidor& medidor() const noexcept { return *medidor_; }
+    ciphra::medidor::Numeros numerosMedidor() const noexcept { return medidor_->numeros(); }
 
     // ---- Diagnóstico (qualquer thread) ----
     ciphra::fundicao::Contadores contadoresFundicao() const noexcept;
@@ -123,11 +131,16 @@ private:
     std::unique_ptr<ciphra::golpe::PoolVozes> pool_;
     std::unique_ptr<ciphra::tinta::Escrita> escrita_;
     std::unique_ptr<ciphra::fundicao::Fundicao> fundicao_;
+    // ImageTable para o Medidor (a FUNDIÇÃO publica nos dois; leitor único por buffer, RT-24) e o Medidor.
+    std::unique_ptr<ciphra::comum::TriploBuffer<ciphra::tinta::ImageTable>> imagensMedidor_;
+    std::unique_ptr<ciphra::medidor::Medidor> medidor_;
+    std::atomic<int> leitoresMedidor_{0};
     std::atomic<bool> preparado_{false}; // RT-18: escrito em prepare/release, lido no processBlock
 
     // Áreas de trabalho do audio thread (alocadas em prepareToPlay).
     std::vector<float> mono_;
     std::array<std::vector<float>, 2> sidechain_; // cópia do sidechain do bloco (pré-alocada)
+    std::vector<float> portadorMono_, saidaMono_; // médias dos canais para o Medidor (pré-alocadas)
     std::array<ciphra::queda::EventoGolpe, ORCAMENTO_GOLPES> eventos_{};
     std::array<ciphra::queda::EventoNota, NOTAS_MAX> notas_{};
     ciphra::plugin::SaidaMidi saidaMidi_; // MIDI out (R3a, note-off pendente, RT-20)

@@ -34,6 +34,8 @@ struct SaidaPonte
     bool bypass = false;     // saida.bypass
     bool golpeLigado = true; // golpe.ligado
     int portador = 0;        // tinta.portador: 0 GOLPE, 1 Sidechain, 2 Ambos (só GOLPE até o 05-02)
+    int chaveN1 = 16384;     // tinta.chave_n1 (para o Medidor ler com a CHAVE; plano 05-05)
+    bool loop = false;       // tinta.loop (coluna da imagem no Medidor; plano 05-05)
 };
 
 // BPM quando o host não informa: 120 (ADR-024, lacuna da SPEC §3.5 fechada).
