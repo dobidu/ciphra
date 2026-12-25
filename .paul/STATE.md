@@ -3,7 +3,7 @@
 **Atualizado.** 2026-12-25 (05-05 fechado: analise:: e Medidor ao vivo, AC-L3; 161/161, TSan 0, RT aprovado com S3); antes, 2026-12-01: 05-01 a 05-04, 04-07 e gate M2.
 
 ## Posição no loop
-- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), 8 planos (ADR-024): 05-01 a 05-05 ✅ (`PLAN ✓ → APPLY ✓ → UNIFY ✓`; SUMMARY do 05-05 em `phases/05-plugin/05-05-SUMMARY.md`). Próximo: **05-06** (UI base + temas B/A + mostrador do medidor), sem PLAN.
+- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), 8 planos (ADR-024): 05-01 a 05-05 ✅ (`PLAN ✓ → APPLY ✓ → UNIFY ✓`; SUMMARY do 05-05 em `phases/05-plugin/05-05-SUMMARY.md`). **05-06** (editores E1 sem LUPA + E6, temas B/A, ROLO, 3 medidores) `PLAN ✓ → APPLY ○ → UNIFY ○` (aguardando aprovação; escolhas do Carlos no PLAN → ADR-029 no APPLY).
 - Fase 04 (acoplamentos) ✅ concluída em 2026-12-01: 04-01 a 04-07 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/04-acoplamentos/04-0{1..7}-SUMMARY.md`; revisão RT da fase em `04-05-RT-REPORT.md` (aprovado com S3; o 04-07 não toca `process()`); Margem e escuta em `04-07-MARGEM.md`. Evidência só local (Linux 116/116, TSan local 116/116): CI parado. M1 e M2 completos.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
 - Progresso: M2 [██████████] 100% (fases 03 e 04, 10 planos). **Gate M2 aprovado pelo Carlos em 2026-12-01 (ADR-021)**: AC-T4 ✓; AC-E1a reprova e AC-E1b detecta (16/16), e a tinta da Substituição padrão foi declarada audível; recalibração no M5. M3 [░░░░░░░░░░] 0%.
@@ -11,7 +11,7 @@
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: `/paul:plan` do 05-06. Em paralelo, o Carlos destrava o CI.
+- Próxima ação única: aprovar o PLAN e `/paul:apply .paul/phases/05-plugin/05-06-PLAN.md`. Em paralelo, o Carlos destrava o CI.
 
 ## Git
 - Último commit da fase em `main`: `d93cd21` feat(04-acoplamentos) (04-07 e ADR-020/021; fast-forward; sem CI). `main` e as branches `paul/04-01` a `paul/05-04` estão no remoto (push de 2026-12-01). A fase 05 fica em branches encadeadas (`paul/05-01` → … → `paul/05-05`) até ser integrada em `main` por fast-forward.
@@ -19,9 +19,9 @@
 
 ## Continuidade
 - Última sessão: 2026-12-25 — 05-05 (APPLY + UNIFY). Antes, 2026-12-01 — 04-07, gate M2 (ADR-021), ADR-022 a 026, planos 05-01, 05-02 e 05-03 fechados; documentação revista (README com capturas geradas pelo plugin, USAGE v0.3).
-- Parou em: 05-05 fechado (branch `paul/05-05`, commits locais, sem push): 3/3 tarefas, 4/4 ACs, 8 desvios (D1–D8).
-- Próxima ação: `/paul:plan` do 05-06.
-- Arquivo de retomada: `.paul/phases/05-plugin/05-05-SUMMARY.md`.
+- Parou em: PLAN do 05-06 criado (branch `paul/05-06`, a partir de `paul/05-05`; commits locais, sem push).
+- Próxima ação: aprovar o PLAN do 05-06 → `/paul:apply`.
+- Arquivo de retomada: `.paul/phases/05-plugin/05-06-PLAN.md`.
 - Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0; Pillow pelo matplotlib); `out/` fora do git; golden: restaurar `queda_caos_seed*` de HEAD ao regenerar e juntar o MANIFEST **preservando as notas** (`nota_*`); imagens do README: `xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs && python3 tools/docs/figuras.py`.
 - Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
 
@@ -89,6 +89,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-12-01: ADR-026 (Carlos): fora da imagem sem tinta (fade de 50 ms); com host, posição presa à timeline (mudar c salta com rampa); sem host, relógio interno que integra c; saltos e troca de CHAVE pela rampa do ganho de tinta (25 ms + 25 ms) | 05-03 | SPEC §4.3; golden antigos inalterados |
 | 2026-12-01: ADR-027 (Carlos): CIPHRA-Q com código CphQ e produto "CIPHRA-Q", 21 parâmetros (QUEDA + saida.midi + saida.bypass + tinta.linhas); avisos dos headers do núcleo corrigidos no núcleo (sem SYSTEM) | 05-04 | Segundo juce_add_plugin; código fixo daqui em diante |
 | 2026-12-01: ADR-028 (Carlos): medidor ao vivo com janela deslizante de 8 s (a cada 0,5 s); Margem como p5 + % perturbado (pior variante); thread própria ligada com o editor | 05-05 | AC-L3 |
+| 2026-12-25: PLAN do 05-06 (Carlos): ROLO no 05-06; fontes embutidas após verificar a OFL; Margem como 3.º medidor ao lado de ρ₁/ρ₂; editor do Q no 05-06 | 05-06 | ADR-029 e VOCABULARIO v1.2 no APPLY |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
 ## Decisões pendentes (Carlos)
