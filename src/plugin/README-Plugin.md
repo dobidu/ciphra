@@ -1,6 +1,6 @@
 # src/plugin — adaptadores JUCE do CIPHRA e do CIPHRA-Q
 
-Planos 05-01 a 05-04. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ` (MIDI FX, Lavd/CphQ, ADR-027), com as mesmas fontes comuns (Parametros, Ponte, Estado, SaidaMidi). Única pasta com JUCE (CLAUDE.md). O núcleo (`src/core`) e a FUNDIÇÃO (`src/fundicao`) não sabem que o JUCE existe.
+Planos 05-01 a 05-05. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ` (MIDI FX, Lavd/CphQ, ADR-027), com as mesmas fontes comuns (Parametros, Ponte, Estado, SaidaMidi). Única pasta com JUCE (CLAUDE.md). O núcleo (`src/core`), a FUNDIÇÃO (`src/fundicao`) e o Medidor (`src/medidor`) não sabem que o JUCE existe.
 
 ## Arquivos
 
@@ -8,7 +8,7 @@ Planos 05-01 a 05-04. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ
 |---|---|
 | `Parametros.*` | `ParameterLayout` do APVTS a partir de `docs/PARAMS.md`: 42 IDs estáveis, `ParameterID` versão 1, nomes e escolhas em UTF-8 (`String::fromUTF8`) |
 | `Ponte.*` | Uma vez por bloco, no audio thread: lê os atômicos, preenche `queda::Parametros` e `golpe::ParamsGolpe`, chama os setters da `tinta::Escrita` só quando mudam, transforma parâmetros F em pedidos à FUNDIÇÃO e chama `bombear()` |
-| `CIPHRAProcessor.*` | `prepareToPlay` (aloca, liga triplos buffers, inicia a FUNDIÇÃO, envia as fontes) e `processBlock` (cadeia abaixo) |
+| `CIPHRAProcessor.*` | `prepareToPlay` (aloca, liga triplos buffers, inicia o Medidor e a FUNDIÇÃO, envia as fontes) e `processBlock` (cadeia abaixo). O editor (genérico até o 05-06) liga o Medidor enquanto existe (`ligarMedidor`, com contagem) |
 | `Estado.*` | Formato do blob v1 "CPHS" (ADR-023) e migrador v0 → v1, comum aos dois alvos; os métodos `get/setStateInformation` ficam em cada processor |
 | `SaidaMidi.*` | MIDI out comum (05-04): orçamento de 2048 B menos o MIDI in, note-off em off + 1, pendente no bloco seguinte, liberado também em bypass (RT-20) |
 | `CIPHRAQProcessor.*` | CIPHRA-Q (ADR-003, ADR-027): MIDI FX, só QUEDA; 21 parâmetros (`criarLayoutQ`); a ponte usa o padrão de PARAMS para os ausentes |
@@ -24,9 +24,11 @@ Planos 05-01 a 05-04. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ
 7. Agendador, com orçamento B = 113 golpes por bloco para a voz (R3a).
 8. `PoolVozes` num buffer mono.
 9. Sidechain (copiado antes de escrever a saída) e portador por `tinta.portador` (ADR-024): GOLPE = voz; Sidechain = sidechain, com a voz muda; Ambos = soma. Saída mono com sidechain estéreo usa a média.
-10. `tinta::Escrita` nos canais.
+9b. Medidor ligado: média dos canais do portador em `portadorMono_` (referência da Margem).
+10. `tinta::Escrita` nos canais. Medidor ligado: média dos canais da saída em `saidaMono_` (antes do ganho de saída: a Margem compara com o portador sem ganho) e posição da imagem no início do bloco, `relogio().posicao(amostras() − n)`, com c/fs.
 11. Rampa linear de `saida.ganho`.
-11b. Guarda de segurança (ADR-025): saída não finita ou |y| > 8 (+18 dBFS) → bloco em silêncio, `Escrita::reset()`, `guardaAtivada()`.
+11b. Guarda de segurança (ADR-025): saída não finita ou |y| > 8 (+18 dBFS) → bloco em silêncio, `Escrita::reset()`, `guardaAtivada()`. O Medidor recebe o silêncio.
+11c. `Medidor::empurrar` (ADR-028): pedaços de 256 amostras na FIFO SPSC, descarte contado se cheia. Desligado, só conta as amostras (sem cópia). Em bypass também só conta: a lacuna reinicia a janela.
 12. MIDI out:
     - note-on no golpe e note-off na amostra seguinte, `[recomendação]` "one-shot";
     - o note-off que cai depois do fim do bloco sai na amostra 0 do bloco seguinte, com prioridade. Assim o MIDI out não depende do tamanho de bloco;
@@ -46,7 +48,8 @@ Planos 05-01 a 05-04. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ
 
 | Item | Onde |
 |---|---|
-| Margem de mascaramento e medidor ao vivo | 05-05 |
 | Editor próprio (temas B/A), LUPA, cargas, presets | 05-06 a 05-08 |
+
+**Medidor:** `AudioProcessor::editorBeingDeleted` não é virtual no JUCE 9.0.5 (`juce_AudioProcessor.h:1333`, conferido em 2026-12-25), então o desligamento fica no destrutor do editor. `[medido]` com o Medidor ligado, o `processBlock(512)` da Substituição custa o mesmo que desligado (≈ 110 µs médio nos dois, ruído de medida maior que a diferença; `test_plugin_medidor`).
 
 **Standalone:** o `AudioProcessorPlayer` não reserva o `MidiBuffer`, então o MIDI out pode realocar nos primeiros blocos. O lado JUCE fica `[pendente]`.

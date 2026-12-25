@@ -88,22 +88,37 @@ TEST_CASE("05-05 AC-3: Medidor ligado publica a janela de 8 s igual ao cálculo 
     b.m->ligar(true);
     const std::size_t total = 12 * 48000;
     b.tocar(0, total);
-    // Espera drenar tudo e o último cálculo (a cada 0,5 s de áudio, depois de 8 s).
+    // Espera drenar tudo e a thread ficar quieta; o offline usa o fim publicado (o último cálculo só sai com 0,5 s
+    // novos de áudio, então a janela final pode terminar antes do total).
     REQUIRE(b.esperarCalculos(1));
-    const auto fimPrazo = Relogio::now() + 20000ms;
-    while (Relogio::now() < fimPrazo && b.m->numeros().fimJanela < static_cast<std::int64_t>(total))
-        std::this_thread::sleep_for(5ms);
+    auto ultimo = b.m->calculos();
+    auto desde = Relogio::now();
+    const auto prazo = Relogio::now() + 60000ms;
+    while (Relogio::now() < prazo)
+    {
+        std::this_thread::sleep_for(10ms);
+        const auto c = b.m->calculos();
+        if (c != ultimo || b.m->pendentes() > 0)
+        {
+            ultimo = c;
+            desde = Relogio::now();
+        }
+        else if (Relogio::now() - desde >= 1500ms)
+            break;
+    }
     const auto n = b.m->numeros();
     REQUIRE(n.valido);
     REQUIRE(n.rhoValido);
     REQUIRE(n.margemValida);
-    REQUIRE(n.fimJanela == static_cast<std::int64_t>(total));
+    REQUIRE(n.fimJanela >= 8 * 48000);
+    REQUIRE(n.fimJanela <= static_cast<std::int64_t>(total));
+    CHECK(static_cast<std::int64_t>(total) - n.fimJanela < 24000);
     // O teste empurra muito mais rápido que o tempo real: a thread drena vários passos de 0,5 s de uma vez e calcula só
-    // a janela mais nova (por projeto: nunca atrasar). Em tempo real cada passo é calculado (AC-3 do plugin).
+    // a janela mais nova (por projeto: nunca atrasar). Em tempo real cada passo é calculado.
     CHECK(b.m->calculos() >= 1);
 
     // Offline: analise:: na mesma janela [fim − 8 s, fim).
-    const std::size_t a = total - 8 * 48000;
+    const std::size_t a = static_cast<std::size_t>(n.fimJanela) - 8 * 48000;
     std::vector<double> pos(8 * 48000);
     for (std::size_t i = 0; i < pos.size(); ++i)
         pos[i] = static_cast<double>(a + i) * 2.0 / kFs;

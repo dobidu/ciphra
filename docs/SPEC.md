@@ -196,6 +196,13 @@ GOLPE: 6–8 ns por voz por amostra (03-02). O molde Caos leva ≤ 149 µs e rod
 
 FIFO SPSC de blocos de saída → FFT na message thread (base 18 §4) com N ∈ {1024, 4096, 16384, 32768}, magnitude em dB e **normalização por fileira** (subtrai a mediana temporal de cada bin) para tirar o "chão" do portador. Exporta PNG da revelação. Visualizadores externos (Sonic Visualiser, Audacity, iZotope RX): tamanhos máximos de janela **[pendente]**.
 
+**Medidor ao vivo** (ADR-028, AC-L3; plano 05-05, `src/medidor/`, `src/core/analise/`):
+- O audio thread entrega, por FIFO SPSC de pedaços de 256 amostras, a média dos canais do **portador antes da TINTA** (referência) e da **saída da TINTA antes do ganho de saída**, mais a posição da imagem no início do bloco e c/fs. Com o Medidor desligado nada é copiado.
+- A thread "Medidor" guarda um anel de 8 s. Com o Medidor ligado (editor aberto, ou por API), a cada 0,5 s de áudio calcula a janela mais nova. Se a thread se atrasar, os passos se juntam e o cálculo nunca enfileira.
+- Legibilidade ρ₁ (N1 da CHAVE, hop N1/8) e Ocultação ρ₂ (N = 1024, hop 256, como o AC-T4): coluna de cada quadro STFT = ⌊posição da imagem⌋ no centro do quadro (relógio do 05-03, ADR-026); ρ só nas colunas que passaram na janela (`reference/analise_ref.py`).
+- Margem de mascaramento: NMR do PEAQ básico (`reference/mascaramento_ref.py`, Kabal 2003), referência = portador. Publica a margem do pior 5 % dos quadros (p5, dB) e a fração perturbada (NMR > 1,5 dB), na pior das variantes M e C. Só a 48 kHz (Kabal §2.1); noutra fs a Margem fica inválida **[pendente: reamostrar]** e ρ usa a janela de mesma duração arredondada à potência de 2 `[recomendação]`.
+- `[medido]` custo de uma janela de 8 s: 67 ms (Linux/WSL2, RelWithDebInfo), contra a meta de < 100 ms.
+
 ### 4.8 GRAVURA (M4, offline)
 
 Reformulação `[recomendação]` do objetivo do documento de origem, mantendo a música m fixa e otimizando só o resíduo y (ADR-007):
@@ -220,6 +227,9 @@ J(y) = Σ_{(k,τ)∈Ω₁} (|S₁(m+y)|_{k,τ} − T_{k,τ})² + λ·Σ_{b,τ} (
 | Pedidos de reconstrução | audio/UI → FUNDIÇÃO | FIFO SPSC, coalescer (só o último pedido vale) | base 20 C2, C5 |
 | Blocos para a LUPA | audio → UI | FIFO SPSC com descarte quando cheia | base 18 §4; base 20 C6 |
 | Golpes para a UI | audio → UI | FIFO SPSC com descarte | base 20 C6 |
+| Blocos para o Medidor (portador, saída, posição da imagem) | audio → Medidor | FIFO SPSC de pedaços de 256 amostras, descarte e contagem quando cheia; nada é enviado com o Medidor desligado | base 20 C5, C6; ADR-028 |
+| ImageTable para o Medidor | FUNDIÇÃO → Medidor | segundo triplo buffer (a mesma construção publicada nos dois; um leitor por buffer) | base 20 C3; RT-24 |
+| Números do Medidor (ρ₁, ρ₂, Margem p5, fração) | Medidor → UI | atômicos com seqlock (escritor único; leitor não RT repete se rasgar) | base 20 C1 |
 
 `[medido]` FUNDIÇÃO implementada no plano 04-05 (`src/fundicao/README-Fundicao.md`):
 - Os pedidos do audio thread vão por FIFO SPSC com política Coalescer e `bombear()` por bloco.

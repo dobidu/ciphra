@@ -14,6 +14,18 @@ namespace ciphra::teste
 // JUCE precisa do MessageManager para ValueTree/APVTS. Um por processo (base 17 §1: testes headless).
 inline void iniciarJuce()
 {
+    // Plano 05-05: um editor cria objetos DeletedAtShutdown, cuja lista é um estático local de
+    // juce_DeletedAtShutdown.cpp. Se ela nascer depois do inicializador abaixo, morre antes dele, e o
+    // deleteAll() do ~MessageManager lê a lista destruída (segfault na saída). Criar e destruir um
+    // DeletedAtShutdown antes força a lista a nascer primeiro (e morrer depois).
+    struct Ancora : juce::DeletedAtShutdown
+    {
+    };
+    static const bool ancorada = [] {
+        Ancora a;
+        return true;
+    }();
+    (void)ancorada;
     static juce::ScopedJuceInitialiser_GUI juce;
 }
 

@@ -83,7 +83,8 @@ public:
     // portador e saida: n amostras mono (n ≤ maxBlock). p0: posição da imagem na 1.ª amostra; dp: c/fs.
     void empurrar(const float* portador, const float* saida, int n, double p0, double dp, bool loop, int n1) noexcept;
 
-    // ---- leitura (qualquer thread) ----
+    // ---- leitura (qualquer thread não RT) ----
+    // numeros() repete a leitura se o seqlock estiver em escrita: nunca chamar do audio thread (RT-28).
     [[nodiscard]] Numeros numeros() const noexcept;
     [[nodiscard]] std::uint64_t calculos() const noexcept { return calculos_.load(std::memory_order_acquire); }
     [[nodiscard]] std::uint64_t descartados() const noexcept { return fifo_ ? fifo_->descartes() : 0; }
@@ -110,8 +111,8 @@ private:
     comum::TriploBuffer<tinta::ImageTable>* imagens_ = nullptr;
     std::chrono::milliseconds periodo_{5};
 
-    // Produtor (audio thread).
-    std::atomic<std::int64_t> nProd_{0}; // escrito só pelo produtor; lido para diagnóstico
+    // Produtor (audio thread). Linha de cache própria: a thread do Medidor escreve nos membros vizinhos (RT-29).
+    alignas(64) std::atomic<std::int64_t> nProd_{0}; // escrito só pelo produtor; lido para diagnóstico
 
     // Thread do Medidor.
     std::size_t janela_ = 0;                // amostras
@@ -128,14 +129,14 @@ private:
     analise::Legibilidade leg_;
     std::unique_ptr<analise::Margem> margem_;
 
-    std::atomic<bool> ligado_{false};
+    alignas(64) std::atomic<bool> ligado_{false}; // lido pelo audio thread a cada bloco
     std::atomic<bool> rodando_{false};
     std::thread thread_;
     std::atomic<std::uint64_t> calculos_{0};
     std::atomic<double> custoMs_{0.0};
 
     // Publicação por seqlock: escritor único (esta thread), leitores quaisquer (não RT; repetem se rasgou).
-    std::atomic<std::uint32_t> seq_{0};
+    alignas(64) std::atomic<std::uint32_t> seq_{0};
     std::atomic<bool> pValido_{false}, pRhoValido_{false}, pMargemValida_{false};
     std::atomic<double> pRho1_{0.0}, pRho2_{0.0}, pP5_{0.0}, pFracao_{0.0};
     std::atomic<std::int64_t> pFim_{0};

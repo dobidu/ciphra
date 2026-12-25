@@ -69,6 +69,8 @@ public:
     // Qualquer thread. Contagem: dois editores abertos mantêm o Medidor ligado até o último fechar.
     void ligarMedidor(bool sim) noexcept;
     const ciphra::medidor::Medidor& medidor() const noexcept { return *medidor_; }
+    // Só testes (parar a thread para encher a FIFO de propósito).
+    ciphra::medidor::Medidor& medidorParaTeste() noexcept { return *medidor_; }
     ciphra::medidor::Numeros numerosMedidor() const noexcept { return medidor_->numeros(); }
 
     // ---- Diagnóstico (qualquer thread) ----
