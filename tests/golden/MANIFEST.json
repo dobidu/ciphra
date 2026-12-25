@@ -941,6 +941,38 @@
     "rms_relativo_db": -90.0,
     "status": "plano 05-03 (ADR-026): envelope do C++ interpolado a cada 32 amostras"
    }
+  },
+  {
+   "arquivo": "analise_margem_par.json",
+   "bytes": 23698,
+   "formato": "json",
+   "origem": {
+    "funcao": "mascaramento_ref.nmr / movs; analise_ref.margem_medidor",
+    "ref": "tinta_portador_0a32s.f32 [0, 288000)",
+    "teste": "tinta_substituicao_rosto64_c2_B4_0a16s.f32 [0, 288000)",
+    "versao": "04-07.1"
+   },
+   "sha256": "575c3b6abaec824f03c54d29a5244af7787802324f35ed90c335e46b27f4159a",
+   "tolerancia": {
+    "status": "plano 05-05",
+    "valor_abs": 1e-09
+   }
+  },
+  {
+   "arquivo": "analise_rho_janela.json",
+   "bytes": 1094,
+   "formato": "json",
+   "origem": {
+    "funcao": "analise_ref.legivel_pos / rho_presentes",
+    "imagem": "rosto(64)",
+    "relogio": "p(n) = n·c/fs, c = 2",
+    "sinal": "tinta_substituicao_rosto64_c2_B4_0a16s.f32 [192000, 576000)"
+   },
+   "sha256": "3228eb48e1dad4f03ec60dababae672d4e0e449091e05119eb99bf59966d21da",
+   "tolerancia": {
+    "status": "plano 05-05",
+    "valor_abs": 1e-09
+   }
   }
  ],
  "gerador": "reference/gen_golden.py",
@@ -951,5 +983,6 @@
  "nota_04_02": "Plano 04-02: tinta_portador_0a16s.f32 substituído por tinta_portador_0a32s.f32 (os 16 s iniciais são os mesmos; AC-T4 precisa de 32 s); novo tinta_substituicao_rosto64_c2_B4_0a16s.f32. queda_caos_* mantidos de HEAD (regeneração muda ~1e-14; ver nota_04_01).",
  "nota_04_03": "Plano 04-03: tinta_substituicao_* regenerado com fases de Schroeder (ADR-017); novos tinta_veu_rosto64_c4_smr-12_p05_0a16s.f32 e tinta_veu_detector_sos.json (ADR-018). queda_caos_* mantidos de HEAD.",
  "nota_04_04": "Plano 04-04: novo queda_caos_x0.json (x0 do PCG64 por semente e perfil da MESA da imagem-degrau em 101 pontos). queda_caos_seed* mantidos de HEAD.",
- "nota_05_03": "Plano 05-03: novos tinta_relogio_fora_c4_0a7s.f32, tinta_relogio_loop_c4_0a10s.f32 e tinta_relogio_interno_c2a4_0a6s.f32 (relogio_ref, ADR-026). Golden antigos inalterados; queda_caos_seed* mantidos de HEAD."
+ "nota_05_03": "Plano 05-03: novos tinta_relogio_fora_c4_0a7s.f32, tinta_relogio_loop_c4_0a10s.f32 e tinta_relogio_interno_c2a4_0a6s.f32 (relogio_ref, ADR-026). Golden antigos inalterados; queda_caos_seed* mantidos de HEAD.",
+ "nota_05_05": "Plano 05-05: novos analise_margem_par.json e analise_rho_janela.json (mascaramento_ref, analise_ref). Golden antigos inalterados; queda_caos_seed* mantidos de HEAD."
 }

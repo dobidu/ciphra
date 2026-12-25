@@ -5,6 +5,8 @@
 // coluna) e `rho` (Pearson). Só testes: aloca à vontade e não entra no núcleo (a LUPA da fase 05
 // terá FFT e thread próprias). FFT própria: pocketfft tem licença pendente da fase 07 (STATE).
 
+#include "analise/Fft.h"
+
 #include <cmath>
 #include <complex>
 #include <cstddef>
@@ -14,39 +16,11 @@
 namespace ciphra::teste
 {
 
-// FFT complexa radix-2 iterativa (Cooley–Tukey com bit-reversal), n potência de 2, in-place.
+// FFT complexa radix-2, n potência de 2, in-place: a do núcleo (analise/Fft.h, plano 05-05), sem duplicar.
 inline void fftRadix2(std::vector<std::complex<double>>& a)
 {
-    const std::size_t n = a.size();
-    if (n == 0 || (n & (n - 1)) != 0)
+    if (!analise::fftRadix2(a.data(), a.size()))
         throw std::invalid_argument("fftRadix2: n precisa ser potência de 2");
-    for (std::size_t i = 1, j = 0; i < n; ++i)
-    {
-        std::size_t bit = n >> 1;
-        for (; j & bit; bit >>= 1)
-            j ^= bit;
-        j ^= bit;
-        if (i < j)
-            std::swap(a[i], a[j]);
-    }
-    const double pi = 3.14159265358979323846;
-    for (std::size_t len = 2; len <= n; len <<= 1)
-    {
-        // Twiddles por cos/sin direto de cada k (sem recorrência) para não acumular erro.
-        const std::size_t meio = len / 2;
-        for (std::size_t k = 0; k < meio; ++k)
-        {
-            const double ang = -2.0 * pi * static_cast<double>(k) / static_cast<double>(len);
-            const std::complex<double> w(std::cos(ang), std::sin(ang));
-            for (std::size_t i = k; i < n; i += len)
-            {
-                const std::complex<double> u = a[i];
-                const std::complex<double> v = a[i + meio] * w;
-                a[i] = u + v;
-                a[i + meio] = u - v;
-            }
-        }
-    }
 }
 
 // legivel(x, fs, n, freqs, dur, C, hop_frac) de tinta_ref.py. Equivalências com

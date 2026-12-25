@@ -16,6 +16,7 @@ Tolerâncias (base 17 §2: nunca bit-exato entre plataformas; o hash vale só pa
     tinta_*.f32  : erro RMS ≤ −80 dB relativo ao RMS do golden (AC-T3; confirmado no plano 02-01)
     tinta_linhas : 1e-12 em freqs (Hz) e fases (rad)
     rosto64  : exato (imagem de entrada)
+    analise_*: 1e-9 nos números (dB, ρ, frações), plano 05-05
 """
 import argparse
 import hashlib
@@ -35,6 +36,8 @@ import golpe_ref  # noqa: E402
 import bancobp_ref  # noqa: E402
 import veu_ref  # noqa: E402
 import relogio_ref  # noqa: E402
+import mascaramento_ref  # noqa: E402
+import analise_ref  # noqa: E402
 
 RAIZ = os.path.dirname(AQUI)
 DESTINO = os.path.join(RAIZ, "tests", "golden")
@@ -52,6 +55,8 @@ TOL_VEU = {"rms_relativo_db": -100.0, "status": "plano 04-03 (AC-2)"}
 TOL_SOS = {"valor_abs": 1e-12}
 TOL_PORTADOR = {"rms_relativo_db": -140.0, "status": "entrada sintética; só arredondamento de float32"}
 TOL_GOLPE_AMOSTRA = {"rms_relativo_db": -140.0, "status": "entrada sintética; só arredondamento de float32"}
+# ANÁLISE (plano 05-05): números em double do mesmo Python; entre plataformas só a FFT muda (~1e-12).
+TOL_ANALISE = {"valor_abs": 1e-9, "status": "plano 05-05"}
 
 FS = 48000          # fs_ref (SPEC §4.1)
 N1, M = 16384, 4    # ADR-008: N1 = 16384, m = 4 (δ = 11,72 Hz)
@@ -234,6 +239,51 @@ def gerar():
             "entrada": f"tinta_portador_0a{int(2 * RECORTE_S)}s.f32 [0, {nn}) (float32)"}
     saidas.append(("tinta_relogio_interno_c2a4_0a6s.f32", y.astype("<f4").tobytes(), f"f32 mono, {FS} Hz, {nn} amostras",
                    TOL_RELOGIO, orig))
+
+    # ---- ANÁLISE (plano 05-05): Margem de mascaramento e Legibilidade numa janela, sobre os golden em float32
+    # (o C++ lê os mesmos .f32: portador de referência e Substituição padrão de 16 s).
+    car_f = car.astype("<f4").astype(np.float64)
+    yS_f = yS.astype("<f4").astype(np.float64)
+    n6 = int(6 * FS)
+    res = mascaramento_ref.nmr(car_f[:n6], yS_f[:n6])
+    corpo_m = {"lp_db": mascaramento_ref.LP_PADRAO, "n_quadros": res["n_quadros"],
+               "tempo_s": [float(t) for t in res["tempo_s"]]}
+    for v in ("M", "C"):
+        mv = mascaramento_ref.movs(res[v])
+        corpo_m[v] = {"nmr_max_quadro_db": [float(d) for d in 10.0 * np.log10(np.max(res[v], axis=1))],
+                      "total_nmr_db": mv["total_nmr_db"], "rel_dist_frames": mv["rel_dist_frames"],
+                      "quadros_perturbados": mv["quadros_perturbados"],
+                      # NMR por banda (dB) de um quadro do meio, para conferir o caminho inteiro banda a banda
+                      "nmr_db_quadro_140": [float(d) for d in 10.0 * np.log10(res[v][140])]}
+    corpo_m["medidor"] = analise_ref.margem_medidor(car_f[:n6], yS_f[:n6])
+    origem_m = {"funcao": "mascaramento_ref.nmr / movs; analise_ref.margem_medidor", "versao": mascaramento_ref.VERSAO,
+                "ref": f"tinta_portador_0a{int(2 * RECORTE_S)}s.f32 [0, {n6})",
+                "teste": f"tinta_substituicao_rosto64_c2_B4_0a{int(RECORTE_S)}s.f32 [0, {n6})"}
+    corpo_m["origem"] = origem_m
+    saidas.append(("analise_margem_par.json", _json_bytes(corpo_m), "json", TOL_ANALISE, origem_m))
+
+    # Legibilidade: conferência de que legivel_pos com p(n) = n·c/fs é tinta_ref.legivel (16 s, 32 colunas).
+    I = rosto[::-1, :]
+    n16s = yS_f.size
+    p16 = np.arange(n16s) * COLS_POR_S / FS
+    Lr = tinta_ref.legivel(yS_f, FS, N1, freqs_e, RECORTE_S, 32)
+    Lp, _ = analise_ref.legivel_pos(yS_f, FS, N1, freqs_e, p16, 32)
+    if np.max(np.abs(Lr - Lp)) > 1e-12:
+        raise SystemExit("gen_golden: analise_ref.legivel_pos ≠ tinta_ref.legivel com relógio n·c/fs")
+    # Janela de 8 s, [4 s, 12 s) da Substituição de 16 s: colunas 8..23 da imagem de 64.
+    a, b = int(4 * FS), int(12 * FS)
+    pw = np.arange(a, b) * COLS_POR_S / FS
+    L1, k1 = analise_ref.legivel_pos(yS_f[a:b], FS, N1, freqs_e, pw, I.shape[1])
+    L2, k2 = analise_ref.legivel_pos(yS_f[a:b], FS, 1024, freqs_e, pw, I.shape[1], hop_frac=4)  # N2 como no AC-T4
+    corpo_r = {"janela_amostras": [a, b], "c": COLS_POR_S, "C": int(I.shape[1]),
+               "rho1": analise_ref.rho_presentes(L1, I, k1), "rho2": analise_ref.rho_presentes(L2, I, k2),
+               "conta1": [int(k) for k in k1], "conta2": [int(k) for k in k2],
+               "n1": N1, "hop1": N1 // 8, "n2": 1024, "hop2": 1024 // 4}
+    origem_r = {"funcao": "analise_ref.legivel_pos / rho_presentes", "imagem": "rosto(64)",
+                "sinal": f"tinta_substituicao_rosto64_c2_B4_0a{int(RECORTE_S)}s.f32 [{a}, {b})",
+                "relogio": "p(n) = n·c/fs, c = 2"}
+    corpo_r["origem"] = origem_r
+    saidas.append(("analise_rho_janela.json", _json_bytes(corpo_r), "json", TOL_ANALISE, origem_r))
     return saidas
 
 

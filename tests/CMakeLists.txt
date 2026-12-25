@@ -60,6 +60,15 @@ target_link_libraries(ciphra_tests_fundicao PRIVATE ciphra_fundicao ciphra_core 
 target_compile_definitions(ciphra_tests_fundicao PRIVATE CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
 catch_discover_tests(ciphra_tests_fundicao TEST_PREFIX "fundicao." DISCOVERY_MODE PRE_TEST)
 
+# ANÁLISE (plano 05-05): Margem de mascaramento e Legibilidade em C++ contra os oráculos.
+add_executable(ciphra_tests_analise
+    test_analise.cpp
+)
+target_include_directories(ciphra_tests_analise PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(ciphra_tests_analise PRIVATE ciphra_core ciphra_warnings Catch2::Catch2WithMain)
+target_compile_definitions(ciphra_tests_analise PRIVATE CIPHRA_GOLDEN_DIR="${CMAKE_CURRENT_SOURCE_DIR}/golden")
+catch_discover_tests(ciphra_tests_analise TEST_PREFIX "analise." DISCOVERY_MODE PRE_TEST)
+
 # Render dos estímulos de escuta (plano 04-06), só com as ferramentas ligadas.
 if(CIPHRA_BUILD_TOOLS)
     add_executable(ciphra_tests_render test_render.cpp)
