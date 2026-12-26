@@ -15,6 +15,7 @@ evidência desde a fase 03 é local (Linux, WSL2). O `ci.yml` não roda os valid
 | T3 propriedades e contratos | n = 0, sem canais, bloco variável (1–512 contra 512, ≤ 1e-6 rel., MIDI igual), in-place, sidechain fora do contrato, nos dois processors e a 44,1/48/96 kHz | `ctest` (`[contratos]`, `[process]`) | AC-RT2 |
 | T4 tempo real | 0 alocação em `processBlock` (contador de `operator new`, `tests/rt_alloc_guard.h`); data races (TSan); revisão RT por fase | `ctest`, build TSan, `*-RT-REPORT.md` | AC-RT1, AC-RT3 |
 | T5 validadores | pluginval nível 10 com o editor; validator do VST3 SDK | `ctest -L validadores` (opt-in) | AC-F1 (parte Linux) |
+| T2b codec | AC-T6 normativo: render do plugin no preset Padrão (32 s), MP3/AAC 128k pelo ffmpeg, queda de ρ₁ ≤ 0,05 (oráculo `analise_ref`) | `ctest` (`ciphra.t6.codec`, rótulo `codec`; ~5 s; SKIP sem ffmpeg/libmp3lame) | AC-T6 |
 | T6 benchmark | p50/p99/p99,9 por bloco na configuração máxima (64/256/1024 × 44,1/48/96 kHz), custo intrínseco do caso AC-P1, FTZ ligado/desligado no núcleo | `CIPHRA_bench` (fumaça no `ctest`; rodada completa manual) | AC-P1, AC-RT4 (informativo) |
 
 Tolerâncias: o bloco variável fica em ≤ 1e-6 relativo ao pico, por causa da renormalização dos fasores por bloco (plano

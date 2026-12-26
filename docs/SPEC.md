@@ -175,7 +175,7 @@ Conclusões:
 1. **A afirmação do documento de origem de que a imagem "se dissolve" com N = 1024 é falsa para tinta isolada** (ρ₂ = 0,78). Quem esconde é o portador; a CHAVE dá vantagem, não invisibilidade.
 2. O ganho da CHAVE é estatístico: linhas concentram energia num bin, o ruído do portador se espalha; mais quadros independentes por coluna (c menor) reduzem o speckle e sobem ρ₁.
 3. Substituição é o padrão da v1. Metas de pesquisa do M4 (GRAVURA): ρ₁ ≥ 0,85 com ρ₂ ≤ 0,30.
-4. Robustez a codecs: `[medido]` na fase 04 (plano 04-03, `reference/out/metricas_substituicao.json`). Na Substituição padrão com fases de Schroeder, MP3 e AAC a 128k baixam ρ₁ em 0,013 e 0,011 (AC-T6, informativo no M2).
+4. Robustez a codecs: `[medido]` na fase 04 (plano 04-03, `reference/out/metricas_substituicao.json`). Na Substituição padrão com fases de Schroeder, MP3 e AAC a 128k baixam ρ₁ em 0,013 e 0,011 (AC-T6, informativo no M2). `[medido]` no plugin (plano 06-03, AC-T6 normativo; `ciphra.t6.codec`): preset Padrão, rosto64, 32 s, ρ₁ 0,860 no render; MP3 128k (libmp3lame) baixa para 0,853 (queda 0,007) e AAC 128k (aac do ffmpeg 6.1.1) para 0,848 (queda 0,012), contra a meta de ≤ 0,05.
 5. `[medido]` Valores atuais do C++ (fase 04: Ē causal, ADR-017): Substituição B = 4 Hz, c = 2 → ρ₁ 0,8096, ρ₂ 0,3691, ΔE −1,92 dB (AC-T4). A tabela acima é da referência não causal original.
 
 ### 4.6 Custo estimado (a medir — AC-P1)

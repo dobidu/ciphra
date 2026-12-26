@@ -153,6 +153,11 @@ Pesquisa por subagente (só leitura) e leitura nesta sessão das páginas citada
 - `[fato]` A máscara FTZ|DAZ do MXCSR é `0x8040` (bit 15 FTZ, bit 6 DAZ). É a mesma que o JUCE 9.0.5 usa em `FloatVectorOperations::disableDenormalisedNumberSupport` (juce_FloatVectorOperations.cpp:1515), por trás do `ScopedNoDenormals` do adaptador. O caso `nucleo_sem_ftz` limpa esses dois bits, e o `nucleo_ftz` os liga.
 - `[fato]` Máquina: modelo em `/proc/cpuinfo` ("model name"). O WSL2 é detectado por "microsoft" em `/proc/version`. No WSL2, o `scaling_governor` não existe (o JSON grava vazio).
 
+## Codec do AC-T6 (plano 06-03), verificado em 2026-12-26
+- [fato] ffmpeg 6.1.1-3ubuntu5 (pacote do Ubuntu 24.04 no WSL2), `ffmpeg -version`. Encoders listados por `ffmpeg -encoders`: `libmp3lame` (MP3) e `aac` (AAC nativo do ffmpeg). Comandos do teste: `-c:a libmp3lame -b:a 128k` e `-c:a aac -b:a 128k`; decodificação para `pcm_f32le` na fs do render.
+- [medido] O ffmpeg 6.1.1 decodifica MP3 e AAC já sem o atraso do codificador (priming): a correlação cruzada do `t6_codec.py` acha atraso 0 nos dois. O alinhamento fica no script para versões que não descontam.
+- [fato] JUCE 9.0.5: `WavAudioFormat::createWriterFor(std::unique_ptr<OutputStream>&, const AudioFormatWriterOptions&)` (juce_AudioFormat.h:145) e `AudioFormatWriterOptions::withSampleFormat(SampleFormat)` (juce_AudioFormatWriterOptions.h:66), usados no render float32 do teste.
+
 ## Pendentes de leitura (não citar como fato até ler)
 - M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.

@@ -104,6 +104,7 @@ if(CIPHRA_BUILD_PLUGIN AND CIPHRA_BUILD_TOOLS)
         test_plugin_cargas.cpp
         test_plugin_presets.cpp
         test_plugin_contratos.cpp
+        test_plugin_codec.cpp
     )
     # Os módulos JUCE entram PRIVATE no CIPHRA: o teste usa os mesmos include dirs e definições
     # (JucePlugin_*, JUCE_MODULE_AVAILABLE_*) do shared code; os objetos vêm da lib estática.
@@ -124,6 +125,13 @@ if(CIPHRA_BUILD_PLUGIN AND CIPHRA_BUILD_TOOLS)
         add_test(NAME plugin.lupa_png_leitor_independente
                  COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/png_check.py
                          $<TARGET_FILE:ciphra_tests_plugin> ${CMAKE_CURRENT_BINARY_DIR}/lupa_png_check.png)
+        # Plano 06-03 (AC-1 = AC-T6 normativo): render do preset Padrão (caso oculto [.codec]) e depois MP3/AAC 128k
+        # com ffmpeg e ρ₁ pelo oráculo (tools/codec/t6_codec.py). Fora da execução padrão (rótulo codec, ~1–2 min);
+        # sem ffmpeg ou sem libmp3lame/aac o script sai com 77 → SKIP.
+        add_test(NAME ciphra.t6.codec
+                 COMMAND sh ${PROJECT_SOURCE_DIR}/tools/codec/t6.sh $<TARGET_FILE:ciphra_tests_plugin>
+                         ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/codec/t6_codec.py)
+        set_tests_properties(ciphra.t6.codec PROPERTIES LABELS codec SKIP_RETURN_CODE 77 TIMEOUT 600)
     endif()
 endif()
 
