@@ -52,6 +52,28 @@ public:
     virtual estadoui::VistaLupa vistaLupa() const noexcept { return {}; }
     virtual void definirVistaLupa(const estadoui::VistaLupa&) noexcept {}
     virtual comum::TriploBuffer<tinta::ImageTable>* imagensUi() noexcept { return nullptr; }
+
+    // Cargas (só o CIPHRA, plano 05-08, ADR-031). Imagem já reduzida a C × R (linha 0 = topo, [0, 1]): põe
+    // tinta.linhas = R pelo APVTS e manda para a FUNDIÇÃO. Amostra mono em qualquer fs. Nomes vão no bloco ui (CPUI v3).
+    virtual bool aceitaCargas() const noexcept { return false; }
+    virtual bool carregarImagemUsuario(const std::vector<float>&, int, int, const juce::String&) { return false; }
+    virtual bool carregarAmostraUsuario(const std::vector<float>&, double, const juce::String&) { return false; }
+    virtual juce::String nomeImagem() const { return {}; }
+    virtual juce::String nomeAmostra() const { return {}; }
+    virtual bool amostraDoUsuario() const { return false; }
+    // Muda a cada troca da amostra (carga, estado, preset): o GOLPE recalcula o espectro.
+    virtual std::uint64_t versaoAmostra() const noexcept { return 0; }
+    virtual std::vector<float> amostraAtual(double& fs) const
+    {
+        fs = 48000.0;
+        return {};
+    }
+
+    // Presets de fábrica (só o CIPHRA; ADR-031 (3)): programas do AudioProcessor.
+    virtual int numPresets() const { return 0; }
+    virtual juce::String nomePreset(int) const { return {}; }
+    virtual int presetAtual() const noexcept { return 0; }
+    virtual void escolherPreset(int) {}
 };
 
 // Miniatura lado × lado (vizinho mais próximo) de uma luminância W × H em [0, 1].

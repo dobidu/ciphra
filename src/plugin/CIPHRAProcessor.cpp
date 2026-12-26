@@ -4,6 +4,7 @@
 #include "Estado.h"
 #include "EstadoUi.h"
 #include "Parametros.h"
+#include "Presets.h"
 #include "ui/EditorCIPHRA.h"
 
 #include <algorithm>
@@ -74,13 +75,13 @@ CIPHRAProcessor::~CIPHRAProcessor()
 CIPHRAProcessor::FonteImagem CIPHRAProcessor::imagemPadrao()
 {
     // Padrão do plano 05-01 (D2, ADR-023): rosto64 procedural (ADR-013), 64 × 64.
-    return {floatsDe(CiphraDados::rosto64_f32, CiphraDados::rosto64_f32Size), 64, 64, false};
+    return {floatsDe(CiphraDados::rosto64_f32, CiphraDados::rosto64_f32Size), 64, 64, false, {}};
 }
 
 CIPHRAProcessor::FonteAmostra CIPHRAProcessor::amostraPadrao()
 {
     // Padrão: a amostra de teste do GOLPE, 48 kHz (tests/golden/golpe_amostra_48k.f32).
-    return {floatsDe(CiphraDados::golpe_amostra_48k_f32, CiphraDados::golpe_amostra_48k_f32Size), 48000.0, false};
+    return {floatsDe(CiphraDados::golpe_amostra_48k_f32, CiphraDados::golpe_amostra_48k_f32Size), 48000.0, false, {}};
 }
 
 void CIPHRAProcessor::carregarPadroes()
@@ -105,6 +106,7 @@ bool CIPHRAProcessor::carregarImagem(const float* lum, int W, int H)
     fonteImagem_.W = W;
     fonteImagem_.H = H;
     fonteImagem_.usuario = true;
+    fonteImagem_.nome.clear();
     return fundicao_->carregarImagem(lum, W, H); // a thread da FUNDIÇÃO pega no próximo ciclo (ou após iniciar)
 }
 
@@ -116,7 +118,81 @@ bool CIPHRAProcessor::carregarAmostra(const float* x, int n, double fs)
     fonteAmostra_.x.assign(x, x + n);
     fonteAmostra_.fs = fs;
     fonteAmostra_.usuario = true;
+    fonteAmostra_.nome.clear();
+    versaoAmostra_.fetch_add(1, std::memory_order_acq_rel);
     return fundicao_->carregarAmostra(x, n, fs);
+}
+
+bool CIPHRAProcessor::carregarImagemUsuario(const std::vector<float>& lum, int C, int R, const juce::String& nome)
+{
+    // ADR-031 (6): as fileiras do recorte definem tinta.linhas; a imagem chega em C × R e a FUNDIÇÃO não reamostra.
+    if (C < 1 || R < 1 || C > tinta::C_MAX || R > tinta::R_MAX ||
+        lum.size() != static_cast<std::size_t>(C) * static_cast<std::size_t>(R))
+        return false;
+    if (auto* p = apvts_.getParameter(plugin::id::tintaLinhas))
+        p->setValueNotifyingHost(p->convertTo0to1(static_cast<float>(R)));
+    if (!carregarImagem(lum.data(), C, R))
+        return false;
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    fonteImagem_.nome = nome;
+    return true;
+}
+
+bool CIPHRAProcessor::carregarAmostraUsuario(const std::vector<float>& x, double fs, const juce::String& nome)
+{
+    if (!carregarAmostra(x.data(), static_cast<int>(x.size()), fs))
+        return false;
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    fonteAmostra_.nome = nome;
+    return true;
+}
+
+juce::String CIPHRAProcessor::nomeImagem() const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return fonteImagem_.nome;
+}
+
+juce::String CIPHRAProcessor::nomeAmostra() const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return fonteAmostra_.nome;
+}
+
+bool CIPHRAProcessor::amostraDoUsuario() const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return fonteAmostra_.usuario;
+}
+
+std::vector<float> CIPHRAProcessor::amostraAtual(double& fs) const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    fs = fonteAmostra_.fs;
+    return fonteAmostra_.x;
+}
+
+int CIPHRAProcessor::getNumPrograms() { return plugin::presets::quantos(); }
+int CIPHRAProcessor::numPresets() const { return plugin::presets::quantos(); }
+const juce::String CIPHRAProcessor::getProgramName(int indice) { return plugin::presets::nome(indice); }
+juce::String CIPHRAProcessor::nomePreset(int i) const { return plugin::presets::nome(i); }
+
+void CIPHRAProcessor::setCurrentProgram(int indice)
+{
+    // Message thread (o host chama daí). Parâmetros pelo APVTS (setValueNotifyingHost; a ponte aplica no próximo
+    // bloco) e cargas do usuário trocadas pelos padrões (ADR-031 (3)); nada toca o audio thread.
+    if (indice < 0 || indice >= plugin::presets::quantos())
+        return;
+    preset_.store(indice, std::memory_order_relaxed);
+    plugin::presets::aplicar(apvts_, indice);
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    if (fonteImagem_.usuario || fonteAmostra_.usuario)
+    {
+        fonteImagem_ = imagemPadrao();
+        fonteAmostra_ = amostraPadrao();
+        versaoAmostra_.fetch_add(1, std::memory_order_acq_rel);
+        enviarFontesParaFundicao();
+    }
 }
 
 juce::Point<int> CIPHRAProcessor::tamanhoImagem() const
@@ -476,9 +552,12 @@ void CIPHRAProcessor::getStateInformation(juce::MemoryBlock& destino)
     namespace e = ciphra::plugin::estado;
     e::Conteudo c;
     c.parametros = apvts_.copyState();
-    c.ui = plugin::estadoui::escreverUi({tema(), vistaLupa()}); // bloco reservado pela ADR-023 (ADR-022: estado de UI)
     {
         const std::lock_guard<std::mutex> trava(mutexFontes_);
+        // Bloco reservado pela ADR-023 (ADR-022: estado de UI); CPUI v3 com os nomes das cargas e o preset (05-08).
+        c.ui = plugin::estadoui::escreverUi({tema(), vistaLupa(), fonteImagem_.usuario ? fonteImagem_.nome : juce::String(),
+                                             fonteAmostra_.usuario ? fonteAmostra_.nome : juce::String(),
+                                             preset_.load(std::memory_order_relaxed)});
         if (fonteImagem_.usuario)
             c.imagem = e::Imagem{fonteImagem_.lum, fonteImagem_.W, fonteImagem_.H};
         if (fonteAmostra_.usuario)
@@ -500,21 +579,21 @@ void CIPHRAProcessor::setStateInformation(const void* dados, int tamanho)
     ultimoErroEstado_.clear();
     // Parâmetros: o APVTS publica nos atômicos; a ponte aplica no próximo bloco (RT-06/07/13/14/16).
     apvts_.replaceState(c->parametros);
-    {
-        const auto ui = plugin::estadoui::lerUi(c->ui); // bloco vazio (estado antigo) → padrão; o editor acompanha
-        definirTema(ui.tema);
-        definirVistaLupa(ui.lupa);
-    }
+    const auto ui = plugin::estadoui::lerUi(c->ui); // bloco vazio (estado antigo) → padrão; o editor acompanha
+    definirTema(ui.tema);
+    definirVistaLupa(ui.lupa);
+    preset_.store(ui.preset >= 0 && ui.preset < plugin::presets::quantos() ? ui.preset : 0, std::memory_order_relaxed);
     // Imagem e amostra: do usuário ou o padrão (D2); vão para a FUNDIÇÃO (não RT), que publica por triplo buffer.
     const std::lock_guard<std::mutex> trava(mutexFontes_);
     if (c->imagem)
-        fonteImagem_ = {std::move(c->imagem->lum), c->imagem->W, c->imagem->H, true};
+        fonteImagem_ = {std::move(c->imagem->lum), c->imagem->W, c->imagem->H, true, ui.nomeImagem};
     else
         fonteImagem_ = imagemPadrao();
     if (c->amostra)
-        fonteAmostra_ = {std::move(c->amostra->x), c->amostra->fs, true};
+        fonteAmostra_ = {std::move(c->amostra->x), c->amostra->fs, true, ui.nomeAmostra};
     else
         fonteAmostra_ = amostraPadrao();
+    versaoAmostra_.fetch_add(1, std::memory_order_acq_rel);
     enviarFontesParaFundicao();
 }
 

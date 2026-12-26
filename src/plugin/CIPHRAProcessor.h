@@ -49,10 +49,11 @@ public:
     bool isMidiEffect() const override { return false; }
     double getTailLengthSeconds() const override { return 0.0; }
 
-    int getNumPrograms() override { return 1; }
-    int getCurrentProgram() override { return 0; }
-    void setCurrentProgram(int) override {}
-    const juce::String getProgramName(int) override { return {}; }
+    // Presets de fábrica (R14, AC-F3; ADR-031 (3)): programas do AudioProcessor (Presets.h). Message thread.
+    int getNumPrograms() override;
+    int getCurrentProgram() override { return preset_.load(std::memory_order_relaxed); }
+    void setCurrentProgram(int indice) override;
+    const juce::String getProgramName(int indice) override;
     void changeProgramName(int, const juce::String&) override {}
 
     void getStateInformation(juce::MemoryBlock& destino) override;
@@ -107,6 +108,19 @@ public:
     bool temAmostra() const noexcept override { return true; }
     double duracaoAmostra() const override;
     double fsAmostra() const override;
+    // Cargas (plano 05-08, ADR-031).
+    bool aceitaCargas() const noexcept override { return true; }
+    bool carregarImagemUsuario(const std::vector<float>& lum, int C, int R, const juce::String& nome) override;
+    bool carregarAmostraUsuario(const std::vector<float>& x, double fs, const juce::String& nome) override;
+    juce::String nomeImagem() const override;
+    juce::String nomeAmostra() const override;
+    bool amostraDoUsuario() const override;
+    std::uint64_t versaoAmostra() const noexcept override { return versaoAmostra_.load(std::memory_order_acquire); }
+    std::vector<float> amostraAtual(double& fs) const override;
+    int numPresets() const override;
+    juce::String nomePreset(int i) const override;
+    int presetAtual() const noexcept override { return preset_.load(std::memory_order_relaxed); }
+    void escolherPreset(int i) override { setCurrentProgram(i); }
 
     // ---- Diagnóstico (qualquer thread) ----
     ciphra::fundicao::Contadores contadoresFundicao() const noexcept;
@@ -143,12 +157,14 @@ private:
         std::vector<float> lum;
         int W = 0, H = 0;
         bool usuario = false;
+        juce::String nome; // nome do arquivo (CPUI v3); vazio no padrão
     };
     struct FonteAmostra
     {
         std::vector<float> x;
         double fs = 48000.0;
         bool usuario = false;
+        juce::String nome;
     };
 
     static FonteImagem imagemPadrao();
@@ -183,6 +199,8 @@ private:
     std::atomic<int> lupaN_{1024}, lupaFlags_{0};
     std::atomic<float> lupaContraste_{-60.0f};
     static_assert(std::atomic<int>::is_always_lock_free && std::atomic<float>::is_always_lock_free, "base 20 C1");
+    std::atomic<int> preset_{0};                // programa de fábrica atual (CPUI v3)
+    std::atomic<std::uint64_t> versaoAmostra_{0}; // trocas da amostra (o GOLPE recalcula o espectro)
     std::atomic<bool> preparado_{false}; // RT-18: escrito em prepare/release, lido no processBlock
 
     // Áreas de trabalho do audio thread (alocadas em prepareToPlay).

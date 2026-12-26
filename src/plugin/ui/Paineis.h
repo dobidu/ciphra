@@ -1,6 +1,9 @@
 #pragma once
 
 #include "Componentes.h"
+#include "cargas/CargaAmostra.h"
+#include "cargas/CargaImagem.h"
+#include "cargas/TarefaFundo.h"
 #include "lupa/ArquivoLupa.h"
 #include "lupa/ExportarPng.h"
 #include "lupa/Lente.h"
@@ -56,6 +59,10 @@ public:
     std::function<void()> aoChave;
     std::function<bool()> chaveAtiva;
     IndicadorChave& indicador() noexcept { return chave_; }
+    // Preset de fábrica (plano 05-08): aplica e avisa o editor (os painéis se atualizam).
+    void escolherPreset(int i);
+    std::function<void()> aoPreset;
+    juce::TextButton& botaoPreset() noexcept { return preset_; }
     bool paradoVisivel() const noexcept { return parado_; }
     juce::String textoCpu() const;
 
@@ -95,18 +102,64 @@ private:
 };
 
 // ---- GOLPE ----
-class PainelGolpe : public Secao
+class PainelGolpe : public Secao, public juce::FileDragAndDropTarget, private juce::Timer
 {
 public:
     PainelGolpe(FonteEditor& f);
+    ~PainelGolpe() override;
     void paint(juce::Graphics& g) override;
     void resized() override;
     void atualizar();
 
+    // F5 (plano 05-08, Cargas.dc.html): estados da carga de amostra.
+    enum class Carga
+    {
+        Normal,
+        Arrastando,
+        Lendo,
+        LongaDemais,
+        Aviso, // portador fraco: Manter / Trocar amostra
+        Erro
+    };
+    Carga estadoCarga() const noexcept { return carga_; }
+    void abrirAmostra(const juce::File& f);
+    void escolherAmostra(); // FileChooser assíncrono
+    bool esperarCarga(int ms); // testes/capturas: espera as tarefas e recebe o resultado (sem message loop)
+    void botaoCarga(int i);    // botão i da sobreposição (0 = ação principal)
+    double energiaNaBanda() const noexcept { return energia_; } // fração; < 0 = ainda não medida
+    bool portadorFraco() const noexcept { return energia_ >= 0.0 && energia_ < cargas::PORTADOR_FRACO; }
+    juce::String textoEnergia() const;
+    Sobreposicao& sobreposicao() noexcept { return sob_; }
+    ZonaSoltar& zona() noexcept { return amostra_; }
+    juce::TextButton& botaoEscolher() noexcept { return escolher_; }
+
+    bool isInterestedInFileDrag(const juce::StringArray& arquivos) override;
+    void fileDragEnter(const juce::StringArray& arquivos, int x, int y) override;
+    void fileDragExit(const juce::StringArray& arquivos) override;
+    void filesDropped(const juce::StringArray& arquivos, int x, int y) override;
+
 private:
+    void timerCallback() override;
+    void receber();
+    void mostrarCarga();
+    void aplicarAmostra(); // amostra lida → processor (FUNDIÇÃO)
+    std::pair<double, double> banda() const; // f_lo − δ/2 … f_{R−1} + δ/2 (ADR-031 (2))
+
     FonteEditor& f_;
     Campo ganho_, afinacao_, varAltura_, varInicio_;
     ZonaSoltar amostra_;
+    BotaoLink escolher_;
+    Sobreposicao sob_;
+    cargas::TarefaFundo tarefa_{"CIPHRA carga de amostra"};
+    cargas::TarefaFundo tarefaEsp_{"CIPHRA espectro da amostra"};
+    std::uint64_t idLeitura_ = 0, idEspectro_ = 0;
+    Carga carga_ = Carga::Normal;
+    std::shared_ptr<cargas::AmostraLida> lida_;
+    std::shared_ptr<cargas::EspectroAmostra> esp_, espLida_;
+    std::uint64_t versaoEsp_ = ~std::uint64_t{0};
+    double energia_ = -1.0;
+    juce::String erro_, arrasteNome_, arrasteDetalhe_;
+    std::unique_ptr<juce::FileChooser> chooser_;
 };
 
 // ---- ROLO ----
@@ -304,10 +357,11 @@ private:
 };
 
 // ---- TINTA ----
-class PainelTinta : public Secao
+class PainelTinta : public Secao, public juce::FileDragAndDropTarget, private juce::Timer
 {
 public:
     PainelTinta(FonteEditor& f);
+    ~PainelTinta() override;
     void paint(juce::Graphics& g) override;
     void resized() override;
     void atualizar();
@@ -315,10 +369,53 @@ public:
     bool inviavel() const noexcept { return inviavel_; }
     juce::TextButton& botaoCorrigir() noexcept { return corrigir_; }
 
+    // F4 (plano 05-08, Cargas.dc.html): estados da carga de imagem.
+    enum class Carga
+    {
+        Normal,
+        Arrastando,
+        Lendo,
+        Recorte,
+        GrandeDemais,
+        ColunasDemais,
+        Escrevendo,
+        Erro
+    };
+    Carga estadoCarga() const noexcept { return carga_; }
+    void abrirImagem(const juce::File& f);
+    void abrirImagem(std::shared_ptr<cargas::ImagemLida> lida); // já decodificada (testes)
+    void escolherImagem(); // FileChooser assíncrono
+    bool esperarCarga(int ms);
+    void escolherFileiras(int R);
+    void botaoCarga(int i); // botão i da sobreposição (0 = ação principal; o último = Cancelar)
+    int fileirasEscolhidas() const noexcept { return rEscolhido_; }
+    Sobreposicao& sobreposicao() noexcept { return sob_; }
+    ZonaSoltar& zona() noexcept { return imagem_; }
+    juce::TextButton& botaoEscolher() noexcept { return escolher_; }
+
+    bool isInterestedInFileDrag(const juce::StringArray& arquivos) override;
+    void fileDragEnter(const juce::StringArray& arquivos, int x, int y) override;
+    void fileDragExit(const juce::StringArray& arquivos) override;
+    void filesDropped(const juce::StringArray& arquivos, int x, int y) override;
+
 private:
+    void timerCallback() override;
+    void receber();
+    void mostrarCarga();
+    void escrever(int R, bool recortar); // reduz na tarefa e manda para o processor
+
     FonteEditor& f_;
     BotaoLink avancado_;
     ZonaSoltar imagem_;
+    BotaoLink escolher_;
+    Sobreposicao sob_;
+    cargas::TarefaFundo tarefa_{"CIPHRA carga de imagem"};
+    std::uint64_t idLeitura_ = 0, idEscrita_ = 0;
+    Carga carga_ = Carga::Normal;
+    std::shared_ptr<cargas::ImagemLida> lida_;
+    int rEscolhido_ = 64;
+    juce::String erro_, arrasteNome_, arrasteDetalhe_;
+    std::unique_ptr<juce::FileChooser> chooser_;
     Segmentado escrita_;
     Knob fLo_, colunas_, pincel_, veu_;
     juce::TextButton corrigir_, abrirAvancado_;

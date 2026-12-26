@@ -38,6 +38,33 @@ tinta::Chave chaveDe(juce::AudioProcessorValueTreeState& a)
     return c;
 }
 
+// "2" para 2,0; "0,25" para 0,25 (colunas/s nos textos de duração).
+juce::String textoCps(double cps)
+{
+    return comVirgula(cps, cps < 10.0 ? 2 : 1).trimCharactersAtEnd("0").trimCharactersAtEnd(",");
+}
+
+// Imagem reduzida na tarefa de fundo (plano 05-08).
+struct Reduzida
+{
+    std::vector<float> lum;
+    int C = 0, R = 0;
+    juce::String nome;
+};
+
+// Amostra lida + espectro, na tarefa de fundo (plano 05-08).
+struct AmostraEEspectro
+{
+    cargas::AmostraLida a;
+    std::shared_ptr<cargas::EspectroAmostra> e;
+};
+
+juce::String pct(double fracao)
+{
+    const double v = 100.0 * fracao;
+    return comVirgula(v, v < 10.0 ? 1 : 0) + " %";
+}
+
 void textoEsq(juce::Graphics& g, const juce::String& s, juce::Rectangle<int> r, juce::Font f, juce::Colour c)
 {
     g.setFont(f);
@@ -101,11 +128,22 @@ Cabecalho::Cabecalho(FonteEditor& f, bool q)
 {
     setTitle(u8("Cabeçalho"));
     setFocusContainerType(juce::Component::FocusContainerType::focusContainer);
-    // Preset: presets de fábrica no 05-08 (ADR-020); aqui fica desabilitado.
-    preset_.setButtonText(u8("Preset  —"));
-    preset_.setEnabled(false);
+    // Preset de fábrica (R14, ADR-031 (3); plano 05-08): menu com os programas do processor. O CIPHRA-Q não tem.
     preset_.setTitle("Preset");
-    preset_.setTooltip(u8("Presets de fábrica no plano 05-08"));
+    preset_.setEnabled(f_.numPresets() > 0);
+    preset_.setButtonText(f_.numPresets() > 0 ? f_.nomePreset(f_.presetAtual()) + u8(" ▾") : u8("Preset  —"));
+    preset_.setTooltip(f_.numPresets() > 0 ? u8("Presets de fábrica") : u8("Sem presets"));
+    preset_.onClick = [this] {
+        juce::PopupMenu m;
+        m.addSectionHeader(u8("Presets de fábrica"));
+        for (int i = 0; i < f_.numPresets(); ++i)
+            m.addItem(i + 1, f_.nomePreset(i), true, i == f_.presetAtual());
+        juce::Component::SafePointer<Cabecalho> eu(this);
+        m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(&preset_).withMinimumWidth(160), [eu](int r) {
+            if (eu != nullptr && r > 0)
+                eu->escolherPreset(r - 1);
+        });
+    };
     addAndMakeVisible(preset_);
     if (!q_)
     {
@@ -136,6 +174,14 @@ Cabecalho::Cabecalho(FonteEditor& f, bool q)
     atualizar();
 }
 
+void Cabecalho::escolherPreset(int i)
+{
+    f_.escolherPreset(i);
+    atualizar();
+    if (aoPreset)
+        aoPreset();
+}
+
 void Cabecalho::resized()
 {
     // Main: altura 44, padding 0 12, gap 10; botões de 28 px. Q: altura 40, padding 0 10, gap 8, 26 px.
@@ -148,7 +194,7 @@ void Cabecalho::resized()
     const float wTitulo = juce::GlyphArrangement::getStringWidth(
         t.f(Papel::Titulo, q_ ? 16.0f : 18.0f, 700).withExtraKerningFactor(q_ ? 0.24f : 0.28f), q_ ? "CIPHRA-Q" : "CIPHRA");
     x += static_cast<int>(wTitulo) + gap;
-    preset_.setBounds(x, y, q_ ? 110 : 96, bh);
+    preset_.setBounds(x, y, q_ ? 110 : 128, bh);
     x = preset_.getRight() + gap;
     int xd = getWidth() - (q_ ? 10 : 12);
     menu_.setBounds(xd - bh, y, bh, bh);
@@ -189,6 +235,8 @@ juce::String Cabecalho::textoCpu() const
 
 void Cabecalho::atualizar()
 {
+    if (f_.numPresets() > 0)
+        preset_.setButtonText(f_.nomePreset(f_.presetAtual()) + u8(" ▾"));
     const int tr = f_.alimento().transporte();
     const bool parado = tr == 2;
     cpu_ = f_.alimento().carga();
@@ -432,34 +480,299 @@ void PainelQueda::paint(juce::Graphics& g)
 
 PainelGolpe::PainelGolpe(FonteEditor& f)
     : Secao("GOLPE"), f_(f), ganho_(f.apvts(), id::golpeGanho), afinacao_(f.apvts(), id::golpeAfinacao),
-      varAltura_(f.apvts(), id::golpeVarCents), varInicio_(f.apvts(), id::golpeVarInicioMs)
+      varAltura_(f.apvts(), id::golpeVarCents), varInicio_(f.apvts(), id::golpeVarInicioMs),
+      escolher_(u8("Escolher…"))
 {
     addAndMakeVisible(ganho_);
     addAndMakeVisible(amostra_);
     addAndMakeVisible(afinacao_);
     addAndMakeVisible(varAltura_);
     addAndMakeVisible(varInicio_);
+    escolher_.setTitle(u8("Escolher arquivo de amostra"));
+    escolher_.setTooltip(u8("WAV, AIFF ou FLAC"));
+    escolher_.onClick = [this] { escolherAmostra(); };
+    if (f_.aceitaCargas())
+        addAndMakeVisible(escolher_);
+    sob_.aoBotao = [this](int i) { botaoCarga(i); };
+    addChildComponent(sob_);
     atualizar();
+}
+
+PainelGolpe::~PainelGolpe()
+{
+    stopTimer();
+}
+
+std::pair<double, double> PainelGolpe::banda() const
+{
+    // ADR-031 (2): banda da TINTA de f_lo − δ/2 a f_{R−1} + δ/2.
+    const auto c = chaveDe(f_.apvts());
+    return {c.frequencia(0) - 0.5 * c.delta(), c.frequencia(c.linhas - 1) + 0.5 * c.delta()};
+}
+
+juce::String PainelGolpe::textoEnergia() const
+{
+    if (energia_ < 0.0)
+        return {};
+    const auto c = chaveDe(f_.apvts());
+    const auto faixa = juce::String(juce::roundToInt(c.frequencia(0))) + u8("–") +
+                       juce::String(juce::roundToInt(c.frequencia(c.linhas - 1))) + " Hz";
+    return portadorFraco() ? u8("⚠ ") + pct(energia_) + u8(" em ") + faixa + u8(": imagem fraca")
+                           : u8("Energia em ") + faixa + "  " + pct(energia_) + u8(" ✓");
 }
 
 void PainelGolpe::atualizar()
 {
-    const double d = f_.duracaoAmostra();
+    if (f_.aceitaCargas() && f_.versaoAmostra() != versaoEsp_ && !tarefaEsp_.ocupado())
+    {
+        // Amostra trocada (estado, preset, outra carga): espectro novo na tarefa de fundo.
+        versaoEsp_ = f_.versaoAmostra();
+        double fs = 48000.0;
+        auto x = std::make_shared<std::vector<float>>(f_.amostraAtual(fs));
+        idEspectro_ = tarefaEsp_.pedir([x, fs](const std::function<bool()>&) -> std::shared_ptr<void> {
+            return std::make_shared<cargas::EspectroAmostra>(cargas::espectro(x->data(), x->size(), fs));
+        });
+        startTimerHz(20);
+    }
+    if (esp_ != nullptr)
+    {
+        const auto [lo, hi] = banda();
+        energia_ = cargas::energiaNaBanda(*esp_, lo, hi);
+    }
+    if (carga_ == Carga::Normal)
+        mostrarCarga();
+    repaint();
+}
+
+void PainelGolpe::mostrarCarga()
+{
+    const bool sobre = carga_ == Carga::LongaDemais || carga_ == Carga::Aviso;
+    sob_.setVisible(sobre);
+    for (juce::Component* c : {static_cast<juce::Component*>(&amostra_), static_cast<juce::Component*>(&afinacao_),
+                               static_cast<juce::Component*>(&varAltura_), static_cast<juce::Component*>(&varInicio_)})
+        c->setVisible(!sobre);
+    escolher_.setVisible(!sobre && f_.aceitaCargas());
+    amostra_.realcar(carga_ == Carga::Arrastando);
+    amostra_.alertar(carga_ == Carga::Erro);
     const double fs = f_.fsAmostra();
-    amostra_.definir(u8("amostra padrão"), comVirgula(d, 2) + u8(" s · ") + comVirgula(fs / 1000.0, std::fmod(fs, 1000.0) > 0.5 ? 1 : 0) + " kHz",
-                     u8("carga de amostra no 05-07"));
+    const auto textoFs = [](double v) { return comVirgula(v / 1000.0, std::fmod(v, 1000.0) > 0.5 ? 1 : 0) + " kHz"; };
+    switch (carga_)
+    {
+    case Carga::Normal:
+    {
+        const juce::String nome = f_.amostraDoUsuario() ? (f_.nomeAmostra().isNotEmpty() ? f_.nomeAmostra() : u8("amostra do usuário"))
+                                                        : u8("amostra de teste (padrão)");
+        amostra_.definir(nome, comVirgula(f_.duracaoAmostra(), 2) + u8(" s · ") + textoFs(fs), u8("arraste WAV, AIFF ou FLAC"));
+        break;
+    }
+    case Carga::Arrastando:
+        amostra_.definir(u8("Solte para carregar"), arrasteDetalhe_, {});
+        break;
+    case Carga::Lendo:
+        amostra_.definir(u8("lendo…"), arrasteNome_, {});
+        break;
+    case Carga::Erro:
+        amostra_.definir(u8("⚠ ") + erro_, arrasteNome_, u8("arraste WAV, AIFF ou FLAC"));
+        break;
+    case Carga::LongaDemais:
+    {
+        Sobreposicao::Conteudo c;
+        const double lim = static_cast<double>(cargas::AMOSTRA_MAX_N) / lida_->fs;
+        c.titulo = u8("Longa demais");
+        c.alerta = true;
+        c.linha = lida_->nome + u8(" · ") + comVirgula(lida_->duracaoArquivo(), 1) + " s";
+        c.texto = u8("O GOLPE aceita até ") + comVirgula(lim, 2) + u8(" s (2^17 amostras a ") + textoFs(lida_->fs) + ").";
+        c.botoes = {u8("Usar os ") + comVirgula(lim, 2) + u8(" s iniciais"), u8("Cancelar")};
+        c.cancelar = 1;
+        sob_.mostrar(c);
+        break;
+    }
+    case Carga::Aviso:
+    {
+        Sobreposicao::Conteudo c;
+        const auto cc = chaveDe(f_.apvts());
+        c.titulo = u8("Portador fraco");
+        c.alerta = true;
+        c.linha = (lida_ != nullptr ? lida_->nome : f_.nomeAmostra()) + u8(" · ") + comVirgula(f_.duracaoAmostra(), 2) + " s";
+        c.texto = pct(std::max(0.0, energia_)) + u8(" da energia em ") + juce::String(juce::roundToInt(cc.frequencia(0))) + u8("–") +
+                  juce::String(juce::roundToInt(cc.frequencia(cc.linhas - 1))) + u8(" Hz: a imagem vai sair fraca.");
+        c.botoes = {u8("Manter"), u8("Trocar amostra")};
+        c.botoesLadoALado = true;
+        c.cancelar = 0;
+        sob_.mostrar(c);
+        break;
+    }
+    }
+    repaint();
+}
+
+void PainelGolpe::abrirAmostra(const juce::File& f)
+{
+    erro_.clear();
+    arrasteNome_ = f.getFileName();
+    carga_ = Carga::Lendo;
+    mostrarCarga();
+    idLeitura_ = tarefa_.pedir([f](const std::function<bool()>& cancelar) -> std::shared_ptr<void> {
+        auto r = std::make_shared<AmostraEEspectro>();
+        r->a = cargas::lerAmostra(f, cancelar);
+        if (r->a.ok)
+            r->e = std::make_shared<cargas::EspectroAmostra>(cargas::espectro(r->a.x.data(), r->a.x.size(), r->a.fs));
+        return r;
+    });
+    startTimerHz(20);
+}
+
+void PainelGolpe::escolherAmostra()
+{
+    chooser_ = std::make_unique<juce::FileChooser>(u8("Carregar amostra no GOLPE"), juce::File(), "*.wav;*.wave;*.aif;*.aiff;*.flac");
+    juce::Component::SafePointer<PainelGolpe> eu(this);
+    chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                          [eu](const juce::FileChooser& fc) {
+                              if (eu != nullptr && fc.getResult().existsAsFile())
+                                  eu->abrirAmostra(fc.getResult());
+                          });
+}
+
+void PainelGolpe::aplicarAmostra()
+{
+    if (lida_ == nullptr || !f_.carregarAmostraUsuario(lida_->x, lida_->fs, lida_->nome))
+    {
+        erro_ = u8("a amostra não entrou");
+        carga_ = Carga::Erro;
+        mostrarCarga();
+        return;
+    }
+    esp_ = espLida_;
+    versaoEsp_ = f_.versaoAmostra();
+    if (esp_ != nullptr)
+    {
+        const auto [lo, hi] = banda();
+        energia_ = cargas::energiaNaBanda(*esp_, lo, hi);
+    }
+    carga_ = portadorFraco() ? Carga::Aviso : Carga::Normal; // ADR-031 (2): carrega mesmo assim
+    mostrarCarga();
+}
+
+void PainelGolpe::botaoCarga(int i)
+{
+    if (carga_ == Carga::LongaDemais)
+    {
+        if (i == 0)
+            aplicarAmostra(); // os primeiros 2^17 (a leitura já cortou)
+        else
+        {
+            lida_.reset();
+            carga_ = Carga::Normal;
+            mostrarCarga();
+        }
+    }
+    else if (carga_ == Carga::Aviso)
+    {
+        carga_ = Carga::Normal; // o aviso fica no texto da energia até trocar
+        mostrarCarga();
+        if (i == 1)
+            escolherAmostra();
+    }
+}
+
+void PainelGolpe::receber()
+{
+    std::uint64_t id = 0;
+    if (auto r = tarefaEsp_.tomar(&id); r != nullptr && id == idEspectro_)
+    {
+        esp_ = std::static_pointer_cast<cargas::EspectroAmostra>(r);
+        const auto [lo, hi] = banda();
+        energia_ = cargas::energiaNaBanda(*esp_, lo, hi);
+        repaint();
+    }
+    if (auto r = tarefa_.tomar(&id); r != nullptr && id == idLeitura_)
+    {
+        auto ae = std::static_pointer_cast<AmostraEEspectro>(r);
+        if (carga_ == Carga::Arrastando)
+        {
+            // Lida durante o arraste: guarda; o soltar decide.
+            lida_ = std::make_shared<cargas::AmostraLida>(std::move(ae->a));
+            espLida_ = ae->e;
+        }
+        else if (!ae->a.ok)
+        {
+            erro_ = ae->a.motivo;
+            carga_ = Carga::Erro;
+            mostrarCarga();
+        }
+        else
+        {
+            lida_ = std::make_shared<cargas::AmostraLida>(std::move(ae->a));
+            espLida_ = ae->e;
+            if (lida_->longaDemais)
+            {
+                carga_ = Carga::LongaDemais;
+                mostrarCarga();
+            }
+            else
+                aplicarAmostra();
+        }
+    }
+    if (!tarefa_.ocupado() && !tarefaEsp_.ocupado())
+        stopTimer();
+}
+
+void PainelGolpe::timerCallback()
+{
+    receber();
+}
+
+bool PainelGolpe::esperarCarga(int ms)
+{
+    const bool ok = tarefa_.esperar(ms) && tarefaEsp_.esperar(ms);
+    receber();
+    return ok;
+}
+
+bool PainelGolpe::isInterestedInFileDrag(const juce::StringArray& arquivos)
+{
+    return f_.aceitaCargas() && arquivos.size() == 1 && cargas::extensaoAmostra(arquivos[0]);
+}
+
+void PainelGolpe::fileDragEnter(const juce::StringArray& arquivos, int, int)
+{
+    // Cargas.dc.html, F5 quadro 2: duração lida antes de soltar (só o cabeçalho).
+    const juce::File f(arquivos[0]);
+    arrasteNome_ = f.getFileName();
+    const auto cab = cargas::cabecalhoAmostra(f);
+    arrasteDetalhe_ = arrasteNome_ + (cab.ok ? u8(" · ") + comVirgula(cab.duracaoArquivo(), 2) + " s" : juce::String());
+    carga_ = Carga::Arrastando;
+    mostrarCarga();
+}
+
+void PainelGolpe::fileDragExit(const juce::StringArray&)
+{
+    if (carga_ == Carga::Arrastando)
+    {
+        carga_ = Carga::Normal;
+        mostrarCarga();
+    }
+}
+
+void PainelGolpe::filesDropped(const juce::StringArray& arquivos, int, int)
+{
+    abrirAmostra(juce::File(arquivos[0]));
 }
 
 void PainelGolpe::resized()
 {
-    // Main.dc.html: padding 10 12, gap 8; Ganho 62 × 22; amostra 36 px; grade de 3.
+    // Main.dc.html: padding 10 12, gap 8; Ganho 62 × 22; amostra 36 px; grade de 3. Plano 05-08: "Escolher…" à direita
+    // da zona e a linha da energia na banda abaixo dela (F5 quadro 3).
     const int w = getWidth();
     ganho_.setBounds(w - 12 - 62, 6, 62, 22);
-    amostra_.setBounds(12, 36, w - 24, 36);
+    const int wb = f_.aceitaCargas() ? 70 : 0;
+    amostra_.setBounds(12, 34, w - 24 - (wb > 0 ? wb + 6 : 0), 36);
+    escolher_.setBounds(w - 12 - wb, 40, wb, 24);
     const int cw = (w - 24 - 12) / 3;
-    afinacao_.setBounds(12, 96, cw, 22);
-    varAltura_.setBounds(12 + cw + 6, 96, cw, 22);
-    varInicio_.setBounds(12 + 2 * (cw + 6), 96, cw, 22);
+    afinacao_.setBounds(12, 104, cw, 22);
+    varAltura_.setBounds(12 + cw + 6, 104, cw, 22);
+    varInicio_.setBounds(12 + 2 * (cw + 6), 104, cw, 22);
+    sob_.setBounds(12, 30, w - 24, getHeight() - 34);
 }
 
 void PainelGolpe::paint(juce::Graphics& g)
@@ -475,9 +788,18 @@ void PainelGolpe::paint(juce::Graphics& g)
     g.drawText("Ganho", w - 12 - 62 - 46, 6, 40, 22, juce::Justification::centredRight, false);
     const int cw = (w - 24 - 12) / 3;
     const auto fr = t.f(Papel::Rotulo, 11.0f);
-    textoEsq(g, u8("Afinação"), {12, 80, cw, 13}, fr, p.ink2);
-    textoEsq(g, u8("Var. altura"), {12 + cw + 6, 80, cw, 13}, fr, p.ink2);
-    textoEsq(g, u8("Var. início"), {12 + 2 * (cw + 6), 80, cw, 13}, fr, p.ink2);
+    if (sob_.isVisible())
+        return;
+    // Energia na banda da TINTA (Cargas.dc.html, F5 quadros 3–4): ✓ ou ⚠ + texto em --warn (nunca só cor, E7).
+    if (energia_ >= 0.0)
+    {
+        g.setFont(t.f(Papel::Rotulo, 10.5f, portadorFraco() ? 600 : 400));
+        g.setColour(portadorFraco() ? p.warn : p.ink2);
+        g.drawText(textoEnergia(), 12, 72, w - 24, 13, juce::Justification::centredLeft, true);
+    }
+    textoEsq(g, u8("Afinação"), {12, 88, cw, 13}, fr, p.ink2);
+    textoEsq(g, u8("Var. altura"), {12 + cw + 6, 88, cw, 13}, fr, p.ink2);
+    textoEsq(g, u8("Var. início"), {12 + 2 * (cw + 6), 88, cw, 13}, fr, p.ink2);
 }
 
 // ---- ROLO ----
@@ -1841,7 +2163,8 @@ void PainelLupa::atualizarMedidores()
 PainelTinta::PainelTinta(FonteEditor& f)
     : Secao("TINTA"), f_(f), avancado_(u8("Avançado ▸")), escrita_(f.apvts(), id::tintaModo, "Escrita", 2, 4),
       fLo_(f.apvts(), id::tintaFLo, "Linha mais grave", 44), colunas_(f.apvts(), id::tintaColunasPorS, "Colunas/s", 44),
-      pincel_(f.apvts(), id::tintaPincel, "PINCEL", 44), veu_(f.apvts(), id::tintaVeu, u8("VÉU"), 44)
+      pincel_(f.apvts(), id::tintaPincel, "PINCEL", 44), veu_(f.apvts(), id::tintaVeu, u8("VÉU"), 44),
+      escolher_(u8("Escolher arquivo…"))
 {
     avancado_.onClick = [this] {
         if (aoAvancado)
@@ -1868,6 +2191,14 @@ PainelTinta::PainelTinta(FonteEditor& f)
     };
     addChildComponent(corrigir_);
     addChildComponent(abrirAvancado_);
+    escolher_.setTitle(u8("Escolher arquivo de imagem"));
+    escolher_.setTooltip(u8("PNG ou JPG"));
+    escolher_.onClick = [this] { escolherImagem(); };
+    if (f_.aceitaCargas())
+        addAndMakeVisible(escolher_);
+    sob_.aoBotao = [this](int i) { botaoCarga(i); };
+    sob_.aoFileiras = [this](int r) { escolherFileiras(r); };
+    addChildComponent(sob_);
     imagem_.larguraMiniatura = 48;
     imagem_.miniatura = [this](juce::Graphics& g, juce::Rectangle<int> r) {
         const auto& t = temaDe(*this);
@@ -1933,10 +2264,349 @@ void PainelTinta::atualizar()
     mini_ = f_.miniaturaImagem(48);
     perfil_ = f_.perfilImagem(48);
     const bool caos = valor(a, id::quedaModo) > 0.5f;
-    imagem_.definir(f_.imagemDoUsuario() ? u8("imagem do usuário") : u8("rosto64 (padrão)"),
-                    juce::String(tam.y) + u8(" fileiras\n× ") + juce::String(tam.x) + " colunas",
-                    caos ? u8("perfil = mesa ↓") : u8("carga de imagem no 05-07"));
+    if (carga_ == Carga::Normal)
+    {
+        const juce::String nome = f_.imagemDoUsuario() ? (f_.nomeImagem().isNotEmpty() ? f_.nomeImagem() : u8("imagem do usuário"))
+                                                       : u8("rosto64 (padrão)");
+        imagem_.definir(nome, juce::String(tam.y) + u8(" fileiras × ") + juce::String(tam.x) + " colunas" +
+                                  (caos ? u8("\nperfil = mesa ↓") : juce::String()),
+                        f_.aceitaCargas() ? juce::String() : u8("arraste PNG ou JPG"));
+    }
     repaint();
+}
+
+// ---- TINTA: carga de imagem (F4; plano 05-08, ADR-031) ----
+
+PainelTinta::~PainelTinta()
+{
+    stopTimer();
+}
+
+void PainelTinta::abrirImagem(const juce::File& f)
+{
+    erro_.clear();
+    lida_.reset();
+    arrasteNome_ = f.getFileName();
+    carga_ = Carga::Lendo;
+    mostrarCarga();
+    idLeitura_ = tarefa_.pedir([f](const std::function<bool()>&) -> std::shared_ptr<void> {
+        return std::make_shared<cargas::ImagemLida>(cargas::lerImagem(f));
+    });
+    startTimerHz(20);
+}
+
+void PainelTinta::abrirImagem(std::shared_ptr<cargas::ImagemLida> l)
+{
+    if (l == nullptr)
+        return;
+    arrasteNome_ = l->nome;
+    if (!l->ok)
+    {
+        erro_ = l->motivo;
+        carga_ = Carga::Erro;
+        mostrarCarga();
+        return;
+    }
+    lida_ = std::move(l);
+    // Cargas.dc.html: "colunas demais" julga a proporção com 64 fileiras (quadro 5); "grande demais" pelo lado
+    // (ADR-031 (7)); senão o recorte, com as fileiras atuais se estiverem em {64, 96, 128} e couberem.
+    const auto p64 = cargas::propor(lida_->W, lida_->H, 64);
+    if (p64.erro == cargas::Erro::ColunasDemais)
+    {
+        rEscolhido_ = 64;
+        carga_ = Carga::ColunasDemais;
+    }
+    else if (p64.erro == cargas::Erro::GrandeDemais)
+        carga_ = Carga::GrandeDemais;
+    else
+    {
+        const int atual = inteiro(f_.apvts(), id::tintaLinhas);
+        rEscolhido_ = 64;
+        for (int r : cargas::FILEIRAS_RECORTE)
+            if (r == atual && cargas::colunasPara(lida_->W, lida_->H, r) <= cargas::COLUNAS_MAX)
+                rEscolhido_ = r;
+        carga_ = Carga::Recorte;
+    }
+    mostrarCarga();
+}
+
+void PainelTinta::escolherImagem()
+{
+    chooser_ = std::make_unique<juce::FileChooser>(u8("Escrever imagem na TINTA"), juce::File(), "*.png;*.jpg;*.jpeg");
+    juce::Component::SafePointer<PainelTinta> eu(this);
+    chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                          [eu](const juce::FileChooser& fc) {
+                              if (eu != nullptr && fc.getResult().existsAsFile())
+                                  eu->abrirImagem(fc.getResult());
+                          });
+}
+
+void PainelTinta::escolherFileiras(int R)
+{
+    if (carga_ != Carga::Recorte || lida_ == nullptr)
+        return;
+    if (cargas::colunasPara(lida_->W, lida_->H, R) > cargas::COLUNAS_MAX)
+        return;
+    rEscolhido_ = R;
+    mostrarCarga();
+}
+
+void PainelTinta::escrever(int R, bool recortar)
+{
+    if (lida_ == nullptr)
+        return;
+    carga_ = Carga::Escrevendo;
+    mostrarCarga();
+    auto l = lida_;
+    idEscrita_ = tarefa_.pedir([l, R, recortar](const std::function<bool()>&) -> std::shared_ptr<void> {
+        auto red = std::make_shared<Reduzida>();
+        red->R = R;
+        red->nome = l->nome;
+        if (recortar)
+            red->lum = cargas::recortarColunas(l->lum, l->W, l->H, R);
+        else
+            red->lum = cargas::reduzir(l->lum, l->W, l->H, cargas::colunasPara(l->W, l->H, R), R);
+        red->C = R > 0 ? static_cast<int>(red->lum.size()) / R : 0;
+        return red;
+    });
+    startTimerHz(20);
+}
+
+void PainelTinta::botaoCarga(int i)
+{
+    const auto cancelar = [this] {
+        lida_.reset();
+        carga_ = Carga::Normal;
+        mostrarCarga();
+        atualizar();
+    };
+    switch (carga_)
+    {
+    case Carga::Recorte: // Cancelar | Escrever
+        if (i == 1)
+            escrever(rEscolhido_, false);
+        else
+            cancelar();
+        break;
+    case Carga::GrandeDemais: // Reduzir para R × C | Cancelar
+        if (i == 0)
+            escrever(cargas::propor(lida_->W, lida_->H, 64).rReduzir, false);
+        else
+            cancelar();
+        break;
+    case Carga::ColunasDemais: // Recortar em 1024 colunas | Usar R' fileiras (se couber) | Cancelar
+    {
+        const auto pr = cargas::propor(lida_->W, lida_->H, 64);
+        const juce::String rotulo = i < sob_.nBotoes() ? sob_.botao(i).getButtonText() : juce::String();
+        if (i == 0)
+            escrever(64, true);
+        else if (pr.rCaber > 0 && rotulo.startsWith("Usar"))
+            escrever(pr.rCaber, false);
+        else
+            cancelar();
+        break;
+    }
+    case Carga::Normal:
+    case Carga::Arrastando:
+    case Carga::Lendo:
+    case Carga::Escrevendo:
+    case Carga::Erro:
+        break;
+    }
+}
+
+void PainelTinta::mostrarCarga()
+{
+    const bool sobre = carga_ == Carga::Recorte || carga_ == Carga::GrandeDemais || carga_ == Carga::ColunasDemais;
+    sob_.setVisible(sobre);
+    imagem_.setVisible(!sobre);
+    escrita_.setVisible(!sobre);
+    escolher_.setVisible(!sobre && f_.aceitaCargas());
+    imagem_.realcar(carga_ == Carga::Arrastando);
+    imagem_.alertar(carga_ == Carga::Erro);
+    const auto dims = [this] {
+        return lida_ != nullptr ? lida_->nome + u8(" · ") + juce::String(lida_->W) + u8(" × ") + juce::String(lida_->H) + " px"
+                                : arrasteNome_;
+    };
+    const double cps = std::max(1e-9, static_cast<double>(valor(f_.apvts(), id::tintaColunasPorS)));
+    switch (carga_)
+    {
+    case Carga::Normal:
+        atualizar();
+        break;
+    case Carga::Arrastando:
+        imagem_.definir(u8("Solte para escrever"), arrasteDetalhe_, {});
+        break;
+    case Carga::Lendo:
+        imagem_.definir(u8("lendo…"), arrasteNome_, {});
+        break;
+    case Carga::Escrevendo:
+        imagem_.definir(u8("escrevendo…"), arrasteNome_, {});
+        break;
+    case Carga::Erro:
+        imagem_.definir(u8("⚠ ") + erro_, arrasteNome_, f_.aceitaCargas() ? juce::String() : u8("arraste PNG ou JPG"));
+        break;
+    case Carga::Recorte:
+    {
+        // Cargas.dc.html, F4 quadro 3: fileiras escolhidas, colunas pela proporção, leituras ao vivo.
+        auto ch = chaveDe(f_.apvts());
+        ch.linhas = rEscolhido_;
+        const int C = cargas::colunasPara(lida_->W, lida_->H, rEscolhido_);
+        Sobreposicao::Conteudo c;
+        c.titulo = u8("Recorte · ") + juce::String(rEscolhido_) + u8(" × ") + juce::String(C);
+        c.linha = dims();
+        c.fileiras = rEscolhido_;
+        for (int k = 0; k < 3; ++k)
+            c.fileirasOk[static_cast<std::size_t>(k)] =
+                cargas::colunasPara(lida_->W, lida_->H, cargas::FILEIRAS_RECORTE[k]) <= cargas::COLUNAS_MAX;
+        const double d = C / cps;
+        c.pares = {{"Colunas", juce::String(C)},
+                   {"Banda", juce::String(juce::roundToInt(ch.frequencia(0))) + u8("–") +
+                                 juce::String(juce::roundToInt(ch.frequencia(rEscolhido_ - 1))) + " Hz"},
+                   {u8("Duração"), juce::String(C) + u8(" ÷ ") + textoCps(cps) + u8(" col/s = ") + comVirgula(d, d < 100.0 ? 1 : 0) + " s"}};
+        c.botoes = {u8("Cancelar"), u8("Escrever")};
+        c.botoesLadoALado = true;
+        c.cancelar = 0;
+        sob_.mostrar(c);
+        break;
+    }
+    case Carga::GrandeDemais:
+    {
+        // F4 quadro 4: "Sempre com saída proposta, nunca só recusa."
+        const auto pr = cargas::propor(lida_->W, lida_->H, 64);
+        Sobreposicao::Conteudo c;
+        c.titulo = u8("Imagem grande demais");
+        c.alerta = true;
+        c.linha = dims();
+        c.texto = u8("A TINTA escreve no máximo 128 fileiras × 1024 colunas.");
+        c.botoes = {u8("Reduzir para ") + juce::String(pr.rReduzir) + u8(" × ") +
+                        juce::String(cargas::colunasPara(lida_->W, lida_->H, pr.rReduzir)),
+                    u8("Cancelar")};
+        c.cancelar = 1;
+        sob_.mostrar(c);
+        break;
+    }
+    case Carga::ColunasDemais:
+    {
+        // F4 quadro 5: a proporção é o problema; duas saídas (+ Cancelar, plano 05-08).
+        const auto pr = cargas::propor(lida_->W, lida_->H, 64);
+        const double razao = static_cast<double>(lida_->W) / lida_->H;
+        Sobreposicao::Conteudo c;
+        c.titulo = u8("Colunas demais");
+        c.alerta = true;
+        c.linha = dims();
+        c.texto = u8("Com 64 fileiras, a proporção ") + comVirgula(razao, std::abs(razao - std::round(razao)) < 0.05 ? 0 : 1) +
+                  u8(" : 1 pede ") + juce::String(pr.C) + u8(" colunas (máximo 1024, ou ") + comVirgula(pr.C / cps, 0) +
+                  u8(" s a ") + textoCps(cps) + u8(" col/s).");
+        c.botoes = {u8("Recortar em 1024 colunas")};
+        if (pr.rCaber > 0)
+            c.botoes.push_back(u8("Usar ") + juce::String(pr.rCaber) + u8(" fileiras"));
+        c.botoes.push_back(u8("Cancelar"));
+        c.cancelar = static_cast<int>(c.botoes.size()) - 1;
+        sob_.mostrar(c);
+        break;
+    }
+    }
+    repaint();
+}
+
+void PainelTinta::receber()
+{
+    std::uint64_t id = 0;
+    if (auto r = tarefa_.tomar(&id); r != nullptr)
+    {
+        if (id == idLeitura_)
+        {
+            auto l = std::static_pointer_cast<cargas::ImagemLida>(r);
+            if (carga_ == Carga::Arrastando)
+            {
+                // Lida durante o arraste: mostra as dimensões antes de soltar (F4 quadro 2).
+                lida_ = l->ok ? l : nullptr;
+                if (l->ok)
+                    arrasteDetalhe_ = l->nome + u8(" · ") + juce::String(l->W) + u8(" × ") + juce::String(l->H) + " px";
+                mostrarCarga();
+            }
+            else if (carga_ == Carga::Lendo)
+                abrirImagem(l);
+        }
+        else if (id == idEscrita_ && carga_ == Carga::Escrevendo)
+        {
+            auto red = std::static_pointer_cast<Reduzida>(r);
+            if (red->lum.empty() || !f_.carregarImagemUsuario(red->lum, red->C, red->R, red->nome))
+            {
+                erro_ = u8("a imagem não entrou");
+                carga_ = Carga::Erro;
+            }
+            else
+            {
+                lida_.reset();
+                carga_ = Carga::Normal;
+            }
+            mostrarCarga();
+            atualizar();
+        }
+    }
+    if (!tarefa_.ocupado())
+        stopTimer();
+}
+
+void PainelTinta::timerCallback()
+{
+    receber();
+}
+
+bool PainelTinta::esperarCarga(int ms)
+{
+    const bool ok = tarefa_.esperar(ms);
+    receber();
+    return ok;
+}
+
+bool PainelTinta::isInterestedInFileDrag(const juce::StringArray& arquivos)
+{
+    return f_.aceitaCargas() && arquivos.size() == 1 && cargas::extensaoImagem(arquivos[0]);
+}
+
+void PainelTinta::fileDragEnter(const juce::StringArray& arquivos, int, int)
+{
+    const juce::File f(arquivos[0]);
+    arrasteNome_ = f.getFileName();
+    arrasteDetalhe_ = arrasteNome_;
+    lida_.reset();
+    carga_ = Carga::Arrastando;
+    mostrarCarga();
+    idLeitura_ = tarefa_.pedir([f](const std::function<bool()>&) -> std::shared_ptr<void> {
+        return std::make_shared<cargas::ImagemLida>(cargas::lerImagem(f));
+    });
+    startTimerHz(20);
+}
+
+void PainelTinta::fileDragExit(const juce::StringArray&)
+{
+    if (carga_ == Carga::Arrastando)
+    {
+        lida_.reset();
+        idLeitura_ = 0;
+        carga_ = Carga::Normal;
+        mostrarCarga();
+    }
+}
+
+void PainelTinta::filesDropped(const juce::StringArray& arquivos, int, int)
+{
+    if (lida_ != nullptr && lida_->nome == juce::File(arquivos[0]).getFileName())
+    {
+        carga_ = Carga::Lendo;
+        abrirImagem(lida_);
+        return;
+    }
+    if (tarefa_.ocupado() && idLeitura_ != 0)
+    {
+        carga_ = Carga::Lendo; // a leitura do arraste continua; receber() segue
+        mostrarCarga();
+        return;
+    }
+    abrirImagem(juce::File(arquivos[0]));
 }
 
 void PainelTinta::resized()
@@ -1945,7 +2615,10 @@ void PainelTinta::resized()
     const int p = 12;
     avancado_.setBounds(w - p - 80, p - 4, 80, 18);
     imagem_.setBounds(p, 33, w - 2 * p, 84);
+    // Plano 05-08: "Escolher arquivo…" na linha de dica da zona, à direita da miniatura (Cargas.dc.html, quadro 1).
+    escolher_.setBounds(p + 8 + 48 + 10, 33 + 84 - 22, w - 2 * p - 8 - 48 - 10 - 6, 18);
     escrita_.setBounds(p, 141, w - 2 * p, 56);
+    sob_.setBounds(p, 33, w - 2 * p, 164);
     const bool vis = !inviavel_;
     for (auto* k : {&fLo_, &colunas_, &pincel_, &veu_})
         k->setVisible(vis);

@@ -1,5 +1,8 @@
 #pragma once
 
+#include <array>
+#include <vector>
+
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <juce_gui_basics/juce_gui_basics.h>
 
@@ -202,12 +205,57 @@ public:
     ZonaSoltar() { setWantsKeyboardFocus(false); }
     void paint(juce::Graphics& g) override;
     void definir(juce::String nome, juce::String detalhe, juce::String dica);
+    // Arrastando (Cargas.dc.html, quadro 2): borda cheia no acento. Alerta: nome em --warn (erro de leitura).
+    void realcar(bool sim);
+    void alertar(bool sim);
+    const juce::String& nome() const noexcept { return nome_; }
+    const juce::String& detalhe() const noexcept { return detalhe_; }
     std::function<void(juce::Graphics&, juce::Rectangle<int>)> miniatura; // desenho opcional à esquerda
     int larguraMiniatura = 0;
     std::unique_ptr<juce::AccessibilityHandler> createAccessibilityHandler() override;
 
 private:
     juce::String nome_, detalhe_, dica_;
+    bool realce_ = false, alerta_ = false;
+};
+
+// Sobreposição das cargas (plano 05-08; Cargas.dc.html quadros 3–5 do F4 e 4–5 do F5): título (⚠ no alerta), uma
+// linha de arquivo, um texto ou pares rótulo/valor, seletor de fileiras opcional (64/96/128) e até 3 botões.
+// Cobre a zona da carga e os controles abaixo enquanto pede uma decisão; Esc = o botão `cancelar`.
+class Sobreposicao : public juce::Component
+{
+public:
+    struct Conteudo
+    {
+        juce::String titulo;
+        bool alerta = false;
+        juce::String linha;  // "nome · W × H px"
+        juce::String texto;  // parágrafo (erros)
+        std::vector<std::pair<juce::String, juce::String>> pares; // recorte: Colunas, Banda, Duração
+        int fileiras = 0;                // 0 = sem seletor; senão a escolhida
+        std::array<bool, 3> fileirasOk{true, true, true};
+        std::vector<juce::String> botoes; // da esquerda/de cima; o primeiro é a ação principal
+        bool botoesLadoALado = false;
+        int cancelar = -1; // botão acionado por Esc (−1: nenhum)
+    };
+    Sobreposicao();
+    void mostrar(const Conteudo& c);
+    const Conteudo& conteudo() const noexcept { return c_; }
+    void paint(juce::Graphics& g) override;
+    void resized() override;
+    bool keyPressed(const juce::KeyPress& k) override;
+    std::function<void(int)> aoBotao;      // índice em `botoes`
+    std::function<void(int)> aoFileiras;   // 64, 96 ou 128
+    juce::TextButton& botao(int i) { return *botoes_[static_cast<std::size_t>(i)]; }
+    int nBotoes() const noexcept { return static_cast<int>(botoes_.size()); }
+    juce::TextButton& fileira(int i) { return fileirasB_[static_cast<std::size_t>(i)]; }
+    std::unique_ptr<juce::AccessibilityHandler> createAccessibilityHandler() override;
+
+private:
+    Conteudo c_;
+    std::vector<std::unique_ptr<juce::TextButton>> botoes_;
+    std::array<juce::TextButton, 3> fileirasB_;
+    int yTexto_ = 0, yPares_ = 0;
 };
 
 } // namespace ciphra::plugin::ui

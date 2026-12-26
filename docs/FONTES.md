@@ -126,6 +126,16 @@ Pesquisa por subagente (só leitura) e leitura nesta sessão das páginas citada
 - **libFLAC embutido no JUCE 9.0.5** (`juce_audio_formats/codecs/flac/`, FLAC 1.5.0 segundo `JUCE_UPSTREAM.txt`): licença BSD de 3 cláusulas da Xiph.Org (`Flac Licence.txt`: Copyright 2000–2009 Josh Coalson, 2011–2023 Xiph.Org Foundation). Compatível com a GPLv3 do plugin (licença permissiva; exige reproduzir o aviso na distribuição binária → entra no "Sobre"/THIRD-PARTY na fase 06) `[fato]`.
 - **STFT da LUPA**: as mesmas convenções da `analise::Legibilidade` (Hann periódica, |X|/Σw), que já é igual a `scipy.signal.stft`/`tinta_ref` (plano 05-05). Hop N/4 `[recomendação]`; conferida contra uma DFT direta em double no teste (|Δ| ≤ 2e-11 dB).
 
+## Cargas e presets (plano 05-08), verificado em 2026-12-26
+- **JUCE 9.0.5** (headers em `build/_deps/juce-src/modules`, lidos nesta sessão):
+  - `ImageFileFormat::loadFrom(InputStream&)` (juce_ImageFileFormat.h:129): formato pelo conteúdo (`findImageFormatForStream`, :113); `PNGImageFormat` e `JPEGImageFormat` (:168, :200) com `usesFileExtension`/`canUnderstand`. A extensão aceita é conferida antes (só .png/.jpg/.jpeg, ADR-031).
+  - `Image::BitmapData(img, readOnly)` e `BitmapData::getPixelColour(x, y)` (juce_Image.h:330, :364): cor não pré-multiplicada; o alfa entra na luminância como composição sobre preto.
+  - `AudioFormatManager::registerBasicFormats()` (juce_AudioFormatManager.cpp:63): WAV, AIFF e, com `JUCE_USE_FLAC`, FLAC (Ogg Vorbis só com `JUCE_USE_OGGVORBIS`, desligado aqui). Leitura como no 05-07 (`createReaderFor`, `AudioFormatReader::read`).
+  - Programas do `AudioProcessor` (`getNumPrograms`, `getCurrentProgram`, `setCurrentProgram`, `getProgramName`, juce_AudioProcessor.h) para os presets; `RangedAudioParameter::getDefaultValue`/`convertTo0to1` para aplicar um preset.
+  - `Button::keyPressed` chama `triggerClick`, que entrega o clique por mensagem (assíncrono, juce_Button.cpp): nos testes sem message loop chama-se o `onClick`.
+- **Luminância** (ADR-031 (5)): coeficientes 0,2126 / 0,7152 / 0,0722 da Rec. ITU-R BT.709-6 (06/2015), Parte 1, item 3.2 "Derivation of luminance signal" (tabela 3 "Signal format"; item 3.1 é a pré-correção não linear, expoente 0,45), lida no PDF oficial da ITU (itu.int/dms_pubrec/itu-r/rec/bt/R-REC-BT.709-6-201506-I!!PDF-E.pdf) em 2026-12-26 `[fato]`. Aplicados sobre os valores sRGB sem linearizar `[recomendação]`.
+- **Energia na banda** (ADR-031 (2)): espectro de potência unilateral (Parseval) por `analise::FftTabelada` com zeros até a potência de 2; conferido contra uma DFT direta do mesmo tamanho (≤ 1e-3). Sem zeros (DFT de n pontos) a fração difere por vazamento nas bordas da banda `[medido]`: 0,18 pp no ruído branco de 2205 amostras, 0,57 pp num seno de 3,3 kHz de 0,05 s.
+
 ## Pendentes de leitura (não citar como fato até ler)
 - M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.

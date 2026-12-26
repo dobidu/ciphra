@@ -38,6 +38,7 @@ EditorBase::EditorBase(juce::AudioProcessor& p, FonteEditor& f, bool q)
     setFocusContainerType(juce::Component::FocusContainerType::keyboardFocusContainer);
     cab_ = std::make_unique<Cabecalho>(f, q);
     cab_->aoMenu = [this] { mostrarMenu(); };
+    cab_->aoPreset = [this] { atualizarTudoLento(); };
     cab_->setExplicitFocusOrder(1);
     addAndMakeVisible(*cab_);
     queda_ = std::make_unique<PainelQueda>(f.apvts(), q);

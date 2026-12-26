@@ -607,18 +607,47 @@ void ZonaSoltar::definir(juce::String nome, juce::String detalhe, juce::String d
     repaint();
 }
 
+void ZonaSoltar::realcar(bool sim)
+{
+    if (sim != realce_)
+    {
+        realce_ = sim;
+        repaint();
+    }
+}
+
+void ZonaSoltar::alertar(bool sim)
+{
+    if (sim != alerta_)
+    {
+        alerta_ = sim;
+        repaint();
+    }
+}
+
 void ZonaSoltar::paint(juce::Graphics& g)
 {
     // Botão tracejado do canvas (borda 1px dashed --ink2): nome 500 12px --fNum; detalhe 400 11px --fLabel --ink2.
+    // Arrastando (Cargas.dc.html, quadro 2): borda cheia no acento e fundo --accSoft.
     const auto& t = temaDe(*this);
     const auto& p = t.p();
     const auto r = getLocalBounds().toFloat().reduced(0.5f);
     juce::Path caixa, tr;
     caixa.addRoundedRectangle(r, p.rad);
-    const float tracos[] = {4.0f, 3.0f};
-    juce::PathStrokeType(1.0f).createDashedStroke(tr, caixa, tracos, 2);
-    g.setColour(p.ink2);
-    g.fillPath(tr);
+    if (realce_)
+    {
+        g.setColour(p.accSoft);
+        g.fillPath(caixa);
+        g.setColour(p.acc);
+        g.strokePath(caixa, juce::PathStrokeType(1.5f));
+    }
+    else
+    {
+        const float tracos[] = {4.0f, 3.0f};
+        juce::PathStrokeType(1.0f).createDashedStroke(tr, caixa, tracos, 2);
+        g.setColour(alerta_ ? p.warn : p.ink2);
+        g.fillPath(tr);
+    }
     int x = 8;
     if (miniatura && larguraMiniatura > 0)
     {
@@ -626,7 +655,7 @@ void ZonaSoltar::paint(juce::Graphics& g)
         x += larguraMiniatura + 10;
     }
     const bool compacto = getHeight() < 48;
-    g.setColour(p.ink);
+    g.setColour(alerta_ ? p.warn : p.ink);
     g.setFont(t.f(Papel::Numero, 12.0f));
     if (compacto)
     {
@@ -646,6 +675,151 @@ void ZonaSoltar::paint(juce::Graphics& g)
 std::unique_ptr<juce::AccessibilityHandler> ZonaSoltar::createAccessibilityHandler()
 {
     return std::make_unique<AcessoTexto>(*this, juce::AccessibilityRole::staticText, [this] { return getDescription(); });
+}
+
+// ---- Sobreposicao (plano 05-08) ----
+
+Sobreposicao::Sobreposicao()
+{
+    setWantsKeyboardFocus(true);
+    setFocusContainerType(juce::Component::FocusContainerType::keyboardFocusContainer);
+    const int rs[3] = {64, 96, 128};
+    for (int i = 0; i < 3; ++i)
+    {
+        auto& b = fileirasB_[static_cast<std::size_t>(i)];
+        b.setButtonText(juce::String(rs[i]));
+        b.setTitle(juce::String(rs[i]) + " fileiras");
+        b.setClickingTogglesState(true);
+        b.setRadioGroupId(5108);
+        b.getProperties().set(PROP_SEGMENTO, i == 0 ? 1 : (i == 2 ? 3 : 2));
+        b.getProperties().set(PROP_FONTE_NUM, true);
+        b.onClick = [this, i, r = rs[i]] {
+            if (fileirasB_[static_cast<std::size_t>(i)].getToggleState() && aoFileiras)
+                aoFileiras(r);
+        };
+        addChildComponent(b);
+    }
+}
+
+void Sobreposicao::mostrar(const Conteudo& c)
+{
+    c_ = c;
+    if (static_cast<int>(botoes_.size()) != static_cast<int>(c_.botoes.size()))
+    {
+        botoes_.clear();
+        for (std::size_t i = 0; i < c_.botoes.size(); ++i)
+        {
+            auto b = std::make_unique<juce::TextButton>();
+            b->onClick = [this, i] {
+                if (aoBotao)
+                    aoBotao(static_cast<int>(i));
+            };
+            addAndMakeVisible(*b);
+            botoes_.push_back(std::move(b));
+        }
+    }
+    for (std::size_t i = 0; i < c_.botoes.size(); ++i)
+    {
+        botoes_[i]->setButtonText(c_.botoes[i]);
+        botoes_[i]->setTitle(c_.botoes[i]);
+    }
+    const int rs[3] = {64, 96, 128};
+    for (int i = 0; i < 3; ++i)
+    {
+        auto& b = fileirasB_[static_cast<std::size_t>(i)];
+        b.setVisible(c_.fileiras > 0);
+        b.setEnabled(c_.fileirasOk[static_cast<std::size_t>(i)]);
+        b.setToggleState(c_.fileiras == rs[i], juce::dontSendNotification);
+    }
+    setTitle(c_.titulo);
+    setDescription(c_.linha + ". " + c_.texto);
+    resized();
+    repaint();
+}
+
+void Sobreposicao::resized()
+{
+    const int w = getWidth(), h = getHeight();
+    int y = 2 + 16 + (c_.linha.isEmpty() ? 0 : 16);
+    if (c_.fileiras > 0)
+    {
+        const int bw = std::min(44, (w - 64) / 3);
+        for (int i = 0; i < 3; ++i)
+            fileirasB_[static_cast<std::size_t>(i)].setBounds(w - 3 * bw + i * bw, y + 2, bw, 22);
+        y += 28;
+    }
+    yPares_ = y;
+    y += static_cast<int>(c_.pares.size()) * 16;
+    yTexto_ = y + 2;
+    const int n = static_cast<int>(botoes_.size());
+    if (n == 0)
+        return;
+    if (c_.botoesLadoALado)
+    {
+        const int bw = (w - 6 * (n - 1)) / n;
+        for (int i = 0; i < n; ++i)
+            botoes_[static_cast<std::size_t>(i)]->setBounds(i * (bw + 6), h - 26, bw, 26);
+    }
+    else
+        for (int i = 0; i < n; ++i)
+            botoes_[static_cast<std::size_t>(i)]->setBounds(0, h - (n - i) * 28 + 2, w, 26);
+}
+
+void Sobreposicao::paint(juce::Graphics& g)
+{
+    const auto& t = temaDe(*this);
+    const auto& p = t.p();
+    g.setColour(p.panel);
+    g.fillRect(getLocalBounds());
+    auto fr = t.f(Papel::Rotulo, 12.0f, 600);
+    g.setFont(fr);
+    g.setColour(c_.alerta ? p.warn : p.ink);
+    g.drawText((c_.alerta ? juce::String::fromUTF8("⚠ ") : juce::String()) + c_.titulo, 0, 2, getWidth(), 16,
+               juce::Justification::centredLeft, true);
+    if (c_.linha.isNotEmpty())
+    {
+        g.setFont(t.f(Papel::Numero, 11.0f));
+        g.setColour(p.ink2);
+        g.drawText(c_.linha, 0, 18, getWidth(), 14, juce::Justification::centredLeft, true);
+    }
+    if (c_.fileiras > 0)
+    {
+        g.setFont(t.f(Papel::Rotulo, 11.0f));
+        g.setColour(p.ink2);
+        g.drawText("Fileiras", 0, fileirasB_[0].getY(), 60, 22, juce::Justification::centredLeft, false);
+    }
+    for (std::size_t i = 0; i < c_.pares.size(); ++i)
+    {
+        const int y = yPares_ + static_cast<int>(i) * 16;
+        g.setFont(t.f(Papel::Rotulo, 11.0f));
+        g.setColour(p.ink2);
+        g.drawText(c_.pares[i].first, 0, y, 64, 14, juce::Justification::centredLeft, false);
+        g.setFont(t.f(Papel::Numero, 11.0f));
+        g.setColour(p.ink);
+        g.drawText(c_.pares[i].second, 60, y, getWidth() - 60, 14, juce::Justification::centredRight, true);
+    }
+    if (c_.texto.isNotEmpty())
+    {
+        const int fim = botoes_.empty() ? getHeight() : botoes_.front()->getY() - 4;
+        g.setFont(t.f(Papel::Rotulo, 11.0f, 400));
+        g.setColour(p.ink);
+        g.drawFittedText(c_.texto, 0, yTexto_, getWidth(), std::max(14, fim - yTexto_), juce::Justification::topLeft, 5, 1.0f);
+    }
+}
+
+bool Sobreposicao::keyPressed(const juce::KeyPress& k)
+{
+    if (k == juce::KeyPress::escapeKey && c_.cancelar >= 0 && c_.cancelar < static_cast<int>(botoes_.size()) && aoBotao)
+    {
+        aoBotao(c_.cancelar);
+        return true;
+    }
+    return false;
+}
+
+std::unique_ptr<juce::AccessibilityHandler> Sobreposicao::createAccessibilityHandler()
+{
+    return std::make_unique<AcessoTexto>(*this, juce::AccessibilityRole::group, [this] { return getDescription(); });
 }
 
 } // namespace ciphra::plugin::ui
