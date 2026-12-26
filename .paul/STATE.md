@@ -1,27 +1,28 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-12-26 (05-07 fechado: LUPA ao vivo, PNG, arquivo; 186/186, TSan 0, RT aprovado; D11 aprovado); 2026-12-25 (05-06 fechado: editores E1/E6, temas, ROLO, medidores; 172/172, TSan 0, RT aprovado com S3; 05-05 fechado antes); antes, 2026-12-01: 05-01 a 05-04, 04-07 e gate M2.
+**Atualizado.** 2026-12-26 (**fase 05 concluída**: 05-08 fechado, cargas F4/F5 e presets; 199/199, TSan 0, RT da fase aprovado com S3); 2026-12-26 (05-07 fechado: LUPA ao vivo, PNG, arquivo; 186/186, TSan 0, RT aprovado; D11 aprovado); 2026-12-25 (05-06 fechado: editores E1/E6, temas, ROLO, medidores; 172/172, TSan 0, RT aprovado com S3; 05-05 fechado antes); antes, 2026-12-01: 05-01 a 05-04, 04-07 e gate M2.
 
 ## Posição no loop
-- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), 8 planos (ADR-024): 05-01 a 05-06 ✅ (`PLAN ✓ → APPLY ✓ → UNIFY ✓`; SUMMARY do 05-06 em `phases/05-plugin/05-06-SUMMARY.md`; capturas aprovadas pelo Carlos em 2026-12-25). **05-07** (LUPA ao vivo, Exportar revelação PNG, LUPA sobre arquivo; AC-L1/L2) `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/05-plugin/05-07-SUMMARY.md`; capturas E2 e D11 aprovados pelo Carlos em 2026-12-26). **05-08** (cargas F4/F5 + presets de fábrica, AC-F3; ADR-031 no APPLY) `PLAN ✓ → APPLY ◐ → UNIFY ○` (`phases/05-plugin/05-08-PLAN.md`; Tasks 1–3 feitas, ADR-031, ctest 199/199, TSan 0, RT aprovado com S3; falta o checkpoint human-verify: capturas `docs/img/cargas*.png` e presets C1–C2 do `05-08-APPLY-LOG.md`).
+- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), 8 planos (ADR-024): 05-01 a 05-06 ✅ (`PLAN ✓ → APPLY ✓ → UNIFY ✓`; SUMMARY do 05-06 em `phases/05-plugin/05-06-SUMMARY.md`; capturas aprovadas pelo Carlos em 2026-12-25). **05-07** (LUPA ao vivo, Exportar revelação PNG, LUPA sobre arquivo; AC-L1/L2) `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/05-plugin/05-07-SUMMARY.md`; capturas E2 e D11 aprovados pelo Carlos em 2026-12-26). **05-08** (cargas F4/F5 + presets de fábrica, AC-F3; ADR-031) `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/05-plugin/05-08-SUMMARY.md`; checkpoint aprovado pelo Carlos em 2026-12-26). **Fase 05 ✅ concluída em 2026-12-26** (8/8; RT da fase em `05-08-RT-REPORT.md`, aprovado com S3).
+- Loop: `PLAN ──▶ APPLY ──▶ UNIFY` `✓ ✓ ✓` — pronto para o PLAN da fase 06.
 - Fase 04 (acoplamentos) ✅ concluída em 2026-12-01: 04-01 a 04-07 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/04-acoplamentos/04-0{1..7}-SUMMARY.md`; revisão RT da fase em `04-05-RT-REPORT.md` (aprovado com S3; o 04-07 não toca `process()`); Margem e escuta em `04-07-MARGEM.md`. Evidência só local (Linux 116/116, TSan local 116/116): CI parado. M1 e M2 completos.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
-- Progresso: M2 [██████████] 100% (fases 03 e 04, 10 planos). **Gate M2 aprovado pelo Carlos em 2026-12-01 (ADR-021)**: AC-T4 ✓; AC-E1a reprova e AC-E1b detecta (16/16), e a tinta da Substituição padrão foi declarada audível; recalibração no M5. M3 [████░░░░░░] ~35% (fase 05: 7 de 8 planos).
+- Progresso: M2 [██████████] 100% (fases 03 e 04, 10 planos). **Gate M2 aprovado pelo Carlos em 2026-12-01 (ADR-021)**: AC-T4 ✓; AC-E1a reprova e AC-E1b detecta (16/16), e a tinta da Substituição padrão foi declarada audível; recalibração no M5. M3 [█████░░░░░] 50% (fase 05 completa; fase 06 a planejar).
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: checkpoint do 05-08 (Carlos aprova capturas E4 e decide C1/C2 dos presets) → `/paul:unify`, que fecha também a fase 05. Em paralelo, o Carlos destrava o CI.
+- Próxima ação única: integrar a fase 05 em `main` (fast-forward, decisão do Carlos) e `/paul:plan` da fase 06 (qualidade). Em paralelo, o Carlos destrava o CI.
 
 ## Git
 - Último commit da fase em `main`: `d93cd21` feat(04-acoplamentos) (04-07 e ADR-020/021; fast-forward; sem CI). `main` e as branches `paul/04-01` a `paul/05-04` estão no remoto (push de 2026-12-01). A fase 05 fica em branches encadeadas (`paul/05-01` → … → `paul/05-05`) até ser integrada em `main` por fast-forward.
 - Fases anteriores: `d80aa3a` feat(03-golpe), `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Última sessão: 2026-12-26 — 05-07 (PLAN + APPLY + UNIFY). Antes, 2026-12-25 — 05-05 (APPLY + UNIFY) e 05-06 (PLAN + APPLY + UNIFY). Antes, 2026-12-01 — 04-07, gate M2 (ADR-021), ADR-022 a 026, planos 05-01, 05-02 e 05-03 fechados; documentação revista (README com capturas geradas pelo plugin, USAGE v0.3).
-- Parou em: APPLY do 05-08 no checkpoint human-verify (branch `paul/05-08`; commits locais, sem push).
-- Próxima ação: resposta do checkpoint; depois `/paul:unify .paul/phases/05-plugin/05-08-PLAN.md`.
-- Arquivo de retomada: `.paul/phases/05-plugin/05-08-APPLY-LOG.md`.
+- Última sessão: 2026-12-26 — 05-08 (PLAN + APPLY + UNIFY) e fechamento da fase 05; antes, 05-07 (PLAN + APPLY + UNIFY). Antes, 2026-12-25 — 05-05 (APPLY + UNIFY) e 05-06 (PLAN + APPLY + UNIFY). Antes, 2026-12-01 — 04-07, gate M2 (ADR-021), ADR-022 a 026, planos 05-01, 05-02 e 05-03 fechados; documentação revista (README com capturas geradas pelo plugin, USAGE v0.3).
+- Parou em: fase 05 concluída (branch `paul/05-08`; commits locais, sem push; `main` ainda na fase 04).
+- Próxima ação: fast-forward de `main` para `paul/05-08` (se o Carlos aprovar); depois `/paul:plan` da fase 06.
+- Arquivo de retomada: `.paul/ROADMAP.md` (fase 06) e `phases/05-plugin/05-08-SUMMARY.md`.
 - Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0; Pillow pelo matplotlib); `out/` fora do git; golden: restaurar `queda_caos_seed*` de HEAD ao regenerar e juntar o MANIFEST **preservando as notas** (`nota_*`); imagens do README: `xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs && python3 tools/docs/figuras.py`.
 - Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
 
@@ -51,9 +52,10 @@
 | 05-05 | ~5h | 3/3 (8 desvios D1–D8; 3 correções de teste no qualify; janela 163 → 67 ms; RT-27/28 abertos, RT-29 corrigido; CI não rodou) |
 | 05-06 | ~6h | 3/3 + checkpoint (13 desvios D1–D13; segfault de estáticos do JUCE no harness; valor do leitor de tela corrigido no UNIFY; RT-30 aberto, RT-31 corrigido; CI não rodou) |
 | 05-07 | ~6h | 3/3 + checkpoint (13 desvios D1–D13; matriz em double; PNG próprio; D11 Contraste do topo aprovado; SIGSEGV único sob TSan não reproduzido; RT 0 achados; CI não rodou) |
+| 05-08 | ~5h | 3/3 + checkpoint (9 desvios D1–D9; grande demais em 2048 px; presets sem ajuste de ganho; RT-32 corrigido; RT da fase aprovado com S3; CI não rodou) |
 
 ## Decisões acumuladas
-Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020 (com emenda do 04-07), 021, 022, 023, 024, 025, 026, 027, 028, 029, 030.
+Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020 (com emenda do 04-07), 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031.
 
 | Decisão | Fase | Impacto |
 |---|---|---|
@@ -94,6 +96,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-12-25: ADR-029 (Carlos, PLAN do 05-06): ROLO no 05-06; fontes embutidas após verificar a OFL (5 famílias OFL 1.1); Margem como 3.º medidor ao lado de ρ₁/ρ₂; editor do Q no 05-06; VOCABULARIO v1.2 | 05-06 | Capturas aprovadas no checkpoint (2026-12-25) |
 | 2026-12-25: PLAN do 05-07 (Carlos): cargas F4/F5 → 05-08 com presets; LUPA sobre arquivo recusa fs ≠ 48 kHz; PNG 8 bits cinza + tEXt; anel da LUPA de 64 s | 05-07 | ADR-030 no APPLY; AC-L2 sem [pendente] |
 | 2026-12-26: D11 (Carlos, checkpoint do 05-07): Contraste da LUPA contado do topo da vista; PNG com `CIPHRA:topo_db`; padrão −60 dB | 05-07 | SPEC §4.7; AC-L1 inalterado |
+| 2026-12-26: checkpoint do 05-08 aprovado (Carlos) com os presets como estão; Véu baixo (ρ₁ 0,04) e o nome "Positivo legível" (ρ₂ > ρ₁) ficam pendentes | 05-08 | Pendências C1/C2 |
 | 2026-12-26: PLAN do 05-08 (Carlos): amostra até 2^17 amostras (2,73 s a 48 kHz; canvas diz 10 s); aviso de portador fraco < 2 % [recomendação]; presets só de fábrica como programas do JUCE; amostra em qualquer fs sem reamostrar; luminância BT.709; recorte define tinta.linhas | 05-08 | ADR-031 no APPLY |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
@@ -132,7 +135,9 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | ✓ Contraste da LUPA contado do topo da vista (D11): aprovado pelo Carlos em 2026-12-26 | — |
 | Rosto pouco legível na LUPA sob o patch padrão (faixas dos golpes dominam; D12 do 05-07) → recalibração | M5 |
 | SIGSEGV único sob TSan no teste de recusas do 05-07 (sem reprodução em 5 rodadas) | 06 |
-| Tamanho máximo de janela em Sonic Visualiser/Audacity | 05 |
+| Tamanho máximo de janela em Sonic Visualiser/Audacity | 06 |
+| Presets: Véu baixo quase ilegível (ρ₁ 0,04, VÉU −24 dB) e nome "Positivo legível" com ρ₂ 0,65 > ρ₁ 0,44 (C1/C2 do 05-08); textos truncados na zona da TINTA (C4) | 06 / M5 |
+| RT-32 (atômico de 64 bits sem static_assert) corrigido no 05-08 | ✓ |
 | ✓ Nota dos golpes do gatilho Transporte = 36 e BPM sem host = 120 (ADR-024), aplicados no código e nos documentos (05-04) | 05-04 |
 | ✓ RT-02, RT-05, RT-06, RT-07, RT-10, RT-13, RT-14, RT-16, RT-17 fechados no adaptador (05-01-RT-REPORT) | 05-01 |
 | ✓ RT-20 (05-04: note-offs liberados em bypass) e avisos de compilação (05-04: 0 avisos; errata dos planos 05-01 a 05-03) | 05-04 |
