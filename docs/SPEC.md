@@ -192,6 +192,14 @@ Conclusões:
 
 GOLPE: 6–8 ns por voz por amostra (03-02). O molde Caos leva ≤ 149 µs e roda na FUNDIÇÃO.
 
+`[medido]` (06-02, `CIPHRA_bench`, Ryzen 9 9900X3D em WSL2, gcc 13.3, RelWithDebInfo): pior caso por bloco do
+plugin inteiro na configuração máxima do AC-P1 (R = 128, Substituição, portador Ambos, 4 rolos a Δt_min = 1 ms, ≥ 32
+vozes em 60 % dos blocos), a 96 kHz com bloco de 64 (prazo de 666,7 µs):
+- custo intrínseco (mínimo por bloco em 5 repetições determinísticas): p50 de 40,5 µs e p99,9 de 42,2–42,7 µs (6,4 %);
+- tempo de parede bruto: p99,9 de 143,6–179,9 µs (21,5–27,0 %), com a cauda dominada pelo ruído do ambiente.
+O custo por bloco é quase constante: o banco BP e os osciladores dominam. Detalhe em
+`.paul/phases/06-qualidade/06-02-BENCH.md`.
+
 ### 4.7 LUPA (revelação na UI)
 
 FIFO SPSC de blocos de saída → FFT na message thread (base 18 §4) com N ∈ {1024, 4096, 16384, 32768}, magnitude em dB e **normalização por fileira** (subtrai a mediana temporal de cada bin) para tirar o "chão" do portador. Exporta PNG da revelação. Visualizadores externos (Sonic Visualiser, Audacity, iZotope RX): tamanhos máximos de janela **[pendente]**.
