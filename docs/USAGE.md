@@ -112,12 +112,12 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 | Padrão | tudo no padrão (Substituição) | −3,6 | 0,84 | 0,51 |
 | Positivo lento | Positivo, 1 coluna/s | −4,0 | 0,44 | 0,65 |
 | Entalhe | Entalhe | −3,9 | −0,55 | −0,31 |
-| Véu baixo | Positivo, VÉU −12 dB | −3,9 | 0,37 | 0,52 |
+| Positivo | Positivo, o resto no padrão (VÉU −12 dB) | −3,9 | 0,37 | 0,52 |
 | Pincel | Positivo, PINCEL 0,7 | −3,9 | 0,37 | 0,57 |
 | Caos na mesa | Caos, Relevo da mesa 0,3, Mesa → restituição 0,5 | −3,8 | 0,75 | 0,35 |
 | Rolo invertido | Inverter, quantização 0,7, grade 1/16 | −6,2 | 0,85 | 0,53 |
 
-- Leitura: no Entalhe a imagem sai em negativo (ρ < 0 contra a imagem positiva). No Positivo a imagem também aparece sem a CHAVE (ρ₂ alto); a ocultação é da Substituição. O VÉU abaixo de −12 dB põe a escrita sob o portador: a −18 dB ρ₁ cai para 0,12 e a −24 dB para 0,04 nesta janela `[medido]` (plano 06-03).
+- Leitura: no Entalhe a imagem sai em negativo (ρ < 0 contra a imagem positiva). No Positivo a imagem também aparece sem a CHAVE (ρ₂ alto); a ocultação é da Substituição. O VÉU abaixo do padrão (−12 dB) põe a escrita sob o portador: a −18 dB ρ₁ cai para 0,12 e a −24 dB para 0,04 nesta janela `[medido]` (plano 06-03).
 
 ## CIPHRA-Q (só MIDI)
 O CIPHRA-Q é o QUEDA sem som: o rolo físico vira notas MIDI para tocar qualquer bateria ou sampler.

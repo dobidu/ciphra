@@ -16,13 +16,13 @@ namespace
 // 10 s de render (nota a cada 0,5 s, vel 127) fica entre −6,2 e −3,6 dBFS `[medido]` (test_plugin_presets.cpp, AC-F3),
 // com margem maior que 1 dB sem ajuste.
 // Plano 06-03 (C1/C2 do 05-08): "Véu baixo" a −24 dB dava ρ₁ 0,04. [medido] ρ₁ 0,12 a −18 dB, 0,22 a −15 dB e 0,37 a
-// −12 dB; fica −12 dB, o primeiro de {−18, −12} com ρ₁ ≥ 0,3 [recomendação] (igual ao padrão de PARAMS: ver o
-// checkpoint do 06-03). O índice 1 passa a se chamar "Positivo lento" (1 col/s; ρ₂ > ρ₁, então "legível" enganava).
+// −12 dB, que é o padrão de PARAMS: no checkpoint do 06-03 o Carlos escolheu (a), e o índice 3 vira "Positivo" (o
+// Positivo com tudo no padrão). O índice 1 passa a se chamar "Positivo lento" (1 col/s; ρ₂ > ρ₁, "legível" enganava).
 const std::array<Preset, 7> TABELA = {{
     {"Padrão", {}},
     {"Positivo lento", {{id::tintaModo, 1.0f}, {id::tintaColunasPorS, 1.0f}}},
     {"Entalhe", {{id::tintaModo, 2.0f}}},
-    {"Véu baixo", {{id::tintaModo, 1.0f}, {id::tintaVeu, -12.0f}}},
+    {"Positivo", {{id::tintaModo, 1.0f}}},
     {"Pincel", {{id::tintaModo, 1.0f}, {id::tintaPincel, 0.7f}}},
     {"Caos na mesa", {{id::quedaModo, 1.0f}, {id::quedaMesaAmp, 0.3f}, {id::quedaMesaBeta, 0.5f}}},
     {"Rolo invertido", {{id::quedaInverter, 1.0f}, {id::quedaQuant, 0.7f}, {id::quedaGrade, 1.0f}}},
