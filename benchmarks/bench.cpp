@@ -145,7 +145,8 @@ bool esperarFundicao(const CIPHRAProcessor& p, std::uint64_t minimo)
 }
 
 // Caso do plugin inteiro. `troca`: alterna tinta.modo a cada 60 ms de áudio (troca de 50 ms, PARAMS).
-Resultado medirPlugin(double fs, int n, std::size_t nBlocos, bool troca)
+// `brutos` (opcional): recebe o tempo de cada bloco medido, na ordem (para o mínimo por bloco entre repetições).
+Resultado medirPlugin(double fs, int n, std::size_t nBlocos, bool troca, std::vector<double>* brutos = nullptr)
 {
     auto p = std::make_unique<CIPHRAProcessor>();
     auto layout = p->getBusesLayout();
@@ -267,6 +268,8 @@ Resultado medirPlugin(double fs, int n, std::size_t nBlocos, bool troca)
     r.n = n;
     r.ftz = true;
     r.blocos = us.size();
+    if (brutos != nullptr)
+        *brutos = us;
     r.est = estatistica(std::move(us));
     r.prazoUs = 1e6 * n / fs;
     r.fracCargaMax = static_cast<double>(blocosCargaMax) / static_cast<double>(r.blocos);
@@ -408,6 +411,7 @@ int main(int argc, char** argv)
     bool rapido = false;
     std::size_t blocos = 100000; // ≥ 100 blocos acima do p99,9 (06-02 AC-1)
     int nucleo = -1;
+    int repeticoes = 5;
     for (int i = 1; i < argc; ++i)
     {
         const std::string a = argv[i];
@@ -417,11 +421,13 @@ int main(int argc, char** argv)
             rapido = true;
         else if (a == "--blocos" && i + 1 < argc)
             blocos = static_cast<std::size_t>(std::stoul(argv[++i]));
+        else if (a == "--repeticoes" && i + 1 < argc)
+            repeticoes = std::max(1, std::stoi(argv[++i]));
         else if (a == "--nucleo" && i + 1 < argc)
             nucleo = std::stoi(argv[++i]);
         else
         {
-            std::cerr << "uso: CIPHRA_bench [--json caminho] [--rapido] [--blocos N] [--nucleo K]\n";
+            std::cerr << "uso: CIPHRA_bench [--json caminho] [--rapido] [--blocos N] [--repeticoes K] [--nucleo C]\n";
             return 2;
         }
     }
@@ -466,6 +472,31 @@ int main(int argc, char** argv)
                     r.est.p99, r.est.p999, r.est.max, 100 * r.est.p999 / r.prazoUs);
     }
 
+    // Custo intrínseco do caso AC-P1 (06-02, D2): o processamento é determinístico (sementes fixas, FUNDIÇÃO ociosa
+    // antes de medir), então a mesma sequência de blocos se repete K vezes e fica o mínimo de cada bloco. O ruído do
+    // ambiente (interrupções, preempção pelo hipervisor do WSL2) raramente cai no mesmo bloco em todas as repetições;
+    // o custo do plugin cai sempre. Reporta-se ao lado do tempo bruto, sem substituí-lo.
+    std::vector<double> minimos;
+    std::vector<double> p999Repeticoes;
+    for (int k = 0; k < repeticoes; ++k)
+    {
+        std::vector<double> v;
+        const auto rk = medirPlugin(96000.0, 64, blocos, false, &v);
+        p999Repeticoes.push_back(rk.est.p999);
+        if (minimos.empty())
+            minimos = v;
+        else
+            for (std::size_t i = 0; i < std::min(minimos.size(), v.size()); ++i)
+                minimos[i] = std::min(minimos[i], v[i]);
+    }
+    const Estatistica intr = estatistica(minimos);
+    std::printf("intrínseco 96 kHz 64 (mín. por bloco em %d repetições)  p50 %8.2f  p99 %8.2f  p99,9 %8.2f  máx %8.2f µs\n",
+                repeticoes, intr.p50, intr.p99, intr.p999, intr.max);
+    std::printf("p99,9 bruto por repetição:");
+    for (double v : p999Repeticoes)
+        std::printf(" %.2f", v);
+    std::printf(" µs\n");
+
     // AC-P1: 96 kHz, bloco 64, configuração máxima, FTZ ligado; p99,9 ≤ 25 % do prazo.
     const Resultado* ac = nullptr;
     for (const auto& r : rs)
@@ -476,7 +507,9 @@ int main(int argc, char** argv)
     const double limite = FRACAO_PRAZO * ac->prazoUs;
     const bool valido = ac->fracCargaMax >= CARGA_MIN;
     const std::string veredito = !valido ? "invalido" : (ac->est.p999 <= limite ? "aprovado" : "reprovado");
-    std::printf("\nAC-P1: p99,9 = %.2f µs, limite %.2f µs (25 %% de %.2f), carga máx. em %.0f %% dos blocos → %s%s\n",
+    const std::string vereditoIntr = !valido ? "invalido" : (intr.p999 <= limite ? "aprovado" : "reprovado");
+    std::printf("\nAC-P1 intrínseco: p99,9 = %.2f µs, limite %.2f µs → %s\n", intr.p999, limite, vereditoIntr.c_str());
+    std::printf("AC-P1: p99,9 = %.2f µs, limite %.2f µs (25 %% de %.2f), carga máx. em %.0f %% dos blocos → %s%s\n",
                 ac->est.p999, limite, ac->prazoUs, 100 * ac->fracCargaMax, veredito.c_str(), rapido ? " (rodada rápida: não vale)" : "");
 
     if (!json.empty())
@@ -513,7 +546,12 @@ int main(int argc, char** argv)
         o << "  ],\n";
         o << "  \"ac_p1\": {\"p999_us\": " << ac->est.p999 << ", \"limite_us\": " << limite << ", \"fracao_carga_max\": "
           << ac->fracCargaMax << ", \"carga_min\": " << CARGA_MIN << ", \"veredito\": \"" << veredito << "\", \"vale\": "
-          << (rapido ? "false" : "true") << "}\n}\n";
+          << (rapido ? "false" : "true") << ",\n    \"intrinseco\": {\"repeticoes\": " << repeticoes << ", ";
+        escreverEstat(o, intr);
+        o << ", \"veredito\": \"" << vereditoIntr << "\", \"p999_bruto_por_repeticao_us\": [";
+        for (std::size_t i = 0; i < p999Repeticoes.size(); ++i)
+            o << (i ? ", " : "") << p999Repeticoes[i];
+        o << "]}}\n}\n";
         if (!o)
         {
             std::cerr << "falha ao gravar " << json << "\n";
