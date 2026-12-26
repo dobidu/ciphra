@@ -42,4 +42,4 @@
 - **AC-F3 Presets de fábrica.** Given cada preset de fábrica, When é carregado, Then passa o AC-F2 (salvar → recarregar → saída idêntica), tem CHAVE válida (AC-T1), e 10 s de render não têm NaN/Inf nem pico acima de 0 dBFS; ρ₁ e ρ₂ de cada preset são registrados no manual.
 
 ## Desempenho
-- **AC-P1** Pior caso p99,9 do tempo por bloco ≤ 25 % do prazo do bloco a 96 kHz, bloco de 64, configuração máxima (R = 128, 4 rolos a Δt_min, 32 vozes, Substituição), num núcleo de referência a declarar em `TESTING.md`.
+- **AC-P1** Pior caso p99,9 do tempo por bloco ≤ 25 % do prazo do bloco a 96 kHz, bloco de 64, configuração máxima (R = 128, 4 rolos a Δt_min, 32 vozes, Substituição), num núcleo de referência a declarar em `TESTING.md`. O p99,9 é o do **custo intrínseco**: a mesma sequência determinística de blocos roda ≥ 5 vezes e entra o mínimo de cada bloco; o p99,9 do tempo bruto é informativo e é conferido num Linux sem hipervisor antes do gate M3 (ADR-033).

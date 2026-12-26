@@ -197,8 +197,8 @@ plugin inteiro na configuração máxima do AC-P1 (R = 128, Substituição, port
 vozes em 60 % dos blocos), a 96 kHz com bloco de 64 (prazo de 666,7 µs):
 - custo intrínseco (mínimo por bloco em 5 repetições determinísticas): p50 de 40,5 µs e p99,9 de 42,2–42,7 µs (6,4 %);
 - tempo de parede bruto: p99,9 de 143,6–179,9 µs (21,5–27,0 %), com a cauda dominada pelo ruído do ambiente.
-O custo por bloco é quase constante: o banco BP e os osciladores dominam. Detalhe em
-`.paul/phases/06-qualidade/06-02-BENCH.md`.
+O custo por bloco é quase constante: o banco BP e os osciladores dominam. A AC-P1 é julgada pelo custo intrínseco
+(ADR-033) e passa com folga de ~4 ×. Detalhe em `.paul/phases/06-qualidade/06-02-BENCH.md`.
 
 ### 4.7 LUPA (revelação na UI)
 

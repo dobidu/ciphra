@@ -79,3 +79,6 @@ O p99,9 bruto das 10 repetições ficou entre **134,9 e 182,5 µs** (r1: 139,8 1
 - **Classificação (06-02 AC-3): spec.** A AC-P1 não diz como separar o ruído do ambiente do custo do plugin. Num
   núcleo de referência em WSL2, o p99,9 bruto mede sobretudo o hipervisor. Mudar a `ACCEPTANCE.md` exige uma ADR, por
   isso a decisão fica com o Carlos, no checkpoint.
+- **Decisão (Carlos, checkpoint, 2026-12-26): opção (c), ADR-033.** A AC-P1 é julgada pelo custo intrínseco →
+  **aprovada** [medido] (42,2–42,7 µs ≤ 166,7 µs). O bruto fica informativo e é conferido num Linux sem hipervisor no
+  06-05. Núcleo de referência: esta máquina.

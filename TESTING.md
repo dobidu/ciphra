@@ -56,11 +56,12 @@ ctest --test-dir build-validacao -L validadores --output-on-failure
 
 O comando e os casos estão em `benchmarks/README.md`; a rodada de referência, em `.paul/phases/06-qualidade/06-02-BENCH.md`.
 
-- **Núcleo de referência proposto** [recomendação, decisão no checkpoint do 06-02]: AMD Ryzen 9 9900X3D em WSL2,
+- **Núcleo de referência** [fato, ADR-033, checkpoint do 06-02]: AMD Ryzen 9 9900X3D em WSL2,
   gcc 13.3.0, RelWithDebInfo, thread fixada no núcleo lógico 4.
 - **Duas medidas do caso AC-P1** (96 kHz, bloco 64, configuração máxima):
   - **tempo bruto:** p99,9 do tempo de parede de cada `processBlock`;
   - **custo intrínseco:** mínimo de cada bloco em 5 repetições determinísticas, depois o p99,9 desses mínimos.
+    **É o que julga a AC-P1** (ADR-033); o bruto é informativo e é conferido em Linux nativo no 06-05.
 - [medido] 2026-12-26:
   - intrínseco: 42,2–42,7 µs (6,4 % do prazo de 666,7 µs);
   - bruto: 143,6–179,9 µs (21,5–27,0 %), instável entre rodadas, porque o WSL2 e o SO entram na cauda.
