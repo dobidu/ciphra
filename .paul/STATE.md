@@ -12,16 +12,16 @@
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: integrar a fase 05 em `main` (fast-forward, decisão do Carlos) e `/paul:plan` da fase 06 (qualidade). Em paralelo, o Carlos destrava o CI.
+- Próxima ação única: `/paul:plan` da fase 06 (qualidade). Push de `main` e das branches `paul/05-*` quando o Carlos decidir. Em paralelo, o Carlos destrava o CI.
 
 ## Git
-- Último commit da fase em `main`: `d93cd21` feat(04-acoplamentos) (04-07 e ADR-020/021; fast-forward; sem CI). `main` e as branches `paul/04-01` a `paul/05-04` estão no remoto (push de 2026-12-01). A fase 05 fica em branches encadeadas (`paul/05-01` → … → `paul/05-05`) até ser integrada em `main` por fast-forward.
+- Último commit da fase em `main`: `0ac1bb9` feat(05-plugin) (fast-forward de `paul/05-08` em 2026-12-26; local, sem push; sem CI). Antes: `d93cd21` feat(04-acoplamentos). `main` e as branches `paul/04-01` a `paul/05-04` estão no remoto (push de 2026-12-01). A fase 05 fica em branches encadeadas (`paul/05-01` → … → `paul/05-05`) até ser integrada em `main` por fast-forward.
 - Fases anteriores: `d80aa3a` feat(03-golpe), `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
 - Última sessão: 2026-12-26 — 05-08 (PLAN + APPLY + UNIFY) e fechamento da fase 05; antes, 05-07 (PLAN + APPLY + UNIFY). Antes, 2026-12-25 — 05-05 (APPLY + UNIFY) e 05-06 (PLAN + APPLY + UNIFY). Antes, 2026-12-01 — 04-07, gate M2 (ADR-021), ADR-022 a 026, planos 05-01, 05-02 e 05-03 fechados; documentação revista (README com capturas geradas pelo plugin, USAGE v0.3).
-- Parou em: fase 05 concluída (branch `paul/05-08`; commits locais, sem push; `main` ainda na fase 04).
-- Próxima ação: fast-forward de `main` para `paul/05-08` (se o Carlos aprovar); depois `/paul:plan` da fase 06.
+- Parou em: fase 05 concluída e integrada em `main` local (0ac1bb9; sem push).
+- Próxima ação: `/paul:plan` da fase 06.
 - Arquivo de retomada: `.paul/ROADMAP.md` (fase 06) e `phases/05-plugin/05-08-SUMMARY.md`.
 - Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0; Pillow pelo matplotlib); `out/` fora do git; golden: restaurar `queda_caos_seed*` de HEAD ao regenerar e juntar o MANIFEST **preservando as notas** (`nota_*`); imagens do README: `xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs && python3 tools/docs/figuras.py`.
 - Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
