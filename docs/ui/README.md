@@ -52,6 +52,7 @@ Os arquivos `.dc.html` só renderizam dentro do canvas. No repositório eles val
 | ✓ LUPA ao vivo (E2): troca seca de N, clique na CHAVE → N1 + Enquadrar, roda do mouse, 60/10/4 Hz, teclado e leitor de tela | plano 05-07 |
 | ✓ Exportar revelação (PNG 8 bits cinza + tEXt) e LUPA sobre arquivo (WAV/FLAC a 48 kHz, "◂ ao vivo") | plano 05-07; ADR-030 |
 | Contraste contado do topo da vista (não de 0 dBFS); valores do canvas (−84/−60 dB) trocados por −24/−18 nas capturas da banda enquadrada | desvio D11 do 05-07, a confirmar com o Carlos |
-| Cargas F4/F5 (soltar imagem com recorte, soltar amostra com energia na banda) | 05-08 (ADR-030) |
+| ✓ Cargas F4/F5 (soltar imagem com recorte, soltar amostra com energia na banda); amostra até 2,73 s (não 10 s), "rosto64 (padrão)"/"amostra de teste (padrão)" no lugar de "sem imagem/amostra", Cancelar a mais em Colunas demais | plano 05-08; ADR-031 |
+| ✓ Seletor de preset de fábrica no cabeçalho do E1 | plano 05-08; ADR-031 (3) |
 | ✓ Licenças das fontes: SIL OFL 1.1 nas cinco, conferidas nos OFL.txt | ADR-029; `FONTES.md` (UI e fontes, 2026-12-25) |
 | O nome no briefing ("CIFRA") diverge do nome no canvas ("CIPHRA") | depende do ADR-002 |

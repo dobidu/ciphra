@@ -236,10 +236,11 @@ J(y) = Σ_{(k,τ)∈Ω₁} (|S₁(m+y)|_{k,τ} − T_{k,τ})² + λ·Σ_{b,τ} (
 | Blocos para a LUPA | audio → UI | FIFO SPSC de 512 `PedacoLupa` (256 amostras da saída final, n₀, p₀, dp, loop), descarte e contagem quando cheia; nada é copiado com o editor fechado (`AlimentoUi`, plano 05-07) | base 18 §4; base 20 C5, C6 |
 | ImageTable para a UI (LUPA) | FUNDIÇÃO → UI | terceiro triplo buffer da ImageTable, leitor único = message thread (plano 05-07) | base 20 C3; RT-24 |
 | Arquivo da LUPA | thread de leitura → UI | pedido e resultado sob `CriticalSection` entre a message thread e a thread de leitura (nunca no audio thread); o último pedido vence | base 20 C1 (fora da RT) |
+| Cargas de imagem e amostra (F4/F5) | thread de trabalho do painel → UI → FUNDIÇÃO | decodificação, redução e espectro numa `TarefaFundo` por painel (o último pedido vence; resultado sob mutex entre a message thread e a de trabalho); a message thread entrega à FUNDIÇÃO pela área de preparo (`carregarImagem`/`carregarAmostra`), nunca pelo audio thread; `tinta.linhas` pelo APVTS (plano 05-08, ADR-031) | base 20 C1, C3 (fora da RT) |
 | Golpes para a UI (ROLO) | audio → UI | FIFO SPSC de 1024 `GolpeUi` (amostra absoluta, v, velocity, índice na agenda, slot do rolo), descarte e contagem quando cheia; nada é enviado com o editor fechado (`AlimentoUi`, plano 05-06) | base 20 C5, C6 |
 | Molde para a UI (trajetória do ROLO) | FUNDIÇÃO → UI | terceiro triplo buffer do Molde (a FUNDIÇÃO publica a mesma construção no do Agendador e no da UI; um leitor por buffer) | base 20 C3 |
 | Carga do bloco, rolos ativos, duração do rolo, transporte | audio → UI | atômicos lock-free (escritor único, `is_always_lock_free`); carga = EMA de (tempo do bloco / n/fs), só medida com o editor aberto | base 20 C1 |
-| Tema (Fósforo/Caderno) | UI ↔ estado | atômico no processor, salvo no bloco `ui` do CPHS ("CPUI" v1); não é parâmetro (ADR-022) | ADR-022, ADR-023 |
+| Tema (Fósforo/Caderno) | UI ↔ estado | atômico no processor, salvo no bloco `ui` do CPHS ("CPUI", v3 desde o 05-08); não é parâmetro (ADR-022) | ADR-022, ADR-023 |
 | Blocos para o Medidor (portador, saída, posição da imagem) | audio → Medidor | FIFO SPSC de pedaços de 256 amostras, descarte e contagem quando cheia; nada é enviado com o Medidor desligado | base 20 C5, C6; ADR-028 |
 | ImageTable para o Medidor | FUNDIÇÃO → Medidor | segundo triplo buffer (a mesma construção publicada nos dois; um leitor por buffer) | base 20 C3; RT-24 |
 | Números do Medidor (ρ₁, ρ₂, Margem p5, fração) | Medidor → UI | atômicos com seqlock (escritor único; leitor não RT repete se rasgar) | base 20 C1 |
@@ -256,6 +257,8 @@ J(y) = Σ_{(k,τ)∈Ω₁} (|S₁(m+y)|_{k,τ} − T_{k,τ})² + λ·Σ_{b,τ} (
 ## 6. Estado e versão
 
 Blob com mágico "CPHS" e inteiro de esquema no início, e migradores encadeados (v0 = XML do APVTS por `copyXmlToBinary`); IDs de parâmetro estáveis (strings de `PARAMS.md`), nunca índices (base 16 §4). Imagem e amostra do usuário salvas como **float32 comprimido (gzip)**, a fonte inteira, para recarregar bit-exato (AC-F2); sem carga do usuário, só a marca "padrão" (`rosto64` e a amostra de teste embutidas) — ADR-023, formato em `src/plugin/Estado.h`. Limites: imagem fonte ≤ 4096² (FUNDIÇÃO), amostra ≤ 2^17 amostras (AMOSTRA_MAX). **[pendente]** limite prático de tamanho de estado por host.
+
+`[medido]` (05-08, ADR-031): a imagem carregada pela UI chega à FUNDIÇÃO **já reduzida** a C × R (C ≤ 1024, R ∈ {64, 96, 128} ou R' das colunas demais), e é essa a "fonte" salva; a amostra, até 2^17 amostras na fs do arquivo (sem reamostrar). O bloco `ui` ("CPUI" v3) guarda também os nomes dos arquivos carregados (≤ 256 caracteres; só para mostrar) e o índice do **preset de fábrica** atual; v1 e v2 continuam legíveis. Presets = programas do `AudioProcessor` (7, `src/plugin/Presets.cpp`): aplicar leva cada parâmetro (menos `saida.bypass`) ao valor do preset ou ao padrão de PARAMS por `setValueNotifyingHost` na message thread e volta às fontes padrão; não há esquema novo do CPHS.
 
 ## 7. Formatos e licença
 

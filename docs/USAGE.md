@@ -1,6 +1,6 @@
 # CIPHRA — Uso (rascunho de manual, v0.3)
 
-> **Estado (2026-12-25):** o plugin (VST3, Standalone; AU no macOS) já toca a cadeia inteira, com os 42 parâmetros automatizáveis, MIDI out, sidechain, tempo da tinta e estado salvo com a sessão (planos 05-01 a 05-05). A janela é o editor próprio (plano 05-06, `docs/img/editor.png`), nos temas Fósforo (padrão) e Caderno. A LUPA (ao vivo e sobre arquivo) e a Exportar revelação vieram no 05-07; a carga de imagem ou amostra por arrastar fica para o 05-08 (ADR-030), e até lá o plugin usa a imagem `rosto64` e a amostra de teste embutidas. A versão final deste manual é da fase 06. IDs e faixas dos parâmetros em [`PARAMS.md`](PARAMS.md).
+> **Estado (2026-12-26):** o plugin (VST3, Standalone; AU no macOS) já toca a cadeia inteira, com os 42 parâmetros automatizáveis, MIDI out, sidechain, tempo da tinta e estado salvo com a sessão (planos 05-01 a 05-05). A janela é o editor próprio (plano 05-06, `docs/img/editor.png`), nos temas Fósforo (padrão) e Caderno. A LUPA (ao vivo e sobre arquivo) e a Exportar revelação vieram no 05-07; a carga de imagem e de amostra (arrastar ou Escolher arquivo…) e os presets de fábrica vieram no 05-08 (ADR-031). Sem carga, o plugin usa a imagem `rosto64` e a amostra de teste embutidas. A versão final deste manual é da fase 06. IDs e faixas dos parâmetros em [`PARAMS.md`](PARAMS.md).
 
 ## Em uma frase
 Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quique vira um golpe. O som dos golpes carrega uma imagem que só aparece num espectrograma com janela de 16384 pontos.
@@ -17,7 +17,7 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
    - Colunas claras são piso alto e quique vivo; escuras, piso baixo e golpe morto (`queda.mesa_amp`, `queda.mesa_beta`).
    - **Deriva** dá o empurrão lateral; **Zonas** dividem a largura para escolher variações.
    - O mesmo conjunto de semente e imagem dá sempre o mesmo rolo.
-6. **TINTA:** carregue a imagem (até 128 linhas × 1024 colunas, tons de cinza; carga pela UI no 05-08, hoje a imagem padrão). O padrão é **Substituição**, a partir de 3000 Hz, a 2 colunas/s: uma imagem de 64 colunas leva 32 s.
+6. **TINTA:** carregue a imagem (PNG ou JPG; vira tons de cinza com 64, 96 ou 128 fileiras e até 1024 colunas, ver "Carregar imagem"). O padrão é **Substituição**, a partir de 3000 Hz, a 2 colunas/s: uma imagem de 64 colunas leva 32 s.
 7. **Onde a imagem fica no tempo:** veja "Tempo da tinta" abaixo.
 8. **LUPA:** com N = 1024 vê-se o rolo; com N = 16384 (a CHAVE) e **↕ Enquadrar** aparece a imagem. Veja "A LUPA" abaixo; `docs/img/revelacao_lupa.png` mostra a sequência.
 
@@ -56,7 +56,7 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **Estado:** a sessão guarda todos os parâmetros, a imagem e a amostra do usuário sem perda (float32 comprimido, ADR-023). Recarregar dá a mesma saída, amostra por amostra.
 
 ## A janela (plano 05-06)
-- **Cabeçalho:** indicador da CHAVE (N1 e δ; tracejado com ⚠ quando a combinação é inviável), ganho de Saída, MIDI out, CPU (proporção do tempo do bloco; ⚠ acima de 70 %), Bypass e o menu (tema Fósforo/Caderno, Sobre). Preset fica para o 05-08.
+- **Cabeçalho:** indicador da CHAVE (N1 e δ; tracejado com ⚠ quando a combinação é inviável), ganho de Saída, MIDI out, CPU (proporção do tempo do bloco; ⚠ acima de 70 %), Bypass, o seletor de **preset** de fábrica (ver "Presets") e o menu (tema Fósforo/Caderno, Sobre).
 - **QUEDA, GOLPE, TINTA:** os controles principais; **Avançado ▸** abre os outros parâmetros da seção (os 42 ficam a um clique). Na superfície Caos aparecem Deriva, Relevo da mesa e Mesa → restituição.
 - **ROLO:** a trajetória do corpo no rolo atual, os golpes e a linha do tempo na grade; os quatro quadrados mostram quantos rolos estão soando. Com o transporte parado, o último rolo fica esmaecido sob o aviso.
 - **Medidores** (embaixo da LUPA): Legibilidade (ρ com a CHAVE), Ocultação (ρ no comum) e Margem (p5 em dB e % de quadros perturbados; ⚠ se houver algum). Mostram "—" com o motivo: "medindo" nos primeiros 8 s e depois de trocar a CHAVE, "sem coluna da imagem" fora da imagem, "só a 48 kHz" para a Margem.
@@ -78,6 +78,37 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **Exportar revelação…** (menu ☰): grava a vista atual como PNG de 8 bits em tons de cinza, um pixel por bin e quadro, com N, fs, Contraste, normalização, a CHAVE e os ρ₁/ρ₂ do trecho nos metadados (chunks tEXt; leia com `exiftool` ou `pngcheck -t`).
 - **Abrir arquivo na LUPA…** (menu ☰) ou **soltar** um WAV/FLAC sobre a LUPA: mostra o arquivo inteiro (até 64 s) na vista, com a Legibilidade calculada nele. A leitura roda em segundo plano; **◂ ao vivo** volta.
 - **Só 48 kHz:** a CHAVE vale a 48 kHz, então arquivos em outra taxa são recusados com "A CHAVE vale a 48 kHz: reamostre o arquivo" (ADR-030). WAV e FLAC de 16 ou 24 bits inteiros ou float32; estéreo vira a média dos canais.
+
+## Carregar imagem (TINTA; plano 05-08, ADR-031)
+- **Arraste** um PNG ou JPG para a zona da imagem no painel TINTA, ou use **Escolher arquivo…**. Durante o arraste a zona mostra "Solte para escrever" com o nome e o tamanho.
+- A imagem vira tons de cinza pela luminância Rec. 709 (Y = 0,2126 R + 0,7152 G + 0,0722 B, sobre os valores do arquivo; transparência = preto). A fileira de baixo da imagem vai para a frequência mais grave.
+- **Recorte:** escolha 64, 96 ou 128 fileiras; as colunas seguem a proporção (C = largura × fileiras ÷ altura, até 1024). O quadro mostra as colunas, a banda (f₀–f_{R−1}) e a duração (C ÷ colunas/s). **Escrever** troca a imagem e põe `tinta.linhas` nas fileiras escolhidas; **Cancelar** (ou Esc) não muda nada.
+- **Imagem grande demais** (lado maior que 2048 px): **Reduzir para 128 × C** ou Cancelar.
+- **Colunas demais** (com 64 fileiras passaria de 1024 colunas, ex.: panoramas): **Recortar em 1024 colunas** (o começo da imagem), **Usar R fileiras** (menos fileiras, se ainda couberem 16 ou mais) ou Cancelar.
+- Arquivo que não abre: o motivo aparece na zona, e a imagem atual continua.
+- A imagem carregada (já reduzida) e o nome do arquivo são salvos com a sessão; o arquivo original não é mais lido.
+
+## Carregar amostra (GOLPE; plano 05-08, ADR-031)
+- **Arraste** um WAV, AIFF ou FLAC para a zona da amostra no painel GOLPE, ou use **Escolher…**. Estéreo vira a média dos canais; qualquer taxa de amostragem serve (a amostra toca na altura original; conferido a 44,1 e 96 kHz).
+- **Até 2,73 s** (2¹⁷ amostras na taxa do arquivo; 2,97 s a 44,1 kHz). Mais longa: **Usar os X s iniciais** ou Cancelar.
+- **Energia na banda da TINTA:** a linha sob a zona diz quanto da energia da amostra cai na banda da imagem (f_lo − δ/2 a f_{R−1} + δ/2). Abaixo de 2 % aparece o aviso "imagem fraca": a TINTA só escreve onde o portador tem energia. **Manter** carrega assim mesmo (o ⚠ fica na linha até trocar); **Trocar amostra** abre outro arquivo. O valor é recalculado quando a CHAVE ou as fileiras mudam.
+- A amostra e o nome são salvos com a sessão.
+
+## Presets (plano 05-08, ADR-031)
+- O seletor no cabeçalho (e a lista de programas do host) tem 7 presets de fábrica. Um preset leva os parâmetros que não lista ao padrão (o Bypass fica como está) e volta à imagem e à amostra padrão. Para guardar o seu ajuste, salve a sessão ou use os presets do próprio host: não há arquivo de preset do CIPHRA.
+- Pico e ρ medidos em 10 s de render (uma nota a cada 0,5 s, vel 127, portador GOLPE interno, imagem `rosto64`), Medidor na janela dos últimos 8 s (`tests/test_plugin_presets.cpp`, que grava `out/docs/presets.md`). ρ₁ = Legibilidade (com a CHAVE), ρ₂ = Ocultação (N comum). `[medido]`
+
+| Preset | O que muda | Pico (dBFS) | ρ₁ | ρ₂ |
+|---|---|---|---|---|
+| Padrão | tudo no padrão (Substituição) | −3,6 | 0,84 | 0,51 |
+| Positivo legível | Positivo, 1 coluna/s | −4,0 | 0,44 | 0,65 |
+| Entalhe | Entalhe | −3,9 | −0,55 | −0,31 |
+| Véu baixo | Positivo, VÉU −24 dB | −3,9 | 0,04 | 0,10 |
+| Pincel | Positivo, PINCEL 0,7 | −3,9 | 0,37 | 0,57 |
+| Caos na mesa | Caos, Relevo da mesa 0,3, Mesa → restituição 0,5 | −3,8 | 0,75 | 0,35 |
+| Rolo invertido | Inverter, quantização 0,7, grade 1/16 | −6,2 | 0,85 | 0,53 |
+
+- Leitura: no Entalhe a imagem sai em negativo (ρ < 0 contra a imagem positiva). No Positivo a imagem também aparece sem a CHAVE (ρ₂ alto); a ocultação é da Substituição. Com o VÉU a −24 dB a escrita fica abaixo do portador e quase não se lê nesta janela `[medido]`.
 
 ## CIPHRA-Q (só MIDI)
 O CIPHRA-Q é o QUEDA sem som: o rolo físico vira notas MIDI para tocar qualquer bateria ou sampler.

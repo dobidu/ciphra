@@ -3,11 +3,16 @@
 // Grava: editor_*.png (editor E1 do CIPHRA, plano 05-06: Fósforo e Caderno tocando, Caos, transporte parado,
 // CHAVE inviável), revelacao_lupa_{1..5}_fosforo.png e revelacao_lupa_5_caderno.png (plano 05-07: a sequência E2
 // da LUPA ao vivo, 1024 → 4096 → 16384 → Enquadrar (−24 dB) → Normalizar (−18 dB)), revelacao_32s.f32 (32 s, Substituição padrão, uma nota por segundo, sem host)
-// e tempo_26s.f32 (host a 120 BPM em 4/4, tinta.inicio = 3, tinta.loop, c = 5). Os .f32 são mono (canal L), 48 kHz;
+// e tempo_26s.f32 (host a 120 BPM em 4/4, tinta.inicio = 3, tinta.loop, c = 5). Plano 05-08 (E4, Cargas.dc.html):
+// cargas_tinta_{arraste,recorte,grande,colunas,erro,escrita}_<tema>.png e cargas_golpe_{aviso,longa,normal}_<tema>.png. Os .f32 são mono (canal L), 48 kHz;
 // tools/docs/figuras.py faz os espectrogramas.
 #include "CIPHRAProcessor.h"
 #include "Parametros.h"
+#include "cargas/CargaImagem.h"
 #include "ui/EditorCIPHRA.h"
+
+#include <cmath>
+#include <numbers>
 
 #include <chrono>
 #include <cstdio>
@@ -216,6 +221,123 @@ bool capturaE2(const juce::File& dir, ciphra::plugin::estadoui::Tema tema, bool 
     p.releaseResources();
     return ok;
 }
+// Imagem sintética W × H em luminância (rosto estilizado: elipse clara, olhos e boca escuros, fundo em gradiente).
+std::shared_ptr<ciphra::cargas::ImagemLida> imagemSintetica(int W, int H, const char* nome)
+{
+    auto l = std::make_shared<ciphra::cargas::ImagemLida>();
+    l->ok = true;
+    l->nome = nome;
+    l->W = W;
+    l->H = H;
+    l->lum.resize(static_cast<std::size_t>(W) * static_cast<std::size_t>(H));
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x)
+        {
+            const double u = (x - 0.5 * W) / (0.3 * H), v = (y - 0.5 * H) / (0.4 * H);
+            double a = 0.15 + 0.1 * x / W;
+            if (u * u + v * v < 1.0)
+                a = 0.8;
+            const auto olho = [&](double cx) { return std::hypot(u - cx, v + 0.25) < 0.15; };
+            if (olho(-0.4) || olho(0.4) || (std::abs(v - 0.45) < 0.06 && std::abs(u) < 0.4))
+                a = 0.1;
+            l->lum[static_cast<std::size_t>(y) * static_cast<std::size_t>(W) + static_cast<std::size_t>(x)] = static_cast<float>(a);
+        }
+    return l;
+}
+
+juce::File wavTemporario(double fHz, double segundos, const char* nome)
+{
+    auto f = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile(nome);
+    f.deleteFile();
+    std::unique_ptr<juce::OutputStream> out = std::make_unique<juce::FileOutputStream>(f);
+    juce::WavAudioFormat wav;
+    auto w = wav.createWriterFor(out, juce::AudioFormatWriterOptions{}.withSampleRate(FS).withNumChannels(1).withBitsPerSample(24));
+    if (w == nullptr)
+        return {};
+    std::vector<float> x(static_cast<std::size_t>(segundos * FS));
+    for (std::size_t i = 0; i < x.size(); ++i)
+        x[i] = 0.5f * static_cast<float>(std::exp(-3.0 * i / FS) * std::sin(2.0 * std::numbers::pi * fHz * i / FS));
+    const float* ch[1] = {x.data()};
+    w->writeFromFloatArrays(ch, 1, static_cast<int>(x.size()));
+    return f;
+}
+
+// E4 (Cargas.dc.html / CargasB.dc.html): os estados de F4 (TINTA) e F5 (GOLPE), um PNG do painel por estado.
+bool capturaE4(const juce::File& dir, ciphra::plugin::estadoui::Tema tema)
+{
+    CIPHRAProcessor p;
+    p.definirTema(tema);
+    p.setRateAndBufferSizeDetails(FS, BLOCO);
+    p.prepareToPlay(FS, BLOCO);
+    if (!esperarFundicao(p))
+        return false;
+    bool ok = true;
+    const std::string sufixo = tema == ciphra::plugin::estadoui::Tema::Fosforo ? "_fosforo.png" : "_caderno.png";
+    {
+        std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+        auto& e = dynamic_cast<ciphra::plugin::ui::EditorCIPHRA&>(*ed);
+        tocarComEditor(p, e, 2.0, nullptr);
+        auto& t = e.tinta();
+        auto& g = e.golpe();
+        const auto foto = [&](juce::Component& c, const std::string& nome) {
+            ok = ok && gravarPng(c.createComponentSnapshot(c.getLocalBounds(), true, 1.0f), dir.getChildFile(nome + sufixo));
+        };
+        // F4: arraste (lido), recorte, grande demais, colunas demais, erro, escrita.
+        const auto png = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("retrato.png");
+        {
+            juce::Image img(juce::Image::RGB, 640, 480, true);
+            const auto l = imagemSintetica(640, 480, "retrato.png");
+            for (int y = 0; y < 480; ++y)
+                for (int x = 0; x < 640; ++x)
+                    img.setPixelAt(x, y, juce::Colour::greyLevel(l->lum[static_cast<std::size_t>(y * 640 + x)]));
+            png.deleteFile();
+            juce::FileOutputStream o(png);
+            ok = ok && juce::PNGImageFormat().writeImageToStream(img, o);
+        }
+        t.fileDragEnter(juce::StringArray(png.getFullPathName()), 0, 0);
+        t.esperarCarga(5000);
+        foto(t, "cargas_tinta_arraste");
+        t.fileDragExit({});
+        t.abrirImagem(imagemSintetica(640, 480, "retrato.png"));
+        foto(t, "cargas_tinta_recorte");
+        t.botaoCarga(0);
+        t.abrirImagem(imagemSintetica(4000, 3000, "foto_camera.jpg"));
+        foto(t, "cargas_tinta_grande");
+        t.botaoCarga(1);
+        t.abrirImagem(imagemSintetica(8000, 400, "panorama.jpg"));
+        foto(t, "cargas_tinta_colunas");
+        t.botaoCarga(2);
+        auto ruim = juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("quebrada.png");
+        ruim.replaceWithText("lixo");
+        t.abrirImagem(ruim);
+        t.esperarCarga(5000);
+        foto(t, "cargas_tinta_erro");
+        t.abrirImagem(imagemSintetica(640, 480, "retrato.png"));
+        t.botaoCarga(1); // Escrever
+        t.esperarCarga(5000);
+        tocarComEditor(p, e, 1.0, nullptr);
+        foto(t, "cargas_tinta_escrita");
+        // F5: portador fraco (aviso), longa demais, normal com a energia.
+        const auto grave = wavTemporario(180.0, 0.8, "bumbo_grave.wav");
+        g.abrirAmostra(grave);
+        g.esperarCarga(5000);
+        foto(g, "cargas_golpe_aviso");
+        g.botaoCarga(0); // Manter
+        const auto longa = wavTemporario(3300.0, 4.0, "prato_longo.wav");
+        g.abrirAmostra(longa);
+        g.esperarCarga(5000);
+        foto(g, "cargas_golpe_longa");
+        g.botaoCarga(0); // Usar os 2,73 s iniciais
+        tocarComEditor(p, e, 1.0, nullptr);
+        g.atualizar();
+        g.esperarCarga(5000);
+        foto(g, "cargas_golpe_normal");
+        for (auto f : {png, ruim, grave, longa})
+            f.deleteFile();
+    }
+    p.releaseResources();
+    return ok;
+}
 } // namespace
 
 int main(int argc, char** argv)
@@ -244,6 +366,8 @@ int main(int argc, char** argv)
             return 1;
         if (!capturaE2(dir, Tema::Fosforo, false) || !capturaE2(dir, Tema::Caderno, true))
             return 4;
+        if (!capturaE4(dir, Tema::Fosforo) || !capturaE4(dir, Tema::Caderno))
+            return 5;
     }
     {
         CIPHRAProcessor p;

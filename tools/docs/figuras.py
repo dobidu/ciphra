@@ -81,6 +81,27 @@ def lupa(entrada, saida):
     tira.save(os.path.join(saida, "revelacao_lupa.png"), optimize=True)
 
 
+def cargas(entrada, saida):
+    # Plano 05-08: estados E4 (capturas.cpp) nos dois temas e uma tira F4 + F5 em Fósforo para o README.
+    tinta = ["arraste", "recorte", "grande", "colunas", "erro", "escrita"]
+    golpe = ["aviso", "longa", "normal"]
+    for tema in ("fosforo", "caderno"):
+        for nome in [f"cargas_tinta_{k}" for k in tinta] + [f"cargas_golpe_{k}" for k in golpe]:
+            Image.open(os.path.join(entrada, f"{nome}_{tema}.png")).convert("RGB").save(
+                os.path.join(saida, f"{nome}_{tema}.png"), optimize=True)
+    quadros = [Image.open(os.path.join(saida, f"cargas_tinta_{k}_fosforo.png")) for k in ("recorte", "grande", "colunas")]
+    quadros += [Image.open(os.path.join(saida, f"cargas_golpe_{k}_fosforo.png")) for k in ("aviso", "normal")]
+    gap = 8
+    w = sum(q.width for q in quadros) + gap * (len(quadros) - 1)
+    h = max(q.height for q in quadros)
+    tira = Image.new("RGB", (w, h), (12, 14, 13))
+    x = 0
+    for q in quadros:
+        tira.paste(q, (x, 0))
+        x += q.width + gap
+    tira.save(os.path.join(saida, "cargas.png"), optimize=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--entrada", default="out/docs")
@@ -89,6 +110,7 @@ def main():
     os.makedirs(a.saida, exist_ok=True)
     editor(a.entrada, a.saida)
     lupa(a.entrada, a.saida)
+    cargas(a.entrada, a.saida)
 
     x = np.fromfile(os.path.join(a.entrada, "revelacao_32s.f32"), dtype="<f4").astype(np.float64)
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.6), dpi=110)
@@ -108,7 +130,7 @@ def main():
     fig.tight_layout()
     fig.savefig(os.path.join(a.saida, "tempo.png"))
     plt.close(fig)
-    print("docs/img: editor*.png, revelacao_lupa*.png, revelacao.png, tempo.png")
+    print("docs/img: editor*.png, revelacao_lupa*.png, cargas*.png, revelacao.png, tempo.png")
 
 
 if __name__ == "__main__":

@@ -581,8 +581,10 @@ void PainelGolpe::mostrarCarga()
         c.titulo = u8("Longa demais");
         c.alerta = true;
         c.linha = lida_->nome + u8(" · ") + comVirgula(lida_->duracaoArquivo(), 1) + " s";
-        c.texto = u8("O GOLPE aceita até ") + comVirgula(lim, 2) + u8(" s (2^17 amostras a ") + textoFs(lida_->fs) + ").";
+        // Painel do GOLPE é baixo: texto de uma linha e botões lado a lado (plano 05-08, capturas E4).
+        c.texto = u8("Máximo ") + comVirgula(lim, 2) + u8(" s (2^17 amostras a ") + textoFs(lida_->fs) + ").";
         c.botoes = {u8("Usar os ") + comVirgula(lim, 2) + u8(" s iniciais"), u8("Cancelar")};
+        c.botoesLadoALado = true;
         c.cancelar = 1;
         sob_.mostrar(c);
         break;
@@ -2161,10 +2163,9 @@ void PainelLupa::atualizarMedidores()
 // ---- TINTA ----
 
 PainelTinta::PainelTinta(FonteEditor& f)
-    : Secao("TINTA"), f_(f), avancado_(u8("Avançado ▸")), escrita_(f.apvts(), id::tintaModo, "Escrita", 2, 4),
+    : Secao("TINTA"), f_(f), avancado_(u8("Avançado ▸")), escolher_(u8("Escolher arquivo…")), escrita_(f.apvts(), id::tintaModo, "Escrita", 2, 4),
       fLo_(f.apvts(), id::tintaFLo, "Linha mais grave", 44), colunas_(f.apvts(), id::tintaColunasPorS, "Colunas/s", 44),
-      pincel_(f.apvts(), id::tintaPincel, "PINCEL", 44), veu_(f.apvts(), id::tintaVeu, u8("VÉU"), 44),
-      escolher_(u8("Escolher arquivo…"))
+      pincel_(f.apvts(), id::tintaPincel, "PINCEL", 44), veu_(f.apvts(), id::tintaVeu, u8("VÉU"), 44)
 {
     avancado_.onClick = [this] {
         if (aoAvancado)
@@ -2425,7 +2426,8 @@ void PainelTinta::mostrarCarga()
     imagem_.realcar(carga_ == Carga::Arrastando);
     imagem_.alertar(carga_ == Carga::Erro);
     const auto dims = [this] {
-        return lida_ != nullptr ? lida_->nome + u8(" · ") + juce::String(lida_->W) + u8(" × ") + juce::String(lida_->H) + " px"
+        // Dimensões antes do nome: se não couber, corta o nome, não o tamanho.
+        return lida_ != nullptr ? juce::String(lida_->W) + u8(" × ") + juce::String(lida_->H) + u8(" px · ") + lida_->nome
                                 : arrasteNome_;
     };
     const double cps = std::max(1e-9, static_cast<double>(valor(f_.apvts(), id::tintaColunasPorS)));
@@ -2463,7 +2465,7 @@ void PainelTinta::mostrarCarga()
         c.pares = {{"Colunas", juce::String(C)},
                    {"Banda", juce::String(juce::roundToInt(ch.frequencia(0))) + u8("–") +
                                  juce::String(juce::roundToInt(ch.frequencia(rEscolhido_ - 1))) + " Hz"},
-                   {u8("Duração"), juce::String(C) + u8(" ÷ ") + textoCps(cps) + u8(" col/s = ") + comVirgula(d, d < 100.0 ? 1 : 0) + " s"}};
+                   {u8("Duração"), comVirgula(d, d < 100.0 ? 1 : 0) + u8(" s a ") + textoCps(cps) + " col/s"}};
         c.botoes = {u8("Cancelar"), u8("Escrever")};
         c.botoesLadoALado = true;
         c.cancelar = 0;

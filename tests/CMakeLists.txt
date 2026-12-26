@@ -102,6 +102,7 @@ if(CIPHRA_BUILD_PLUGIN AND CIPHRA_BUILD_TOOLS)
         test_plugin_ui.cpp
         test_plugin_lupa.cpp
         test_plugin_cargas.cpp
+        test_plugin_presets.cpp
     )
     # Os módulos JUCE entram PRIVATE no CIPHRA: o teste usa os mesmos include dirs e definições
     # (JucePlugin_*, JUCE_MODULE_AVAILABLE_*) do shared code; os objetos vêm da lib estática.

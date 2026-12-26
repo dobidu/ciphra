@@ -54,11 +54,17 @@ Planos 05-01 a 05-05. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ
 - **1 compasso = 4 PPQ (4/4):** `[pendente]` no QUEDA, como no núcleo. A âncora da tinta usa a fórmula do host (4·num/den).
 - **BPM variável dentro do trecho:** a posição da tinta usa o BPM do bloco (exata com BPM constante) `[pendente]`.
 
+## Cargas e presets (plano 05-08, ADR-031)
+- `cargas/CargaImagem`: leitura PNG/JPG (`ImageFileFormat::loadFrom`), luminância BT.709, `propor()` (recorte / grande demais > 2048 px / colunas demais > 1024 com 64 fileiras), redução por média de área (`fundicao::reamostrarImagem`).
+- `cargas/CargaAmostra`: WAV/AIFF/FLAC (`registerBasicFormats`), mono = média, corte em 2^17, espectro unilateral e energia na banda.
+- `cargas/TarefaFundo`: uma `juce::Thread` por painel; o último pedido vence, resultado sob mutex; nada passa pelo audio thread.
+- `FonteEditor::carregarImagemUsuario/carregarAmostraUsuario`: message thread → FUNDIÇÃO (área de preparo), `tinta.linhas` pelo APVTS.
+- `Presets`: 7 programas (`getNumPrograms`/`setCurrentProgram`); aplicar = `setValueNotifyingHost` em todos os parâmetros menos `saida.bypass` e volta às fontes padrão. Índice e nomes das cargas no bloco `ui` (CPUI v3).
+
 ## O que ainda não está aqui
 
 | Item | Onde |
 |---|---|
-| Cargas de imagem e amostra (F4/F5), presets | 05-08 (ADR-030) |
 | Redimensionar o editor | `[pendente]` (fora do 05-06) |
 
 **Medidor:** `AudioProcessor::editorBeingDeleted` não é virtual no JUCE 9.0.5 (`juce_AudioProcessor.h:1333`, conferido em 2026-12-25), então o desligamento fica no destrutor do editor. `[medido]` com o Medidor ligado, o `processBlock(512)` da Substituição custa o mesmo que desligado (≈ 110 µs médio nos dois, ruído de medida maior que a diferença; `test_plugin_medidor`).

@@ -12,8 +12,9 @@ namespace ciphra::plugin::presets
 namespace
 {
 // Valores em unidades de PARAMS. tinta.modo: 0 Desligada, 1 Positivo, 2 Entalhe, 3 Substituição; queda.modo: 0 Plana,
-// 1 Caos; queda.grade: índice em {1/8, 1/16, 1/32, 1/64, 1/8T, 1/16T, 1/32T}. `saida.ganho` de cada preset deixa o pico
-// de 10 s de render ≤ −1 dBFS (medido em test_plugin_presets.cpp, AC-F3).
+// 1 Caos; queda.grade: índice em {1/8, 1/16, 1/32, 1/64, 1/8T, 1/16T, 1/32T}. Todos com `saida.ganho` = 0 dB: o pico de
+// 10 s de render (nota a cada 0,5 s, vel 127) fica entre −6,2 e −3,6 dBFS `[medido]` (test_plugin_presets.cpp, AC-F3),
+// com margem maior que 1 dB sem ajuste.
 const std::array<Preset, 7> TABELA = {{
     {"Padrão", {}},
     {"Positivo legível", {{id::tintaModo, 1.0f}, {id::tintaColunasPorS, 1.0f}}},

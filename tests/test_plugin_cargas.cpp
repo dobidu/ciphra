@@ -261,7 +261,7 @@ TEST_CASE("05-08 AC-1: recorte → Escrever põe tinta.linhas e publica a ImageT
     CHECK(t.fileirasEscolhidas() == 64);
     CHECK(t.sobreposicao().conteudo().titulo == juce::String::fromUTF8("Recorte · 64 × 85"));
     CHECK(t.sobreposicao().conteudo().pares[0].second == "85");
-    CHECK(t.sobreposicao().conteudo().pares[2].second == juce::String::fromUTF8("85 ÷ 2 col/s = 42,5 s"));
+    CHECK(t.sobreposicao().conteudo().pares[2].second == juce::String::fromUTF8("42,5 s a 2 col/s"));
     t.escolherFileiras(96);
     CHECK(t.sobreposicao().conteudo().titulo == juce::String::fromUTF8("Recorte · 96 × 128"));
     t.botaoCarga(indiceBotao(t.sobreposicao(), "Cancelar"));

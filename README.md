@@ -41,10 +41,9 @@ O projeto funde os conceitos BUCEPHALUS (QUEDA) e EQUATION (TINTA). É um plugin
 - **Medidor ao vivo:** Legibilidade, Ocultação e Margem dos últimos 8 s, calculados numa thread própria enquanto a janela está aberta (ADR-028).
 - **Editor próprio** nos temas Fósforo e Caderno, com o ROLO ao vivo, teclado completo e leitor de tela; abrir a janela não muda o som nem o MIDI out (ADR-022, ADR-029).
 - **LUPA ao vivo:** espectrograma com N = 1024 a 32768, Enquadrar na banda da TINTA, Contraste, Normalizar por fileira e a Legibilidade "nesta lente"; também sobre um WAV/FLAC a 48 kHz, e **Exportar revelação** em PNG com os metadados (ADR-030).
+- **Cargas:** arraste um PNG/JPG para a TINTA (recorte em 64, 96 ou 128 fileiras, com saída proposta para imagem grande ou larga demais) e um WAV/AIFF/FLAC para o GOLPE (qualquer taxa, até 2,73 s, com a energia na banda da TINTA e aviso de portador fraco). **7 presets de fábrica** no cabeçalho e na lista de programas do host (ADR-031).
 
 **O que ainda não existe:**
-- A carga de imagem e de amostra pelo usuário (05-08): hoje valem a imagem `rosto64` e a amostra de teste embutidas.
-- Os presets (05-08).
 - Os validadores de formato (pluginval, auval, clap-validator) e o benchmark de pior caso (fase 06).
 - O CI do GitHub Actions está parado (`startup_failure` desde 2026-11-06, provavelmente cota da conta). Toda a evidência das fases 03 a 05 é local, no Linux, inclusive com ThreadSanitizer; não há evidência de macOS desde a fase 02.
 
