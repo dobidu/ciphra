@@ -1,7 +1,7 @@
-# CIPHRA — Vocabulário congelado (v1.1)
+# CIPHRA — Vocabulário congelado (v1.2)
 
 **Escopo.** Termos do domínio do plugin CIPHRA. Este arquivo é o ato inaugural do projeto: código, parâmetros, testes, commits e documentos usam **exatamente** estes nomes. Mudança só por ADR em `docs/DECISIONS.md` com versão nova deste arquivo.
-**Data.** 2026-11-04 (v1.0); 2026-11-30 (v1.1, ADR-020: Margem de mascaramento). **Estado.** Congelado.
+**Data.** 2026-11-04 (v1.0); 2026-11-30 (v1.1, ADR-020: Margem de mascaramento); 2026-12-25 (v1.2, ADR-022 e ADR-029: termos de UI). **Estado.** Congelado.
 
 | Termo | Definição operacional | Símbolo / ID no código | Não confundir com |
 |---|---|---|---|
@@ -35,3 +35,11 @@
 | **Margem de mascaramento** | Quanto (dB) a tinta fica abaixo do limiar de mascaramento do portador, por banda e por quadro, estimado por modelo psicoacústico; positivo = abaixo do limiar. Estimativa, não prova de inaudibilidade (ADR-020). | `margem_mascaramento` | Ocultação (ρ₂, é visual); inaudibilidade (medida por escuta, AC-E1) |
 | **LUPA** | Espectrograma da UI com N selecionável e normalização por fileira — a "revelação". | `ui::Lupa` | analisador de espectro comum |
 | **GRAVURA** | Modo offline (CLI primeiro) que otimiza o sinal por L-BFGS para maximizar ρ₁ e minimizar ρ₂. | `ciphra-gravura` | — |
+| **Enquadrar** | Ação da LUPA que ajusta a vista à banda da imagem (f_lo − δ a f_hi + δ) e à duração da imagem. Estado de UI (ADR-022). | `ui::Lupa::enquadrar` | zoom livre |
+| **Normalizar por fileira** | Opção da LUPA que normaliza cada fileira da revelação pelo seu máximo, para ler a imagem independente da energia do portador. Estado de UI. | `ui::Lupa` (`normalizar`) | normalização de áudio (ganho) |
+| **Exportar revelação** | Grava em PNG a revelação que a LUPA mostra (N, vista e normalização atuais). | menu do editor | exportar áudio |
+| **Avançado** | Painel do editor com os parâmetros que não estão na tela principal, por seção (QUEDA, GOLPE, TINTA, Saída). | `ui::Avancado` | "modo expert" com outros parâmetros |
+| **Gatilho** | O que solta o corpo: uma nota MIDI (Nota) ou o transporte do host (Transporte). Nome de UI de `queda.gatilho`. | `queda.gatilho` | trigger de amostra (a voz do GOLPE) |
+| **Relevo da mesa** | Nome de UI da amplitude do perfil da MESA no Caos: quanto a imagem levanta o chão. | `queda.mesa_amp` | Relevo da tinta (não existe) |
+| **Mesa → restituição** | Nome de UI do quanto a altura da MESA no ponto do impacto muda a restituição no Caos. | `queda.mesa_beta` | Restituição (`queda.restituicao`) |
+| **Contraste** | Piso em dB da vista da LUPA: o que fica abaixo dele aparece escuro. Estado de UI (ADR-022). | `ui::Lupa` (`contraste_db`) | Piso de intervalo (`queda.dt_min`) |

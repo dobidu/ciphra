@@ -88,6 +88,9 @@ public:
                  std::chrono::milliseconds periodoPolling = std::chrono::milliseconds{5});
     // Para a thread (idempotente). Pedidos pendentes são abandonados.
     void parar();
+    // Opcional (plano 05-06): o mesmo Molde é publicado também aqui, para a UI desenhar a trajetória (ROLO).
+    // Leitor único = a message thread (RT-24). Chamar com a FUNDIÇÃO parada, antes de iniciar.
+    void ligarMoldesUi(comum::TriploBuffer<queda::Molde>* moldesUi) noexcept { moldesUi_ = moldesUi; }
 
     // ---- audio thread (ou qualquer thread única produtora de pedidos) ----
     // FIFO com política Coalescer (SPEC §5: "coalescer, só o último pedido vale"): se cheia, o pedido fica
@@ -119,6 +122,7 @@ private:
     comum::TriploBuffer<queda::Molde>* moldes_ = nullptr;
     comum::TriploBuffer<tinta::ImageTable>* imagens_ = nullptr;
     comum::TriploBuffer<tinta::ImageTable>* imagensMedidor_ = nullptr;
+    comum::TriploBuffer<queda::Molde>* moldesUi_ = nullptr;
     comum::TriploBuffer<golpe::Amostra>* amostras_ = nullptr;
     std::chrono::milliseconds periodo_{5};
 

@@ -221,6 +221,11 @@ void Fundicao::construirMolde()
             return;
         }
     }
+    if (moldesUi_ != nullptr)
+    {
+        moldesUi_->escrita() = m; // cópia trivial nesta thread, antes de publicar (plano 05-06)
+        moldesUi_->publicar();
+    }
     moldes_->publicar();
     nConstruidos_.fetch_add(1, std::memory_order_relaxed);
 }

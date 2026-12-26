@@ -9,10 +9,12 @@
 #include "comum/Exato.h"
 #include "plugin_teste.h"
 #include "queda/Plano.h"
+#include "ui/EditorQ.h"
 
 #include <catch2/catch_approx.hpp>
 
 #include <functional>
+#include <map>
 #include <set>
 #include <tuple>
 #include <vector>
@@ -243,4 +245,111 @@ TEST_CASE("AC-1 (05-04, RT-20) no CIPHRA-Q: bypass libera os note-offs pendentes
     midi.clear();
     q->processBlockBypassed(buf, midi);
     CHECK(q->noteOffsPendentes() == 0);
+}
+
+// ---- Plano 05-06: editor E6 (Q.dc.html) ----
+
+namespace
+{
+void varrerIds(juce::Component& c, std::map<juce::String, int>& ids)
+{
+    if (c.getComponentID().isNotEmpty())
+        ++ids[c.getComponentID()];
+    for (auto* f : c.getChildren())
+        varrerIds(*f, ids);
+}
+} // namespace
+
+TEST_CASE("05-06 AC-6: E6 tem 600 × 360, um controle por parâmetro do Q (21) e nenhum de TINTA/GOLPE", "[q][ui]")
+{
+    auto q = novoQ(512);
+    std::unique_ptr<juce::AudioProcessorEditor> ed(q->createEditor());
+    auto* e = dynamic_cast<plugin::ui::EditorQ*>(ed.get());
+    REQUIRE(e != nullptr);
+    CHECK(e->getWidth() == 600);
+    CHECK(e->getHeight() == 360);
+    CHECK(q->alimento().ligado());
+    std::map<juce::String, int> semAvancado;
+    varrerIds(*e, semAvancado);
+    for (const auto& [id, n] : semAvancado)
+    {
+        INFO(id);
+        CHECK_FALSE(id.startsWith("golpe."));
+        CHECK_FALSE(id.startsWith("tinta."));
+    }
+    e->abrirAvancado("queda.");
+    std::map<juce::String, int> ids;
+    varrerIds(*e, ids);
+    const auto& params = q->getParameters();
+    REQUIRE(params.size() == 21);
+    for (auto* p : params)
+    {
+        auto* r = dynamic_cast<juce::RangedAudioParameter*>(p);
+        REQUIRE(r != nullptr);
+        INFO(r->getParameterID());
+        CHECK(ids[r->getParameterID()] == 1);
+    }
+    CHECK(ids.size() == 21);
+    // Só tinta.linhas (MESA, ADR-027) aparece, e só no Avançado.
+    CHECK(ids.count("tinta.linhas") == 1);
+    CHECK(semAvancado.count("tinta.linhas") == 0);
+    // Os dois temas valem no Q (estado ui no CPHS).
+    e->definirTema(plugin::estadoui::Tema::Caderno);
+    juce::MemoryBlock blob;
+    q->getStateInformation(blob);
+    auto q2 = novoQ(512);
+    q2->setStateInformation(blob.getData(), static_cast<int>(blob.getSize()));
+    CHECK(q2->tema() == plugin::estadoui::Tema::Caderno);
+    ed.reset();
+    CHECK_FALSE(q->alimento().ligado());
+}
+
+TEST_CASE("05-06 AC-3 no Q: com o editor aberto, MIDI out bit a bit e 0 alocação; ROLO recebe golpes", "[q][ui]")
+{
+    const auto rodar = [](CIPHRAQProcessor& q, plugin::ui::EditorQ* e, std::uint64_t& aloc) {
+        std::vector<EventoMidi> saida;
+        juce::AudioBuffer<float> buf(2, 512);
+        juce::MidiBuffer midi;
+        aloc = 0;
+        std::int64_t base = 0;
+        for (int b = 0; b < 400; ++b)
+        {
+            midi.clear();
+            if (b % 150 == 0)
+            {
+                const juce::uint8 on[3] = {0x90, 40, 100};
+                midi.addEvent(on, 3, 0);
+            }
+            {
+                teste::ScopedThreadRt rt;
+                const auto a0 = teste::alocacoesRt();
+                q.processBlock(buf, midi);
+                aloc += teste::alocacoesRt() - a0;
+            }
+            for (const auto m : midi)
+            {
+                const auto msg = m.getMessage();
+                if (msg.isNoteOnOrOff())
+                    saida.emplace_back(base + m.samplePosition, msg.isNoteOn() ? 1 : 0, msg.getNoteNumber(), msg.getVelocity());
+            }
+            base += 512;
+            if (e != nullptr && b % 3 == 0)
+                e->tique();
+        }
+        return saida;
+    };
+    auto ref = novoQ(512);
+    std::uint64_t alocRef = 0;
+    const auto sRef = rodar(*ref, nullptr, alocRef);
+    auto q = novoQ(512);
+    std::unique_ptr<juce::AudioProcessorEditor> ed(q->createEditor());
+    auto* e = dynamic_cast<plugin::ui::EditorQ*>(ed.get());
+    std::uint64_t aloc = 0;
+    const auto s = rodar(*q, e, aloc);
+    CHECK(aloc == 0);
+    CHECK(alocRef == 0);
+    CHECK_FALSE(sRef.empty());
+    CHECK(s == sRef);
+    e->tique();
+    CHECK(e->rolo().golpesRecebidos() > 0);
 }

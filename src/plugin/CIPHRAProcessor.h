@@ -2,6 +2,8 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include "AlimentoUi.h"
+#include "FonteEditor.h"
 #include "Fundicao.h"
 #include "Medidor.h"
 #include "Ponte.h"
@@ -24,7 +26,7 @@
 // FUNDIÇÃO, APVTS de PARAMS e estado versionado. Detalhes em src/plugin/README-Plugin.md.
 // Assinaturas conferidas em JUCE 9.0.5,
 // modules/juce_audio_processors_headless/processors/juce_AudioProcessor.h (FONTES F12).
-class CIPHRAProcessor final : public juce::AudioProcessor
+class CIPHRAProcessor final : public juce::AudioProcessor, public ciphra::plugin::FonteEditor
 {
 public:
     CIPHRAProcessor();
@@ -38,7 +40,7 @@ public:
     using juce::AudioProcessor::processBlock;
     using juce::AudioProcessor::processBlockBypassed;
 
-    juce::AudioProcessorEditor* createEditor() override; // editor genérico até o 05-04 (ADR-022)
+    juce::AudioProcessorEditor* createEditor() override; // editor próprio E1 (plano 05-06, src/plugin/ui/)
     bool hasEditor() const override { return true; }
 
     const juce::String getName() const override { return JucePlugin_Name; }
@@ -67,11 +69,27 @@ public:
     // ---- Medidor ao vivo (ADR-028, AC-L3; plano 05-05) ----
     // Liga com o editor (createEditor) e desliga quando ele é destruído; também por API (testes, 05-06).
     // Qualquer thread. Contagem: dois editores abertos mantêm o Medidor ligado até o último fechar.
-    void ligarMedidor(bool sim) noexcept;
+    void ligarMedidor(bool sim) noexcept override;
     const ciphra::medidor::Medidor& medidor() const noexcept { return *medidor_; }
     // Só testes (parar a thread para encher a FIFO de propósito).
     ciphra::medidor::Medidor& medidorParaTeste() noexcept { return *medidor_; }
-    ciphra::medidor::Numeros numerosMedidor() const noexcept { return medidor_->numeros(); }
+    ciphra::medidor::Numeros numerosMedidor() const noexcept override { return medidor_->numeros(); }
+
+    // ---- Editor (FonteEditor, plano 05-06): message thread ----
+    juce::AudioProcessorValueTreeState& apvts() noexcept override { return apvts_; }
+    ciphra::plugin::AlimentoUi& alimento() noexcept override { return alimentoUi_; }
+    ciphra::plugin::estadoui::Tema tema() const noexcept override { return tema_.load(std::memory_order_relaxed); }
+    void definirTema(ciphra::plugin::estadoui::Tema t) noexcept override { tema_.store(t, std::memory_order_relaxed); }
+    juce::Point<int> tamanhoImagem() const override;
+    std::vector<float> perfilImagem(int colunas) const override;
+    juce::Image miniaturaImagem(int lado) const override;
+    bool imagemDoUsuario() const override;
+    double taxaAmostragem() const noexcept override { return alimentoUi_.fs(); }
+    bool temMedidor() const noexcept override { return true; }
+    std::int64_t amostrasMedidor() const noexcept override { return medidor_->amostrasProduzidas(); }
+    bool temAmostra() const noexcept override { return true; }
+    double duracaoAmostra() const override;
+    double fsAmostra() const override;
 
     // ---- Diagnóstico (qualquer thread) ----
     ciphra::fundicao::Contadores contadoresFundicao() const noexcept;
@@ -137,6 +155,10 @@ private:
     std::unique_ptr<ciphra::comum::TriploBuffer<ciphra::tinta::ImageTable>> imagensMedidor_;
     std::unique_ptr<ciphra::medidor::Medidor> medidor_;
     std::atomic<int> leitoresMedidor_{0};
+    // Editor (plano 05-06): golpes, Molde da UI, carga e transporte; tema (estado de UI, ADR-022).
+    ciphra::plugin::AlimentoUi alimentoUi_;
+    std::int64_t amostrasTotal_ = 0; // audio thread: amostras desde o prepare (instante absoluto dos golpes)
+    std::atomic<ciphra::plugin::estadoui::Tema> tema_{ciphra::plugin::estadoui::Tema::Fosforo};
     std::atomic<bool> preparado_{false}; // RT-18: escrito em prepare/release, lido no processBlock
 
     // Áreas de trabalho do audio thread (alocadas em prepareToPlay).

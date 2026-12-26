@@ -59,8 +59,10 @@ struct EventoGolpe
     std::uint8_t nota = 0;       // nota do gatilho (Nota) ou NOTA_TRANSPORTE
     std::uint8_t velocity = 1;   // SPEC §3.5 item 8 (velocidadeMidi)
     std::uint8_t zona = 0;
+    std::uint8_t indice = 0;     // posição do golpe na agenda do rolo (0 = primeiro; K_MAX = 256 cabe em 8 bits)
     float v = 0.0f;              // energia normalizada, para a voz interna (fase 03)
     float x = 0.5f;
+    std::uint8_t rolo = 0;       // slot do rolo (0..ROLOS_MAX−1): a UI agrupa os golpes por rolo (plano 05-06)
 };
 
 // Destino dos eventos; `dados` pode ser nulo (AC-RT2). Capacidade efetiva = min(capacidade, B).

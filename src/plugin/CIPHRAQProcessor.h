@@ -2,6 +2,8 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include "AlimentoUi.h"
+#include "FonteEditor.h"
 #include "Fundicao.h"
 #include "Ponte.h"
 #include "SaidaMidi.h"
@@ -20,7 +22,7 @@
 // CIPHRA-Q (ADR-003, ADR-027; plano 05-04): MIDI FX que roda só o QUEDA (Agendador + FUNDIÇÃO para o molde e a MESA)
 // e emite os golpes como MIDI, para samplers externos. Sem áudio. 21 parâmetros (QUEDA, saida.midi, saida.bypass,
 // tinta.linhas). Mesma ponte, mesma SaidaMidi e mesmo formato de estado do CIPHRA. Detalhes em README-Plugin.md.
-class CIPHRAQProcessor final : public juce::AudioProcessor
+class CIPHRAQProcessor final : public juce::AudioProcessor, public ciphra::plugin::FonteEditor
 {
 public:
     CIPHRAQProcessor();
@@ -34,7 +36,7 @@ public:
     using juce::AudioProcessor::processBlock;
     using juce::AudioProcessor::processBlockBypassed;
 
-    juce::AudioProcessorEditor* createEditor() override; // editor genérico até o 05-06 (quadro E6)
+    juce::AudioProcessorEditor* createEditor() override; // editor próprio E6 (plano 05-06, src/plugin/ui/)
     bool hasEditor() const override { return true; }
 
     const juce::String getName() const override { return JucePlugin_Name; }
@@ -63,6 +65,17 @@ public:
     int noteOffsPendentes() const noexcept { return saidaMidi_.pendentes(); }
     const juce::String& ultimoErroEstado() const noexcept { return ultimoErroEstado_; }
 
+    // ---- Editor (FonteEditor, plano 05-06): message thread ----
+    juce::AudioProcessorValueTreeState& apvts() noexcept override { return apvts_; }
+    ciphra::plugin::AlimentoUi& alimento() noexcept override { return alimentoUi_; }
+    ciphra::plugin::estadoui::Tema tema() const noexcept override { return tema_.load(std::memory_order_relaxed); }
+    void definirTema(ciphra::plugin::estadoui::Tema t) noexcept override { tema_.store(t, std::memory_order_relaxed); }
+    juce::Point<int> tamanhoImagem() const override;
+    std::vector<float> perfilImagem(int colunas) const override;
+    juce::Image miniaturaImagem(int lado) const override;
+    bool imagemDoUsuario() const override;
+    double taxaAmostragem() const noexcept override { return alimentoUi_.fs(); }
+
     static constexpr int NOTAS_MAX = 128;
     static constexpr int ORCAMENTO_GOLPES = ciphra::plugin::SaidaMidi::CAPACIDADE;
 
@@ -83,6 +96,9 @@ private:
     std::array<ciphra::queda::EventoNota, NOTAS_MAX> notas_{};
     ciphra::plugin::SaidaMidi saidaMidi_;
     std::atomic<std::uint64_t> notasDescartadas_{0};
+    ciphra::plugin::AlimentoUi alimentoUi_; // golpes, Molde da UI, carga e transporte (plano 05-06)
+    std::int64_t amostrasTotal_ = 0;        // audio thread
+    std::atomic<ciphra::plugin::estadoui::Tema> tema_{ciphra::plugin::estadoui::Tema::Fosforo};
 
     mutable std::mutex mutexFontes_;
     std::vector<float> imagem_;

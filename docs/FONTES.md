@@ -101,6 +101,22 @@ Pesquisa por subagente (só leitura) e leitura nesta sessão das páginas citada
 - **PQevalAudio** (P. Kabal, MATLAB), https://www.mmsp.ece.mcgill.ca/Documents/Software/ — **sem licença** no pacote nem na página: só leitura.
 - **AQUA-Tk** (porte Python do peaqb), https://github.com/Ashvala/AQUA-Tk, GPL-3.0, marcado "in development": não usado. **peaqb** (SourceForge), GPLv2 pela listagem `[não verificado]`: não usado. Não há pacote PEAQ no PyPI (peaq, pypeaq, peaqpy, pyPEAQ inexistentes em 2026-11-30).
 
+## UI e fontes (plano 05-06), verificado em 2026-12-25
+- **Fontes embutidas** (ADR-029), todas do repositório google/fonts, commit `ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9`, arquivos sem modificação, em `resources/fontes/` com o OFL.txt de cada família. Licença lida no OFL.txt baixado: **SIL Open Font License 1.1** nas cinco. Condições relevantes (OFL 1.1): 1, não vender a fonte sozinha; 2, aviso de copyright e licença acompanham cada cópia (OFL.txt no repositório e no "Sobre"); 3, Reserved Font Name só em versões modificadas (não há modificação); 5, a fonte continua sob a OFL dentro de outro software (o plugin segue GPLv3).
+  - Archivo Narrow (`ofl/archivonarrow/ArchivoNarrow[wght].ttf`, variável, eixo wght) — Copyright 2019 The Archivo Project Authors.
+  - JetBrains Mono (`ofl/jetbrainsmono/JetBrainsMono[wght].ttf`, variável) — Copyright 2020 The JetBrains Mono Project Authors.
+  - Caveat (`ofl/caveat/Caveat[wght].ttf`, variável) — Copyright 2014 The Caveat Project Authors.
+  - IBM Plex Sans Condensed (`ofl/ibmplexsanscondensed/`, Regular, Medium, SemiBold, estáticas) e IBM Plex Mono (`ofl/ibmplexmono/`, Regular, Medium) — Copyright © 2017 IBM Corp., Reserved Font Name "Plex".
+- **JUCE 9.0.5, APIs da UI** (headers em `build/_deps/juce-src/modules`, lidos nesta sessão):
+  - `Typeface::createSystemTypefaceFor(const void*, size_t)` (juce_Typeface.h); `FontOptions::withTypeface`, `withPointHeight` (em-square em px lógicos = font-size do CSS; `Font::setPointHeight`, juce_Font.h), `withVariableSetting(FontVariableSetting{"wght", v})` (juce_FontOptions.h, juce_FontFeatures.h).
+  - `Slider::keyPressed` (juce_Slider.cpp): só setas, pelo intervalo; sem Page/Home/End. `SliderCiphra` acrescenta Page ±10 passos e Home/End (E7).
+  - `AudioProcessorValueTreeState::{Slider,Button,ComboBox}Attachment`, `ParameterAttachment` (juce_ParameterAttachments.h); `AccessibilityHandler`, `AccessibilityTextValueInterface` (juce_AccessibilityHandler.h).
+  - Ordem de foco: `FocusTraverser`/`KeyboardFocusTraverser` ordenam por `setExplicitFocusOrder` antes da posição (testes do próprio juce_FocusTraverser.cpp).
+  - `Button::triggerClick` é assíncrono (`postCommandMessage`): os testes chamam `onClick`.
+  - `AudioProcessLoadMeasurer` (juce_AudioProcessLoadMeasurer.cpp) usa `SpinLock` com try-lock no callback e lock no `reset`: **não usado**; a carga do bloco é uma EMA própria em atômicos com `Time::getHighResolutionTicks` (`AlimentoUi`).
+  - Caches estáticos de fontes e texto (`StoredMemoryFonts`, `GlyphCacheRegistry`) são tocados no desligamento do JUCE: o cache de typefaces da UI é um singleton `DeletedAtShutdown`; nos testes, `plugin_teste.h` os faz nascer antes do inicializador estático.
+- **Canvas** da UI (fonte das medidas e cores): `docs/ui/canvas/Main.dc.html`, `Q.dc.html`, `Componentes.dc.html`, `Notas.dc.html` (somente leitura).
+
 ## Pendentes de leitura (não citar como fato até ler)
 - M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.

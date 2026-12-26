@@ -46,8 +46,8 @@ Os arquivos `.dc.html` só renderizam dentro do canvas. No repositório eles val
 | Pendência | Tipo |
 |---|---|
 | ✓ Direção: **B (Fósforo) padrão, A (Caderno) como tema** | ADR-022 (2026-12-01) |
-| Termos de UI fora de `VOCABULARIO.md`: Enquadrar, Normalizar por fileira, Exportar revelação, Avançado, Gatilho, Relevo da mesa, Mesa → restituição, Contraste | ADR + VOCABULARIO v1.2 no plano da UI (05-06) |
+| ✓ Termos de UI fora de `VOCABULARIO.md`: Enquadrar, Normalizar por fileira, Exportar revelação, Avançado, Gatilho, Relevo da mesa, Mesa → restituição, Contraste | ADR-029; VOCABULARIO v1.2 (2026-12-25) |
 | ✓ **Conflito "Piso":** na LUPA vira **Contraste**; "Piso" fica só para o Piso de intervalo | ADR-022; entra na VOCABULARIO v1.2 no plano da UI (05-06) |
 | ✓ Vista da LUPA (N, Enquadrar, Contraste, Normalizar) e tema são **estado de UI**, fora do APVTS | ADR-022 |
-| Licenças das fontes (todas declaradas SIL OFL no briefing) | `[pendente]`: verificar e registrar em `FONTES.md` |
+| ✓ Licenças das fontes: SIL OFL 1.1 nas cinco, conferidas nos OFL.txt | ADR-029; `FONTES.md` (UI e fontes, 2026-12-25) |
 | O nome no briefing ("CIFRA") diverge do nome no canvas ("CIPHRA") | depende do ADR-002 |

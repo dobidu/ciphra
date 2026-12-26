@@ -2,7 +2,9 @@
 
 #include "CiphraDados.h"
 #include "Estado.h"
+#include "EstadoUi.h"
 #include "Parametros.h"
+#include "ui/EditorCIPHRA.h"
 
 #include <algorithm>
 #include <cmath>
@@ -112,6 +114,42 @@ bool CIPHRAProcessor::carregarAmostra(const float* x, int n, double fs)
     return fundicao_->carregarAmostra(x, n, fs);
 }
 
+juce::Point<int> CIPHRAProcessor::tamanhoImagem() const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return {fonteImagem_.W, fonteImagem_.H};
+}
+
+juce::Image CIPHRAProcessor::miniaturaImagem(int lado) const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return plugin::miniaturaDe(fonteImagem_.lum, fonteImagem_.W, fonteImagem_.H, lado);
+}
+
+bool CIPHRAProcessor::imagemDoUsuario() const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return fonteImagem_.usuario;
+}
+
+std::vector<float> CIPHRAProcessor::perfilImagem(int colunas) const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return plugin::perfilColunas(fonteImagem_.lum, fonteImagem_.W, fonteImagem_.H, colunas);
+}
+
+double CIPHRAProcessor::duracaoAmostra() const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return fonteAmostra_.fs > 0.0 ? static_cast<double>(fonteAmostra_.x.size()) / fonteAmostra_.fs : 0.0;
+}
+
+double CIPHRAProcessor::fsAmostra() const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return fonteAmostra_.fs;
+}
+
 fundicao::Contadores CIPHRAProcessor::contadoresFundicao() const noexcept
 {
     return fundicao_->contadores();
@@ -155,6 +193,9 @@ void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSample
 
     medidor_->prepare(sampleRate, maxBlock);
     medidor_->iniciar(imagensMedidor_.get());
+    alimentoUi_.prepare(sampleRate);
+    amostrasTotal_ = 0;
+    fundicao_->ligarMoldesUi(&alimentoUi_.moldes()); // o mesmo Molde para a trajetória do ROLO (plano 05-06)
     fundicao_->iniciar(moldes_.get(), imagens_.get(), amostras_.get(), imagensMedidor_.get());
     {
         const std::lock_guard<std::mutex> trava(mutexFontes_);
@@ -240,6 +281,7 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
         return;
     }
 
+    const std::int64_t t0Ui = alimentoUi_.inicioBloco(); // 0 sem editor: nada medido (plano 05-06)
     queda::Transporte t;
     double bpm = plugin::BPM_SEM_HOST;
     preencherTransporte(t, bpm);
@@ -281,6 +323,7 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     // ---- QUEDA → GOLPE ----
     queda::SaidaEventos saidaEventos{eventos_.data(), ORCAMENTO_GOLPES, 0};
     agendador_->process(t, nNotas > 0 ? notas_.data() : nullptr, nNotas, n, &saidaEventos);
+    alimentoUi_.golpes(eventos_.data(), saidaEventos.n, amostrasTotal_); // sem editor: retorna sem copiar
     float* mono = mono_.data();
     std::fill_n(mono, n, 0.0f);
     // Voz desligada: o pool segue sem golpes novos (caudas e troca de Amostra continuam), e a saída é zerada.
@@ -373,6 +416,9 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
 
     // ---- MIDI out (R3a, note-off pendente): SaidaMidi, comum ao CIPHRA-Q (plano 05-04) ----
     saidaMidi_.escrever(midi, eventos_.data(), saidaEventos.n, n, s.midiOut);
+
+    alimentoUi_.fimBloco(t0Ui, n, agendador_->rolosAtivos(), ponte_.ultimoLs(), t.disponivel, t.tocando);
+    amostrasTotal_ += n;
 }
 
 void CIPHRAProcessor::processBlockBypassed(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
@@ -383,7 +429,10 @@ void CIPHRAProcessor::processBlockBypassed(juce::AudioBuffer<float>& buffer, juc
     saidaMidi_.liberarPendentes(midi);
     // Medidor: o trecho em bypass não entra na janela (só conta as amostras: a lacuna reinicia a janela).
     if (preparado_.load(std::memory_order_acquire))
+    {
         medidor_->empurrar(nullptr, nullptr, buffer.getNumSamples(), 0.0, 0.0, false, 16384);
+        amostrasTotal_ += buffer.getNumSamples();
+    }
 }
 
 juce::AudioProcessorParameter* CIPHRAProcessor::getBypassParameter() const
@@ -397,28 +446,11 @@ void CIPHRAProcessor::ligarMedidor(bool sim) noexcept
     medidor_->ligar(antes + (sim ? 1 : -1) > 0);
 }
 
-namespace
-{
-// Editor genérico até o 05-06 (ADR-022) que liga o Medidor enquanto existe (ADR-028: só calcula com leitor).
-// AudioProcessor::editorBeingDeleted não é virtual no JUCE 9.0.5 (juce_AudioProcessor.h:1333, conferido em
-// 2026-12-25): o desligamento fica no destrutor do editor.
-class EditorComMedidor final : public juce::GenericAudioProcessorEditor
-{
-public:
-    explicit EditorComMedidor(CIPHRAProcessor& p) : juce::GenericAudioProcessorEditor(p), proc_(p)
-    {
-        proc_.ligarMedidor(true);
-    }
-    ~EditorComMedidor() override { proc_.ligarMedidor(false); }
-
-private:
-    CIPHRAProcessor& proc_;
-};
-} // namespace
-
 juce::AudioProcessorEditor* CIPHRAProcessor::createEditor()
 {
-    return new EditorComMedidor(*this);
+    // O editor liga o Medidor e a alimentação da UI no construtor e desliga no destrutor (ADR-028; plano 05-06):
+    // AudioProcessor::editorBeingDeleted não é virtual no JUCE 9.0.5 (juce_AudioProcessor.h:1333, 2026-12-25).
+    return new ciphra::plugin::ui::EditorCIPHRA(*this, *this);
 }
 
 // ---- CIPHRAProcessor: estado (message thread; nunca o audio thread, SPEC §5) ----
@@ -428,6 +460,7 @@ void CIPHRAProcessor::getStateInformation(juce::MemoryBlock& destino)
     namespace e = ciphra::plugin::estado;
     e::Conteudo c;
     c.parametros = apvts_.copyState();
+    c.ui = plugin::estadoui::escrever(tema()); // bloco reservado pela ADR-023 (ADR-022: estado de UI)
     {
         const std::lock_guard<std::mutex> trava(mutexFontes_);
         if (fonteImagem_.usuario)
@@ -451,6 +484,7 @@ void CIPHRAProcessor::setStateInformation(const void* dados, int tamanho)
     ultimoErroEstado_.clear();
     // Parâmetros: o APVTS publica nos atômicos; a ponte aplica no próximo bloco (RT-06/07/13/14/16).
     apvts_.replaceState(c->parametros);
+    definirTema(plugin::estadoui::ler(c->ui)); // bloco vazio (estado antigo) → Fósforo; o editor aberto acompanha
     // Imagem e amostra: do usuário ou o padrão (D2); vão para a FUNDIÇÃO (não RT), que publica por triplo buffer.
     const std::lock_guard<std::mutex> trava(mutexFontes_);
     if (c->imagem)

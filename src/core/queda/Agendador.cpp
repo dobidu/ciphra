@@ -250,6 +250,8 @@ void Agendador::emitir(std::int64_t de, std::int64_t ate, int capacidade, SaidaE
             e.zona = r.ag.zona[k];
             e.v = r.ag.v[k];
             e.x = r.ag.x[k];
+            e.indice = static_cast<std::uint8_t>(k); // k < K_MAX = 256
+            e.rolo = static_cast<std::uint8_t>(melhor);
             ++emitidos_;
         }
         else

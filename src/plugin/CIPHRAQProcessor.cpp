@@ -2,7 +2,9 @@
 
 #include "CiphraDados.h"
 #include "Estado.h"
+#include "EstadoUi.h"
 #include "Parametros.h"
+#include "ui/EditorQ.h"
 
 #include <algorithm>
 #include <cstring>
@@ -49,6 +51,30 @@ bool CIPHRAQProcessor::carregarImagem(const float* lum, int W, int H)
     return fundicao_->carregarImagem(lum, W, H);
 }
 
+juce::Point<int> CIPHRAQProcessor::tamanhoImagem() const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return {imgW_, imgH_};
+}
+
+juce::Image CIPHRAQProcessor::miniaturaImagem(int lado) const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return plugin::miniaturaDe(imagem_, imgW_, imgH_, lado);
+}
+
+bool CIPHRAQProcessor::imagemDoUsuario() const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return imagemDoUsuario_;
+}
+
+std::vector<float> CIPHRAQProcessor::perfilImagem(int colunas) const
+{
+    const std::lock_guard<std::mutex> trava(mutexFontes_);
+    return plugin::perfilColunas(imagem_, imgW_, imgH_, colunas);
+}
+
 void CIPHRAQProcessor::prepareToPlay(double sampleRate, int maximumExpectedSamplesPerBlock)
 {
     preparado_.store(false, std::memory_order_release);
@@ -64,6 +90,9 @@ void CIPHRAQProcessor::prepareToPlay(double sampleRate, int maximumExpectedSampl
     agendador_->prepare(sampleRate, maxBlock, ORCAMENTO_GOLPES);
     agendador_->ligarMoldes(moldes_.get()); // RT-06
     saidaMidi_.reset();
+    alimentoUi_.prepare(sampleRate);
+    amostrasTotal_ = 0;
+    fundicao_->ligarMoldesUi(&alimentoUi_.moldes()); // trajetória do ROLO (plano 05-06)
     fundicao_->iniciar(moldes_.get(), imagens_.get(), amostras_.get());
     {
         const std::lock_guard<std::mutex> trava(mutexFontes_);
@@ -93,6 +122,7 @@ void CIPHRAQProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     if (n <= 0 || !preparado_.load(std::memory_order_acquire))
         return; // MIDI in segue intacto
 
+    const std::int64_t t0Ui = alimentoUi_.inicioBloco(); // 0 sem editor (plano 05-06)
     // Transporte (SPEC §3.5): PositionInfo uma vez por bloco.
     queda::Transporte t;
     double bpm = plugin::BPM_SEM_HOST;
@@ -144,13 +174,18 @@ void CIPHRAQProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::Midi
     }
     queda::SaidaEventos saidaEventos{eventos_.data(), ORCAMENTO_GOLPES, 0};
     agendador_->process(t, nNotas > 0 ? notas_.data() : nullptr, nNotas, n, &saidaEventos);
+    alimentoUi_.golpes(eventos_.data(), saidaEventos.n, amostrasTotal_);
     saidaMidi_.escrever(midi, eventos_.data(), saidaEventos.n, n, s.midiOut);
+    alimentoUi_.fimBloco(t0Ui, n, agendador_->rolosAtivos(), ponte_.ultimoLs(), t.disponivel, t.tocando);
+    amostrasTotal_ += n;
 }
 
 void CIPHRAQProcessor::processBlockBypassed(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi)
 {
     buffer.clear();
     saidaMidi_.liberarPendentes(midi); // RT-20
+    if (preparado_.load(std::memory_order_acquire))
+        amostrasTotal_ += buffer.getNumSamples();
 }
 
 juce::AudioProcessorParameter* CIPHRAQProcessor::getBypassParameter() const
@@ -160,7 +195,7 @@ juce::AudioProcessorParameter* CIPHRAQProcessor::getBypassParameter() const
 
 juce::AudioProcessorEditor* CIPHRAQProcessor::createEditor()
 {
-    return new juce::GenericAudioProcessorEditor(*this);
+    return new ciphra::plugin::ui::EditorQ(*this, *this);
 }
 
 void CIPHRAQProcessor::getStateInformation(juce::MemoryBlock& destino)
@@ -168,6 +203,7 @@ void CIPHRAQProcessor::getStateInformation(juce::MemoryBlock& destino)
     namespace e = plugin::estado;
     e::Conteudo c;
     c.parametros = apvts_.copyState();
+    c.ui = plugin::estadoui::escrever(tema());
     {
         const std::lock_guard<std::mutex> trava(mutexFontes_);
         if (imagemDoUsuario_)
@@ -184,6 +220,7 @@ void CIPHRAQProcessor::setStateInformation(const void* dados, int tamanho)
         return;
     ultimoErroEstado_.clear();
     apvts_.replaceState(c->parametros); // parâmetros que o Q não tem são ignorados
+    definirTema(plugin::estadoui::ler(c->ui));
     const std::lock_guard<std::mutex> trava(mutexFontes_);
     if (c->imagem)
     {

@@ -28,6 +28,10 @@ target_sources(CIPHRA PRIVATE
     Ponte.cpp
     Estado.cpp
     SaidaMidi.cpp
+    ui/Tema.cpp
+    ui/Componentes.cpp
+    ui/Paineis.cpp
+    ui/Editores.cpp
 )
 
 # Imagem e amostra padrão (plano 05-01, D2): rosto64 procedural (ADR-013) e a amostra de teste do GOLPE.
@@ -38,9 +42,26 @@ juce_add_binary_data(CiphraDados
         ${PROJECT_SOURCE_DIR}/tests/golden/rosto64.f32
         ${PROJECT_SOURCE_DIR}/tests/golden/golpe_amostra_48k.f32
 )
+# Fontes da UI (plano 05-06, ADR-029): arquivos do google/fonts sem modificação, SIL OFL 1.1 (FONTES).
+set(CIPHRA_FONTES_DIR ${PROJECT_SOURCE_DIR}/resources/fontes)
+juce_add_binary_data(CiphraFontes
+    NAMESPACE CiphraFontes
+    HEADER_NAME CiphraFontes.h
+    SOURCES
+        "${CIPHRA_FONTES_DIR}/archivo-narrow/ArchivoNarrow[wght].ttf"
+        "${CIPHRA_FONTES_DIR}/jetbrains-mono/JetBrainsMono[wght].ttf"
+        "${CIPHRA_FONTES_DIR}/caveat/Caveat[wght].ttf"
+        ${CIPHRA_FONTES_DIR}/ibm-plex-sans-condensed/IBMPlexSansCondensed-Regular.ttf
+        ${CIPHRA_FONTES_DIR}/ibm-plex-sans-condensed/IBMPlexSansCondensed-Medium.ttf
+        ${CIPHRA_FONTES_DIR}/ibm-plex-sans-condensed/IBMPlexSansCondensed-SemiBold.ttf
+        ${CIPHRA_FONTES_DIR}/ibm-plex-mono/IBMPlexMono-Regular.ttf
+        ${CIPHRA_FONTES_DIR}/ibm-plex-mono/IBMPlexMono-Medium.ttf
+)
 # O VST3 é objeto compartilhado: as libs estáticas do núcleo entram nele e precisam de PIC (não muda o FP).
 set_target_properties(CiphraDados ciphra_core ciphra_fundicao ciphra_medidor PROPERTIES POSITION_INDEPENDENT_CODE ON)
+set_target_properties(CiphraFontes PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+target_include_directories(CIPHRA PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/ui)
 target_compile_definitions(CIPHRA PUBLIC
     JUCE_WEB_BROWSER=0   # sem WebView na v1 (ciphra_ui_ux.md, restrições)
     JUCE_USE_CURL=0
@@ -54,6 +75,7 @@ target_link_libraries(CIPHRA
         ciphra_fundicao
         ciphra_medidor
         CiphraDados
+        CiphraFontes
         juce::juce_audio_utils
     PUBLIC
         juce::juce_recommended_config_flags
@@ -64,6 +86,7 @@ target_link_libraries(CIPHRA
 # -Wall -Wextra -Wpedantic só nos nossos arquivos; os módulos JUCE ficam com as flags recomendadas do JUCE.
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     set_source_files_properties(CIPHRAProcessor.cpp Parametros.cpp Ponte.cpp Estado.cpp SaidaMidi.cpp
+                                ui/Tema.cpp ui/Componentes.cpp ui/Paineis.cpp ui/Editores.cpp
                                 PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic")
 endif()
 
@@ -93,8 +116,13 @@ target_sources(CIPHRAQ PRIVATE
     Ponte.cpp
     Estado.cpp
     SaidaMidi.cpp
+    ui/Tema.cpp
+    ui/Componentes.cpp
+    ui/Paineis.cpp
+    ui/Editores.cpp
 )
 
+target_include_directories(CIPHRAQ PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/ui)
 target_compile_definitions(CIPHRAQ PUBLIC
     JUCE_WEB_BROWSER=0
     JUCE_USE_CURL=0
@@ -106,7 +134,9 @@ target_link_libraries(CIPHRAQ
     PRIVATE
         ciphra_core
         ciphra_fundicao
+        ciphra_medidor
         CiphraDados
+        CiphraFontes
         juce::juce_audio_utils
     PUBLIC
         juce::juce_recommended_config_flags

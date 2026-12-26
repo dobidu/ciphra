@@ -2,6 +2,8 @@
 // Utilidades dos testes do adaptador (plano 05-01).
 #include <juce_audio_processors/juce_audio_processors.h>
 
+#include "ui/Tema.h"
+
 #include <catch2/catch_test_macros.hpp>
 
 #include <chrono>
@@ -21,8 +23,18 @@ inline void iniciarJuce()
     struct Ancora : juce::DeletedAtShutdown
     {
     };
+    // Plano 05-06: o mesmo vale para os caches estáticos de fontes e de texto do JUCE (StoredMemoryFonts em
+    // juce_Typeface.cpp, GlyphCacheRegistry em juce_GraphicsContext.cpp), que nascem no primeiro paint de um
+    // editor e são tocados pelo deleteAll(). Carregar uma fonte embutida e desenhar texto antes os faz nascer
+    // primeiro. Num host o inicializador não é estático e o problema não existe.
     static const bool ancorada = [] {
         Ancora a;
+        juce::Image img(juce::Image::ARGB, 16, 16, true);
+        juce::Graphics g(img);
+        g.setFont(ciphra::plugin::ui::fonte(ciphra::plugin::estadoui::Tema::Fosforo, ciphra::plugin::ui::Papel::Rotulo, 10.0f));
+        g.drawText("a", 0, 0, 16, 16, juce::Justification::centred, false);
+        g.drawFittedText("a", 0, 0, 16, 16, juce::Justification::centred, 1);
+        g.drawSingleLineText("a", 0, 10);
         return true;
     }();
     (void)ancorada;
