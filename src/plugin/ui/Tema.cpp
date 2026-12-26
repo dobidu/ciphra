@@ -1,3 +1,4 @@
+#include <cmath>
 #include "Tema.h"
 
 #include "CiphraFontes.h"
@@ -158,6 +159,10 @@ juce::Font fonte(estadoui::Tema t, Papel papel, float px, int peso)
 
 juce::String comVirgula(double v, int casas)
 {
+    // juce::String(double, n) só fixa as casas com n > 0 (juce_String.h, JUCE 9.0.5); com 0 escreve o número inteiro
+    // ("341.333…"). Corrigido no 05-07: 0 casas = arredondado ao inteiro.
+    if (casas <= 0)
+        return juce::String(static_cast<juce::int64>(std::llround(v)));
     return juce::String(v, casas).replaceCharacter('.', ',');
 }
 

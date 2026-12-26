@@ -7,6 +7,8 @@
 #include "queda/Agendador.h"
 #include "queda/Molde.h"
 
+#include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstdint>
 
@@ -27,11 +29,26 @@ struct GolpeUi
     std::uint8_t rolo = 0;      // slot do rolo (EventoGolpe::rolo)
 };
 
+// Pedaço do fluxo da LUPA (plano 05-07, SPEC §5 "Blocos para a LUPA"): média dos canais da saída final (depois do
+// ganho de saída e da guarda: a LUPA mostra o que se ouve) e o relógio da imagem (05-03, ADR-026).
+struct PedacoLupa
+{
+    static constexpr int N = 256;
+    std::array<float, N> x;  // sem inicializador: o produtor escreve as n primeiras (sem zerar 1 KB, cf. RT-27)
+    std::int64_t n0 = 0;     // amostra absoluta da 1.ª amostra (detecta lacunas)
+    double p0 = 0.0;         // posição da imagem (colunas) na 1.ª amostra
+    double dp = 0.0;         // avanço por amostra (c/fs)
+    int n = 0;               // amostras válidas
+    bool loop = false;       // tinta.loop
+};
+
 class AlimentoUi
 {
 public:
     // ≈ 21 s de golpes a 48 golpes/s; a UI drena a 30 Hz [recomendação].
     static constexpr std::size_t FIFO_N = 1024;
+    // LUPA: 512 pedaços de 256 = 2,7 s a 48 kHz; a LUPA drena a 60 Hz (docs/ui/README) [recomendação].
+    static constexpr std::size_t FIFO_LUPA_N = 512;
 
     AlimentoUi() { moldes_.prepare(queda::Molde{}); } // uma vez só: Molde tem tamanho fixo (sem re-prepare)
 
@@ -43,11 +60,13 @@ public:
         ligado_.store(antes + (sim ? 1 : -1) > 0, std::memory_order_release);
     }
     bool receber(GolpeUi& g) noexcept { return fifo_.consumir(g); }
+    bool receberLupa(PedacoLupa& p) noexcept { return lupa_.consumir(p); }
     comum::TriploBuffer<queda::Molde>& moldes() noexcept { return moldes_; }
 
     // ---- qualquer thread ----
     bool ligado() const noexcept { return ligado_.load(std::memory_order_acquire); }
     std::uint64_t descartados() const noexcept { return fifo_.descartes(); }
+    std::uint64_t descartadosLupa() const noexcept { return lupa_.descartes(); }
     float carga() const noexcept { return carga_.load(std::memory_order_relaxed); } // proporção 0..1 (EMA)
     int rolosAtivos() const noexcept { return rolosAtivos_.load(std::memory_order_relaxed); }
     double duracaoRoloAmostras() const noexcept { return amostrasRolo_.load(std::memory_order_relaxed); }
@@ -80,6 +99,25 @@ public:
         }
     }
 
+    // Saída final do bloco para a LUPA, em pedaços de 256 (cheia: descarta o novo e conta, base 20 C5). `base` =
+    // amostra absoluta da 1.ª amostra do bloco. Sem editor: retorna sem copiar.
+    void lupa(const float* x, int n, double p0, double dp, bool loop, std::int64_t base) noexcept
+    {
+        if (!ligado() || x == nullptr)
+            return;
+        for (int ini = 0; ini < n; ini += PedacoLupa::N)
+        {
+            PedacoLupa p;
+            p.n = std::min(PedacoLupa::N, n - ini);
+            std::copy_n(x + ini, p.n, p.x.data());
+            p.n0 = base + ini;
+            p.p0 = p0 + static_cast<double>(ini) * dp;
+            p.dp = dp;
+            p.loop = loop;
+            lupa_.enviar(p);
+        }
+    }
+
     // Fim do bloco. `t0` = valor de inicioBloco(); n amostras; Ls = duração do rolo em segundos (Ponte).
     void fimBloco(std::int64_t t0, int n, int rolosAtivos, double Ls, bool hostDisponivel, bool tocando) noexcept
     {
@@ -105,9 +143,11 @@ private:
     static_assert(std::atomic<double>::is_always_lock_free);
     static_assert(std::atomic<int>::is_always_lock_free);
     static_assert(std::is_trivially_copyable_v<GolpeUi>);
+    static_assert(std::is_trivially_copyable_v<PedacoLupa>);
 
     comum::FifoSpsc<GolpeUi, FIFO_N, comum::Politica::DescartarMaisNovo> fifo_;
     comum::TriploBuffer<queda::Molde> moldes_;
+    comum::FifoSpsc<PedacoLupa, FIFO_LUPA_N, comum::Politica::DescartarMaisNovo> lupa_;
     // Escritos pelo audio thread: linha de cache própria, longe do contador de editores (RT-29, 05-05).
     alignas(64) std::atomic<float> carga_{0.0f};
     std::atomic<int> rolosAtivos_{0};

@@ -5,6 +5,8 @@
 #include "AlimentoUi.h"
 #include "EstadoUi.h"
 #include "Medidor.h"
+#include "comum/TriploBuffer.h"
+#include "tinta/ImageTable.h"
 
 #include <cstdint>
 #include <vector>
@@ -44,6 +46,12 @@ public:
     virtual bool temAmostra() const noexcept { return false; }
     virtual double duracaoAmostra() const { return 0.0; }
     virtual double fsAmostra() const { return 48000.0; }
+
+    // LUPA (só o CIPHRA, plano 05-07). Vista salva no bloco ui (CPUI v2); ImageTable publicada pela FUNDIÇÃO para a
+    // LUPA (leitor único = message thread, RT-24), a mesma que a TINTA e o Medidor usam.
+    virtual estadoui::VistaLupa vistaLupa() const noexcept { return {}; }
+    virtual void definirVistaLupa(const estadoui::VistaLupa&) noexcept {}
+    virtual comum::TriploBuffer<tinta::ImageTable>* imagensUi() noexcept { return nullptr; }
 };
 
 // Miniatura lado × lado (vizinho mais próximo) de uma luminância W × H em [0, 1].

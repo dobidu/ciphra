@@ -110,6 +110,17 @@ Cabecalho::Cabecalho(FonteEditor& f, bool q)
     if (!q_)
     {
         addAndMakeVisible(chave_);
+        chave_.onClick = [this] {
+            if (chave_.estado() == IndicadorChave::Estado::Inviavel)
+            {
+                // Correção em um clique (EstadoInviavel): N1 = 16384, a CHAVE (ADR-008).
+                if (auto* p = f_.apvts().getParameter(id::tintaChaveN1))
+                    p->setValueNotifyingHost(p->convertTo0to1(1.0f)); // índice 1 = 16384 (Parametros.cpp)
+            }
+            else if (aoChave)
+                aoChave();
+            atualizar();
+        };
         saida_ = std::make_unique<Campo>(f.apvts(), id::saidaGanho);
         addAndMakeVisible(*saida_);
     }
@@ -191,8 +202,9 @@ void Cabecalho::atualizar()
         const auto c = chaveDe(f_.apvts());
         const double fs = f_.taxaAmostragem() > 0.0 ? f_.taxaAmostragem() : tinta::FS_REF;
         const bool ok = tinta::validar(c, fs) == tinta::ErroChave::Ok;
-        chave_.definir(ok ? IndicadorChave::Estado::Viavel : IndicadorChave::Estado::Inviavel, c.n1, c.delta(),
-                       tinta::N2_REF);
+        const bool ativa = ok && chaveAtiva && chaveAtiva();
+        chave_.definir(!ok ? IndicadorChave::Estado::Inviavel : (ativa ? IndicadorChave::Estado::Ativo : IndicadorChave::Estado::Viavel),
+                       c.n1, c.delta(), tinta::N2_REF);
         chave_.setEnabled(true);
     }
     repaint(rCpu_);
@@ -856,25 +868,234 @@ void PainelRolo::paint(juce::Graphics& g)
     }
 }
 
-// ---- LUPA ----
+// ---- LUPA (plano 05-07) ----
+
+namespace
+{
+// Leitor de tela da LUPA: papel de imagem, valor = leitura + chip + nesta lente (E7).
+class AcessoLupa final : public juce::AccessibilityHandler
+{
+public:
+    AcessoLupa(juce::Component& c, std::function<juce::String()> f)
+        : juce::AccessibilityHandler(c, juce::AccessibilityRole::image, juce::AccessibilityActions{},
+                                     Interfaces{std::make_unique<Valor>(std::move(f))})
+    {
+    }
+
+private:
+    class Valor final : public juce::AccessibilityTextValueInterface
+    {
+    public:
+        explicit Valor(std::function<juce::String()> f) : f_(std::move(f)) {}
+        bool isReadOnly() const override { return true; }
+        juce::String getCurrentValueAsString() const override { return f_(); }
+        void setValueAsString(const juce::String&) override {}
+
+    private:
+        std::function<juce::String()> f_;
+    };
+};
+
+// "21,3 ms", "341 ms", "0,68 s"; "46,9 Hz", "2,93 Hz" (3 algarismos, vírgula decimal: canvas Lupa, readouts).
+juce::String tresAlgarismos(double v)
+{
+    const int casas = v >= 100.0 ? 0 : (v >= 10.0 ? 1 : 2);
+    return comVirgula(v, casas);
+}
+
+juce::String textoHz(double f)
+{
+    if (f >= 1000.0)
+    {
+        const double k = f / 1000.0;
+        return comVirgula(k, std::abs(k - std::round(k)) < 1e-9 ? 0 : 1) + " k";
+    }
+    return juce::String(juce::roundToInt(f));
+}
+
+constexpr int LUPA_X = 46, LUPA_W = 404; // Main.dc.html / Lupa.dc.html: rótulos de 32 px + 4, gráfico de 404
+constexpr double LENTE_S = 8.0;          // "nesta lente": a mesma janela do Medidor (ADR-028)
+} // namespace
+
+EspectroLupa::EspectroLupa(PainelLupa& p) : p_(p)
+{
+    setTitle("LUPA");
+    setDescription(u8("Revelação: espectrograma da saída"));
+    setWantsKeyboardFocus(true);
+}
+
+void EspectroLupa::paint(juce::Graphics& g)
+{
+    const auto& t = temaDe(*this);
+    const auto& pa = t.p();
+    const auto r = getLocalBounds().toFloat();
+    g.setColour(pa.slide);
+    g.fillRect(r);
+    if (p_.raster_.isValid() && p_.rev_.quadros() > 0)
+        g.drawImage(p_.raster_, r.reduced(1.0f), juce::RectanglePlacement::stretchToFit);
+    else
+    {
+        g.setColour(pa.fundoLinha.withMultipliedAlpha(1.8f));
+        for (float y = r.getY(); y < r.getBottom(); y += 3.0f)
+            g.fillRect(r.getX(), y, r.getWidth(), 1.0f);
+        g.setColour(pa.ink2);
+        g.setFont(t.f(Papel::Rotulo, 11.0f, 400));
+        g.drawText(u8("aguardando áudio"), getLocalBounds(), juce::Justification::centred, false);
+    }
+    // Banda da TINTA: tracejado em --note e o rótulo "TINTA f_lo–f_hi Hz" (Lupa.dc.html).
+    const auto c = chaveDe(p_.f_.apvts());
+    const double fLo = c.frequencia(0), fHi = c.frequencia(c.linhas - 1);
+    const auto& v = p_.rev_.vista();
+    const double fMin = p_.rev_.kMin() * p_.rev_.fs() / p_.rev_.vista().n;
+    const double fMax = (p_.rev_.kMin() + p_.rev_.bins() - 1) * p_.rev_.fs() / v.n;
+    if (fMax > fMin && fHi >= fMin && fLo <= fMax)
+    {
+        const auto yDe = [&](double f) {
+            return static_cast<float>(r.getBottom() - 1.0 - (f - fMin) / (fMax - fMin) * (r.getHeight() - 2.0));
+        };
+        const float y0 = std::clamp(yDe(fHi), r.getY(), r.getBottom()), y1 = std::clamp(yDe(fLo), r.getY(), r.getBottom());
+        g.setColour(pa.note);
+        const float traco[] = {3.0f, 3.0f};
+        g.drawDashedLine({r.getX(), y0, r.getRight(), y0}, traco, 2, 1.0f);
+        g.drawDashedLine({r.getX(), y1, r.getRight(), y1}, traco, 2, 1.0f);
+        const auto txt = "TINTA " + juce::String(juce::roundToInt(fLo)) + u8("–") + juce::String(juce::roundToInt(fHi)) + " Hz";
+        const auto fonteTxt = t.f(Papel::Numero, 10.0f, 500);
+        const float w = juce::GlyphArrangement::getStringWidth(fonteTxt, txt) + 8.0f;
+        juce::Rectangle<float> caixa(r.getRight() - 4.0f - w, std::max(r.getY() + 1.0f, y0 - 15.0f), w, 13.0f);
+        g.setColour(pa.slide);
+        g.fillRect(caixa);
+        g.setColour(pa.note);
+        g.setFont(fonteTxt);
+        g.drawText(txt, caixa, juce::Justification::centred, false);
+    }
+    // Borda: acento com a LUPA em foco (CHAVE + Enquadrar), --line no resto (Lupa.dc.html, plotBorder).
+    g.setColour(p_.naChave() ? pa.acc : pa.line);
+    g.drawRect(r, 1.0f);
+    if (hasKeyboardFocus(false))
+        t.drawFocusOutline(g, r);
+}
+
+bool EspectroLupa::keyPressed(const juce::KeyPress& k)
+{
+    const int c = k.getKeyCode();
+    if (c == juce::KeyPress::leftKey)
+        p_.passoN(-1);
+    else if (c == juce::KeyPress::rightKey)
+        p_.passoN(+1);
+    else if (c == juce::KeyPress::upKey)
+        p_.definirContraste(p_.vista().contrasteDb + 6.0f);
+    else if (c == juce::KeyPress::downKey)
+        p_.definirContraste(p_.vista().contrasteDb - 6.0f);
+    else if (k.isKeyCode('E') || k.isKeyCode('e') || k.getTextCharacter() == 'e' || k.getTextCharacter() == 'E')
+        p_.definirEnquadrar(!p_.vista().enquadrar);
+    else if (k.isKeyCode('F') || k.isKeyCode('f') || k.getTextCharacter() == 'f' || k.getTextCharacter() == 'F')
+        p_.definirNormalizar(!p_.vista().normalizar);
+    else
+        return false;
+    return true;
+}
+
+void EspectroLupa::mouseWheelMove(const juce::MouseEvent&, const juce::MouseWheelDetails& w)
+{
+    // Roda percorre os N (docs/ui/README); um passo por "dente" (~0,25 em deltaY no JUCE).
+    rodaAcumulada_ += w.deltaY;
+    if (std::abs(rodaAcumulada_) >= 0.2f)
+    {
+        p_.passoN(rodaAcumulada_ > 0.0f ? +1 : -1);
+        rodaAcumulada_ = 0.0f;
+    }
+}
+
+std::unique_ptr<juce::AccessibilityHandler> EspectroLupa::createAccessibilityHandler()
+{
+    return std::make_unique<AcessoLupa>(*this, [this] {
+        return p_.textoLeitura() + ". " + p_.textoChip() + ". " + p_.textoLente();
+    });
+}
 
 PainelLupa::PainelLupa(FonteEditor& f) : Secao("LUPA"), f_(f)
 {
     pad_ = 10;
+    vista_ = f_.vistaLupa();
+    enquadrar_.setButtonText(u8("↕ Enquadrar"));
+    enquadrar_.setTitle("Enquadrar a TINTA");
+    enquadrar_.setClickingTogglesState(false);
+    enquadrar_.onClick = [this] { definirEnquadrar(!vista_.enquadrar); };
+    addAndMakeVisible(enquadrar_);
+    for (std::size_t i = 0; i < botoesN_.size(); ++i)
+    {
+        auto b = std::make_unique<juce::TextButton>();
+        b->setClickingTogglesState(false);
+        b->getProperties().set(PROP_SEGMENTO, i == 0 ? 1 : (i == botoesN_.size() - 1 ? 3 : 2));
+        b->getProperties().set(PROP_FONTE_NUM, true);
+        b->setWantsKeyboardFocus(true);
+        b->onClick = [this, i] { definirN(valoresN()[i]); };
+        addAndMakeVisible(*b);
+        botoesN_[i] = std::move(b);
+    }
+    addAndMakeVisible(espectro_);
+    contraste_.setSliderStyle(juce::Slider::LinearHorizontal);
+    contraste_.setTextBoxStyle(juce::Slider::NoTextBox, true, 0, 0);
+    contraste_.setRange(estadoui::CONTRASTE_MIN_DB, estadoui::CONTRASTE_MAX_DB, 1.0);
+    contraste_.setTitle("Contraste");
+    contraste_.setHelpText(u8("faixa −120 a −12 dB"));
+    contraste_.textFromValueFunction = [](double v) {
+        return (v < 0.0 ? u8("−") : juce::String()) + juce::String(juce::roundToInt(std::abs(v))) + " dB";
+    };
+    contraste_.onValueChange = [this] { definirContraste(static_cast<float>(contraste_.getValue())); };
+    addAndMakeVisible(contraste_);
+    normalizar_.setButtonText("Normalizar por fileira");
+    normalizar_.setTitle("Normalizar por fileira");
+    normalizar_.onClick = [this] { definirNormalizar(normalizar_.getToggleState()); };
+    addAndMakeVisible(normalizar_);
     addAndMakeVisible(leg_);
     addAndMakeVisible(ocu_);
     addAndMakeVisible(mar_);
+    // Ordem de Tab dentro da LUPA: Enquadrar, N, espectro, Contraste, Normalizar (E7).
+    enquadrar_.setExplicitFocusOrder(1);
+    for (std::size_t i = 0; i < botoesN_.size(); ++i)
+        botoesN_[i]->setExplicitFocusOrder(2 + static_cast<int>(i));
+    espectro_.setExplicitFocusOrder(6);
+    contraste_.setExplicitFocusOrder(7);
+    normalizar_.setExplicitFocusOrder(8);
+    // A FIFO pode ter pedaços de um editor anterior: a lacuna de n0 limpa a revelação no primeiro tique.
+    aplicarVista(false);
     atualizar();
+    startTimerHz(60);
+}
+
+PainelLupa::~PainelLupa()
+{
+    stopTimer();
 }
 
 void PainelLupa::resized()
 {
-    // Main.dc.html: medidores de 112 px a partir de x = 36 + padding, gap 12, no rodapé da seção.
-    const int y = getHeight() - 10 - 40;
-    // Três medidores de 124 px (o canvas tem dois de 112; a Margem entra como terceiro, ADR-029).
-    leg_.setBounds(46, y, 124, 40);
-    ocu_.setBounds(46 + 136, y, 124, 40);
-    mar_.setBounds(46 + 272, y, 124, 40);
+    // Lupa.dc.html (456 de largura, padding 10, gap 6): título + Enquadrar | N à direita; leitura + chip; gráfico com
+    // rótulos à esquerda (32 + 4) e embaixo. Desvio do canvas (ADR-029, três medidores): Contraste e Normalizar
+    // ganham uma linha própria acima dos medidores, e o gráfico perde 20 px.
+    enquadrar_.setBounds(60, 12, 88, 24);
+    const auto vals = valoresN();
+    std::array<int, 4> larg{};
+    for (std::size_t i = 0; i < larg.size(); ++i)
+        larg[i] = vals[i] == n1() ? 98 : (i == 3 ? 50 : 46);
+    int x = getWidth() - 10 - (larg[0] + larg[1] + larg[2] + larg[3]);
+    for (std::size_t i = 0; i < botoesN_.size(); ++i)
+    {
+        botoesN_[i]->setBounds(x, 10, larg[i], 28);
+        x += larg[i];
+    }
+    const int yMed = getHeight() - 10 - 40;
+    const int yCtl = yMed - 8 - 24;
+    const int yPlot = 64, hPlot = yCtl - 6 - 12 - yPlot;
+    espectro_.setBounds(LUPA_X, yPlot, LUPA_W, hPlot);
+    contraste_.setBounds(LUPA_X + 62, yCtl, 92, 24);
+    normalizar_.setBounds(LUPA_X + 226, yCtl, 170, 24);
+    // Três medidores de 124 px (ADR-029).
+    leg_.setBounds(LUPA_X, yMed, 124, 40);
+    ocu_.setBounds(LUPA_X + 136, yMed, 124, 40);
+    mar_.setBounds(LUPA_X + 272, yMed, 124, 40);
+    sujo_ = true;
 }
 
 void PainelLupa::paint(juce::Graphics& g)
@@ -882,25 +1103,400 @@ void PainelLupa::paint(juce::Graphics& g)
     Secao::paint(g);
     const auto& t = temaDe(*this);
     const auto& p = t.p();
-    // Área reservada da LUPA (404 × 184, --slide + --noise; Main.dc.html). Conteúdo no 05-07.
-    const juce::Rectangle<float> r(46.0f, 60.0f, 404.0f, static_cast<float>(getHeight()) - 60.0f - 64.0f);
-    g.setColour(p.slide);
-    g.fillRect(r);
-    g.setColour(p.fundoLinha.withMultipliedAlpha(1.8f));
-    for (float y = r.getY(); y < r.getBottom(); y += 3.0f)
-        g.fillRect(r.getX(), y, r.getWidth(), 1.0f);
-    g.setColour(p.line);
-    g.drawRect(r, 1.0f);
+    // Leitura (11 px --fNum, --ink2) e chip (600 10 px, borda tracejada fora de foco; acento em foco).
     g.setColour(p.ink2);
-    g.setFont(t.f(Papel::Rotulo, 12.0f, 600));
-    g.drawText(u8("LUPA no plano 05-07"), r.withTrimmedBottom(r.getHeight() * 0.5f).toNearestInt(),
-               juce::Justification::centredBottom, false);
-    g.setFont(t.f(Papel::Rotulo, 11.0f, 400));
-    g.drawText(u8("N, Enquadrar, Contraste e Normalizar por fileira"), r.withTrimmedTop(r.getHeight() * 0.5f + 4.0f).toNearestInt(),
-               juce::Justification::centredTop, false);
+    g.setFont(t.f(Papel::Numero, 11.0f, 400));
+    g.drawText(textoLeitura(), juce::Rectangle<int>(LUPA_X, 44, 260, 14), juce::Justification::centredLeft, false);
+    const auto chip = textoChip();
+    const bool foco = naChave() || chip.startsWith("CHAVE") || chip == "EM FOCO";
+    const auto fc = t.f(Papel::Rotulo, 10.0f, 600).withExtraKerningFactor(0.08f);
+    const float wc = juce::GlyphArrangement::getStringWidth(fc, chip) + 14.0f;
+    const juce::Rectangle<float> rc(static_cast<float>(getWidth() - 10) - wc, 42.0f, wc, 17.0f);
+    const auto corChip = foco ? p.acc : p.ink2;
+    if (foco)
+    {
+        juce::Path pc;
+        pc.addRoundedRectangle(rc, p.rad);
+        t.brilho(g, pc);
+        g.setColour(corChip);
+        g.drawRoundedRectangle(rc.reduced(0.5f), p.rad, 1.0f);
+    }
+    else
+    {
+        juce::Path pc, tr;
+        pc.addRoundedRectangle(rc.reduced(0.5f), p.rad);
+        const float traco[] = {3.0f, 2.0f};
+        juce::PathStrokeType(1.0f).createDashedStroke(tr, pc, traco, 2);
+        g.setColour(corChip);
+        g.fillPath(tr);
+    }
+    g.setColour(corChip);
+    g.setFont(fc);
+    g.drawText(chip, rc, juce::Justification::centred, false);
+    // Rótulos de frequência (à esquerda) e de tempo (embaixo), 10 px --fNum, --ink2.
+    const auto rp = espectro_.getBounds();
+    g.setColour(p.ink2);
+    g.setFont(t.f(Papel::Numero, 10.0f, 400));
+    const auto& v = rev_.vista();
+    const double fMin = rev_.kMin() * rev_.fs() / v.n, fMax = (rev_.kMin() + rev_.bins() - 1) * rev_.fs() / v.n;
+    for (int i = 0; i <= 4; ++i)
+    {
+        const double f = fMin + (fMax - fMin) * i / 4.0;
+        const int y = rp.getBottom() - juce::roundToInt(rp.getHeight() * i / 4.0);
+        g.drawText(textoHz(f), juce::Rectangle<int>(10, y - 6, 32, 12), juce::Justification::centredRight, false);
+    }
+    const double dur = rev_.quadros() > 0 ? static_cast<double>(rev_.quadros()) * rev_.hop() / rev_.fs() : v.duracaoS;
+    for (int i = 0; i <= 4; ++i)
+    {
+        const double s = -dur + dur * i / 4.0;
+        const juce::String txt = (s < -0.05 ? u8("−") : juce::String()) + comVirgula(std::abs(s), dur < 10.0 ? 1 : 0) + " s";
+        const int xx = rp.getX() + juce::roundToInt(rp.getWidth() * i / 4.0);
+        const auto just = i == 0 ? juce::Justification::centredLeft
+                                 : (i == 4 ? juce::Justification::centredRight : juce::Justification::centred);
+        const int w = 44;
+        const int x0 = i == 0 ? xx : (i == 4 ? xx - w : xx - w / 2);
+        g.drawText(txt, juce::Rectangle<int>(x0, rp.getBottom() + 2, w, 12), just, false);
+    }
+    // Linha de controles: "Contraste" + valor; aviso quando o Enquadrar corta a imagem nos 64 s do anel.
+    const auto rCtl = contraste_.getBounds();
+    g.setColour(p.ink2);
+    g.setFont(t.f(Papel::Rotulo, 11.0f, 500));
+    g.drawText("Contraste", juce::Rectangle<int>(LUPA_X, rCtl.getY(), 60, 24), juce::Justification::centredLeft, false);
+    g.setColour(p.ink);
+    g.setFont(t.f(Papel::Numero, 12.0f, 500));
+    g.drawText(contraste_.getTextFromValue(contraste_.getValue()), juce::Rectangle<int>(rCtl.getRight() + 4, rCtl.getY(), 60, 24),
+               juce::Justification::centredLeft, false);
+    if (avisoCorte_.isNotEmpty())
+    {
+        g.setColour(p.warn);
+        g.setFont(t.f(Papel::Rotulo, 10.0f, 500));
+        g.drawText(avisoCorte_, juce::Rectangle<int>(rp.getRight() - 160, 44 + 14, 160, 6), juce::Justification::centredRight, false);
+    }
+}
+
+std::vector<int> PainelLupa::valoresN() const
+{
+    // A CHAVE sempre na lista (docs/ui/README: 16384 marcado CHAVE): com N1 = 8192 ele toma o lugar do 16384.
+    const int c = n1();
+    if (c == 8192)
+        return {1024, 4096, 8192, 32768};
+    return {1024, 4096, 16384, 32768};
+}
+
+int PainelLupa::n1() const
+{
+    return chaveDe(f_.apvts()).n1;
+}
+
+bool PainelLupa::enquadrarPossivel() const
+{
+    return vista_.n >= n1();
+}
+
+bool PainelLupa::naChave() const
+{
+    return vista_.n == n1() && vista_.enquadrar && enquadrarPossivel();
+}
+
+void PainelLupa::definirN(int n)
+{
+    const auto vals = valoresN();
+    if (std::find(vals.begin(), vals.end(), n) == vals.end())
+        return;
+    vista_.n = n;
+    if (!enquadrarPossivel())
+        vista_.enquadrar = false; // Enquadrar só com N ≥ N1 (docs/ui/README)
+    aplicarVista();
+}
+
+void PainelLupa::passoN(int d)
+{
+    const auto vals = valoresN();
+    auto it = std::find(vals.begin(), vals.end(), vista_.n);
+    int i = it == vals.end() ? 0 : static_cast<int>(it - vals.begin());
+    i = std::clamp(i + d, 0, static_cast<int>(vals.size()) - 1);
+    definirN(vals[static_cast<std::size_t>(i)]);
+}
+
+void PainelLupa::definirEnquadrar(bool sim)
+{
+    vista_.enquadrar = sim && enquadrarPossivel();
+    aplicarVista();
+}
+
+void PainelLupa::definirContraste(float db)
+{
+    const float c = std::clamp(db, estadoui::CONTRASTE_MIN_DB, estadoui::CONTRASTE_MAX_DB);
+    if (std::abs(c - vista_.contrasteDb) < 1e-6f)
+        return;
+    vista_.contrasteDb = c;
+    f_.definirVistaLupa(vista_);
+    contraste_.setValue(c, juce::dontSendNotification);
+    sujo_ = true;
+    tique(true);
+}
+
+void PainelLupa::definirNormalizar(bool sim)
+{
+    vista_.normalizar = sim;
+    f_.definirVistaLupa(vista_);
+    normalizar_.setToggleState(sim, juce::dontSendNotification);
+    sujo_ = true;
+    tique(true);
+}
+
+void PainelLupa::irParaChave()
+{
+    vista_.n = n1();
+    vista_.enquadrar = true;
+    aplicarVista();
+}
+
+void PainelLupa::aplicarVista(bool salvar)
+{
+    const double fs = f_.taxaAmostragem() > 0.0 ? f_.taxaAmostragem() : tinta::FS_REF;
+    if (std::abs(fs - fsPreparado_) > 0.5)
+    {
+        // 64 s de anel (ADR-030), com a posição da imagem por amostra.
+        rev_.preparar(fs, static_cast<std::size_t>(lupa::ANEL_S * fs), true);
+        fsPreparado_ = fs;
+        esperado_ = -1;
+    }
+    {
+        const auto vals = valoresN();
+        if (std::find(vals.begin(), vals.end(), vista_.n) == vals.end())
+            vista_.n = vals[0];
+        if (!enquadrarPossivel())
+            vista_.enquadrar = false;
+    }
+    lupa::Vista v;
+    v.n = vista_.n;
+    avisoCorte_.clear();
+    if (vista_.enquadrar)
+    {
+        // Enquadrar (VOCABULARIO): f_lo − δ a f_hi + δ × a duração da imagem C/c, limitada aos 64 s do anel.
+        const auto c = chaveDe(f_.apvts());
+        v.fMin = std::max(0.0, c.frequencia(0) - c.delta());
+        v.fMax = std::min(fs * 0.5, c.frequencia(c.linhas - 1) + c.delta());
+        lerTabela();
+        int C = 0;
+        if (auto* tb = f_.imagensUi())
+            C = tb->leitura().colunas;
+        if (C < 1)
+            C = std::max(1, f_.tamanhoImagem().x);
+        const double cps = std::max(1e-6, static_cast<double>(valor(f_.apvts(), id::tintaColunasPorS)));
+        const double dur = C / cps;
+        v.duracaoS = std::min(dur, lupa::ANEL_S);
+        if (dur > lupa::ANEL_S + 1e-9)
+            avisoCorte_ = u8("imagem de ") + juce::String(juce::roundToInt(dur)) + u8(" s: mostra os últimos 64 s");
+    }
+    else
+    {
+        v.fMin = 0.0;
+        v.fMax = fs * 0.5;
+        v.duracaoS = lupa::VISTA_PADRAO_S;
+    }
+    rev_.definirVista(v, false);
+    // Botões: N com a marca CHAVE; Enquadrar desabilitado (tracejado pelo tema) abaixo de N1.
+    const auto vals = valoresN();
+    const int c1 = n1();
+    for (std::size_t i = 0; i < botoesN_.size(); ++i)
+    {
+        auto& b = *botoesN_[i];
+        const int n = vals[i];
+        b.setButtonText(n == c1 ? juce::String(n) + "  CHAVE" : juce::String(n));
+        b.setTitle(n == c1 ? juce::String(n) + ", a CHAVE" : juce::String(n));
+        b.setToggleState(n == vista_.n, juce::dontSendNotification);
+    }
+    enquadrar_.setEnabled(enquadrarPossivel());
+    enquadrar_.setToggleState(vista_.enquadrar, juce::dontSendNotification);
+    contraste_.setValue(vista_.contrasteDb, juce::dontSendNotification);
+    normalizar_.setToggleState(vista_.normalizar, juce::dontSendNotification);
+    if (salvar)
+        f_.definirVistaLupa(vista_);
+    resized();
+    sujo_ = true;
+    tique(true);
+    repaint();
+}
+
+bool PainelLupa::lerTabela()
+{
+    auto* tb = f_.imagensUi();
+    if (tb == nullptr)
+        return false;
+    if (tb->atualizar() || !temTabela_)
+    {
+        const auto& t = tb->leitura();
+        I_ = lupa::imagemI(t);
+        temTabela_ = t.linhas > 0 && t.colunas > 0;
+        return true;
+    }
+    return false;
+}
+
+void PainelLupa::timerCallback()
+{
+    tique(false);
+}
+
+void PainelLupa::tique(bool forcar)
+{
+    if (fsPreparado_ <= 0.0)
+        aplicarVista(false);
+    // Drena a FIFO da LUPA (leitora única: a message thread). Lacuna em n0 (bypass, FIFO cheia, editor anterior):
+    // a revelação recomeça (o relógio da imagem pode ter saltado).
+    PedacoLupa pd;
+    while (f_.alimento().receberLupa(pd))
+    {
+        if (esperado_ >= 0 && pd.n0 != esperado_)
+            rev_.limpar();
+        rev_.empurrar(pd.x.data(), static_cast<std::size_t>(pd.n), pd.p0, pd.dp);
+        esperado_ = pd.n0 + pd.n;
+        loop_ = pd.loop;
+        ++recebidos_;
+    }
+    ++tiques_;
+    // Ritmo (docs/ui/README): 60 Hz; 10 Hz com CPU alta (limiar de 70 % do 05-06, D12); 4 Hz em N = 32768.
+    const bool cpuAlta = f_.alimento().carga() > 0.70f;
+    const int divisor = vista_.n >= 32768 ? 15 : (cpuAlta ? 6 : 1);
+    if (forcar || tiques_ % divisor == 0)
+    {
+        if (rev_.atualizar() || sujo_)
+        {
+            rasterizar();
+            espectro_.repaint();
+        }
+    }
+    if (!forcar && tiques_ % 30 == 0) // "nesta lente" a 2 Hz
+        calcularLente();
+}
+
+double PainelLupa::valorDb(int bin, int quadro) const
+{
+    const double d = rev_.db(bin, quadro);
+    if (vista_.normalizar && static_cast<std::size_t>(bin) < medianas_.size())
+        return d - medianas_[static_cast<std::size_t>(bin)];
+    return d;
+}
+
+void PainelLupa::rasterizar()
+{
+    sujo_ = false;
+    const auto r = espectro_.getBounds().reduced(1);
+    if (r.isEmpty())
+        return;
+    const int W = r.getWidth(), H = r.getHeight();
+    if (!raster_.isValid() || raster_.getWidth() != W || raster_.getHeight() != H)
+        raster_ = juce::Image(juce::Image::RGB, W, H, true);
+    const int nb = rev_.bins(), Q = rev_.quadros();
+    if (vista_.normalizar)
+        rev_.medianas(medianas_);
+    else
+        medianas_.clear();
+    const auto& p = temaDe(*this).p();
+    const float piso = vista_.contrasteDb;
+    juce::Image::BitmapData bd(raster_, juce::Image::BitmapData::writeOnly);
+    for (int x = 0; x < W; ++x)
+    {
+        // Ao vivo, os quadros mais novos à direita; a vista inteira ocupa a largura quando já está cheia.
+        const int q0 = Q * x / W, q1 = std::max(q0 + 1, Q * (x + 1) / W);
+        for (int y = 0; y < H; ++y)
+        {
+            float m = -1e9f;
+            if (Q > 0 && nb > 0)
+            {
+                const int b0 = nb * (H - 1 - y) / H, b1 = std::max(b0 + 1, nb * (H - y) / H);
+                for (int q = q0; q < std::min(q1, Q); ++q)
+                    for (int b = b0; b < std::min(b1, nb); ++b)
+                        m = std::max(m, static_cast<float>(valorDb(b, q)));
+            }
+            // Contraste = piso em dB: abaixo dele escuro (--slide), 0 dB = --spec (VOCABULARIO, ADR-022).
+            const float a = std::clamp((m - piso) / -piso, 0.0f, 1.0f);
+            bd.setPixelColour(x, y, p.slide.interpolatedWith(p.spec, a));
+        }
+    }
+}
+
+void PainelLupa::calcularLente(std::int64_t fim)
+{
+    lerTabela();
+    lente_ = {};
+    motivoLente_ = u8("sem imagem");
+    auto* tb = f_.imagensUi();
+    {
+        const auto c = chaveDe(f_.apvts());
+        if (tinta::validar(c, f_.taxaAmostragem() > 0.0 ? f_.taxaAmostragem() : tinta::FS_REF) != tinta::ErroChave::Ok)
+        {
+            motivoLente_ = u8("CHAVE inviável");
+            return;
+        }
+    }
+    if (tb == nullptr || !temTabela_)
+        return;
+    const auto& t = tb->leitura();
+    const std::int64_t ini0 = rev_.total() - static_cast<std::int64_t>(rev_.guardadas());
+    if (fim < 0 || fim > rev_.total())
+        fim = rev_.total();
+    const std::int64_t ini = std::max(ini0, fim - static_cast<std::int64_t>(LENTE_S * rev_.fs()));
+    std::vector<float> x;
+    std::vector<double> pos;
+    motivoLente_ = u8("medindo");
+    if (fim - ini < vista_.n)
+        return;
+    rev_.trecho(ini, static_cast<std::size_t>(fim - ini), x, pos);
+    lente_ = lupa::rhoTrecho(x.data(), pos.data(), x.size(), rev_.fs(), vista_.n, lupa::HOP_FRAC * 2, t, I_, loop_, legCalc_);
+    motivoLente_ = lente_.valido ? juce::String() : u8("sem coluna da imagem");
+}
+
+juce::String PainelLupa::textoChip() const
+{
+    // Lupa.dc.html, chips por quadro: N < N1 fora de foco; N = N1 sem Enquadrar "CHAVE · ENQUADRE ↕"; em foco.
+    const int c = n1();
+    if (vista_.n < c)
+        return vista_.n <= 1024 ? "FORA DE FOCO" : "AINDA FORA DE FOCO";
+    if (vista_.enquadrar)
+        return "EM FOCO";
+    return vista_.n == c ? u8("CHAVE · ENQUADRE ↕") : u8("ENQUADRE ↕");
+}
+
+juce::String PainelLupa::textoLeitura() const
+{
+    const double fs = rev_.fs();
+    const double dtMs = vista_.n / fs * 1000.0, df = fs / vista_.n;
+    juce::String s = u8("Δt ") + (dtMs >= 1000.0 ? comVirgula(dtMs / 1000.0, 2) + " s" : tresAlgarismos(dtMs) + " ms") +
+                     u8(" · Δf ") + tresAlgarismos(df) + " Hz";
+    if (vista_.enquadrar)
+        s += u8(" · ") + juce::String(juce::roundToInt(rev_.vista().duracaoS)) + " s";
+    if (vista_.normalizar)
+        s += u8(" · por fileira");
+    return s;
+}
+
+juce::String PainelLupa::textoLente() const
+{
+    if (!lente_.valido)
+        return u8("nesta lente — ") + (motivoLente_.isNotEmpty() ? motivoLente_ : u8("medindo"));
+    return u8("nesta lente ") + comVirgula(lente_.rho, 2) + u8(" · ┃ = CHAVE");
 }
 
 void PainelLupa::atualizar()
+{
+    // A CHAVE ou a duração da imagem mudaram: a vista (N1 na lista, Enquadrar) acompanha.
+    {
+        const auto vals = valoresN();
+        bool rotuloCerto = true;
+        for (std::size_t i = 0; i < botoesN_.size(); ++i)
+            rotuloCerto = rotuloCerto && botoesN_[i]->getButtonText().startsWith(juce::String(vals[i]));
+        const bool chaveNaLista = botoesN_[2]->getButtonText().contains("CHAVE") || botoesN_[3]->getButtonText().contains("CHAVE");
+        if (!rotuloCerto || !chaveNaLista || (enquadrar_.isEnabled() != enquadrarPossivel()))
+            aplicarVista();
+    }
+    atualizarMedidores();
+    repaint(0, 40, getWidth(), 22);
+}
+
+void PainelLupa::atualizarMedidores()
 {
     // Medidores ao vivo (ADR-028/029). Números do seqlock do Medidor, nunca no audio thread (RT-28).
     const auto n = f_.numerosMedidor();
@@ -922,10 +1518,11 @@ void PainelLupa::atualizar()
         marcaTroca_ = -1;
     const bool medindo = !n.valido || trocando;
     const juce::String traco = u8("—");
+    const juce::String lente = textoLente();
     if (medindo)
     {
         const juce::String sub = trocando ? u8("medindo · CHAVE nova") : u8("medindo · janela de 8 s");
-        leg_.definir(false, 0.0f, -1.0f, false, traco, sub, "Legibilidade: medindo");
+        leg_.definir(false, 0.0f, -1.0f, false, traco, sub, "Legibilidade: medindo; " + lente);
         ocu_.definir(false, 0.0f, -1.0f, false, traco, sub, u8("Ocultação: medindo"));
         mar_.definir(false, 0.0f, -1.0f, false, traco, sub, "Margem: medindo");
         return;
@@ -933,8 +1530,10 @@ void PainelLupa::atualizar()
     if (n.rhoValido)
     {
         const auto rho1 = static_cast<float>(n.rho1), rho2 = static_cast<float>(n.rho2);
-        leg_.definir(true, std::max(0.0f, rho1), -1.0f, false, u8("ρ ") + comVirgula(rho1, 2), u8("com a CHAVE · 8 s"),
-                     "Legibilidade: rho " + comVirgula(rho1, 2) + " com a CHAVE");
+        // Lupa.dc.html: o número é ρ com a CHAVE; a barra é "nesta lente" e o traço ┃ marca o valor na CHAVE.
+        const float barra = lente_.valido ? std::max(0.0f, static_cast<float>(lente_.rho)) : std::max(0.0f, rho1);
+        leg_.definir(true, barra, std::clamp(rho1, 0.0f, 1.0f), false, u8("ρ ") + comVirgula(rho1, 2), lente,
+                     "Legibilidade: rho " + comVirgula(rho1, 2) + " com a CHAVE; " + lente);
         // Sem limiar com fonte para "visível no comum": a Ocultação não entra em alerta [pendente].
         ocu_.definir(true, std::max(0.0f, rho2), -1.0f, false, u8("ρ ") + comVirgula(rho2, 2), u8("no comum · menor = oculta"),
                      u8("Ocultação: rho ") + comVirgula(rho2, 2) + u8(" no comum, N ") + juce::String(tinta::N2_REF));

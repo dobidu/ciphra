@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Componentes.h"
+#include "lupa/Lente.h"
+#include "lupa/Revelacao.h"
 #include "FonteEditor.h"
 #include "queda/Agendador.h"
 #include "queda/Molde.h"
@@ -47,6 +49,10 @@ public:
     void resized() override;
     void atualizar(); // timer do editor
     std::function<void()> aoMenu;
+    // Clique no indicador da CHAVE viável: a LUPA vai a N1 com Enquadrar (plano 05-07); `chaveAtiva` diz se a LUPA
+    // está assim (estado "ativo" do indicador, Componentes.dc.html).
+    std::function<void()> aoChave;
+    std::function<bool()> chaveAtiva;
     IndicadorChave& indicador() noexcept { return chave_; }
     bool paradoVisivel() const noexcept { return parado_; }
     juce::String textoCpu() const;
@@ -147,24 +153,109 @@ private:
     juce::Rectangle<int> rTraj_, rTempo_;
 };
 
-// ---- LUPA (área reservada) e medidores ----
-class PainelLupa : public Secao
+// ---- LUPA (plano 05-07): revelação ao vivo e medidores ----
+class PainelLupa;
+
+// Espectro da LUPA: desenho da revelação, foco de teclado e acessibilidade (E7). Teclas: ←/→ N, E Enquadrar,
+// F Normalizar por fileira, ↑/↓ Contraste ±6 dB. Roda do mouse percorre N (docs/ui/README).
+class EspectroLupa : public juce::Component
+{
+public:
+    explicit EspectroLupa(PainelLupa& p);
+    void paint(juce::Graphics& g) override;
+    bool keyPressed(const juce::KeyPress& k) override;
+    void mouseWheelMove(const juce::MouseEvent& e, const juce::MouseWheelDetails& w) override;
+    void focusGained(FocusChangeType) override { repaint(); }
+    void focusLost(FocusChangeType) override { repaint(); }
+    std::unique_ptr<juce::AccessibilityHandler> createAccessibilityHandler() override;
+
+private:
+    PainelLupa& p_;
+    float rodaAcumulada_ = 0.0f;
+};
+
+class PainelLupa : public Secao, private juce::Timer
 {
 public:
     explicit PainelLupa(FonteEditor& f);
+    ~PainelLupa() override;
     void paint(juce::Graphics& g) override;
     void resized() override;
-    void atualizar();
+    void atualizar(); // medidores e textos (10 Hz, pelo editor)
+    // Drena a FIFO da LUPA e, no ritmo de repintura (60 Hz; 10 Hz com CPU alta; 4 Hz em N = 32768, docs/ui/README),
+    // atualiza a revelação. `forcar`: calcula e rasteriza já (testes, capturas).
+    void tique(bool forcar = false);
+    // "Nesta lente": ρ com o N atual nos 8 s que terminam em `fim` (amostra do fluxo da LUPA; −1 = a mais nova).
+    // 2 Hz no timer; testes chamam direto (com o fim da janela do Medidor, AC-2).
+    void calcularLente(std::int64_t fim = -1);
+
     Medidor& legibilidade() noexcept { return leg_; }
     Medidor& ocultacao() noexcept { return ocu_; }
     Medidor& margem() noexcept { return mar_; }
 
+    // ---- Vista (estado de UI, ADR-022; salva no CPUI v2) ----
+    const estadoui::VistaLupa& vista() const noexcept { return vista_; }
+    std::vector<int> valoresN() const; // {1024, 4096, N1 ou 16384, 32768}: o N1 sempre na lista
+    void definirN(int n);
+    void passoN(int d);
+    void definirEnquadrar(bool sim);
+    void definirContraste(float db);
+    void definirNormalizar(bool sim);
+    void irParaChave(); // clique no indicador CHAVE: N1 + Enquadrar
+    bool enquadrarPossivel() const; // N ≥ N1
+    bool naChave() const;           // N = N1 com Enquadrar: o indicador da CHAVE fica "ativo"
+    int n1() const;
+
+    juce::String textoChip() const;
+    juce::String textoLeitura() const;
+    juce::String textoLente() const;
+    juce::String avisoCorte() const { return avisoCorte_; }
+    const lupa::Rho& lente() const noexcept { return lente_; }
+    const lupa::Revelacao& revelacao() const noexcept { return rev_; }
+    lupa::Revelacao& revelacao() noexcept { return rev_; }
+    // Matriz da vista em dB depois da normalização (se ligada): valor(b, q), b = 0 o mais grave.
+    double valorDb(int bin, int quadro) const;
+    const juce::Image& imagemEspectro() const noexcept { return raster_; }
+    juce::Rectangle<int> areaEspectro() const noexcept { return espectro_.getBounds(); }
+    std::uint64_t pedacosRecebidos() const noexcept { return recebidos_; }
+
 private:
+    friend class EspectroLupa;
+    void timerCallback() override;
+    void aplicarVista(bool salvar = true); // revelação + botões + processor
+    void rasterizar();
+    void atualizarMedidores();
+    bool lerTabela(); // pega a ImageTable nova da FUNDIÇÃO (leitor único: esta thread)
+
     FonteEditor& f_;
     Medidor leg_{Medidor::Tipo::Legibilidade}, ocu_{Medidor::Tipo::Ocultacao}, mar_{Medidor::Tipo::Margem};
     // "medindo" depois da troca de CHAVE: até a janela publicada terminar 8 s depois da troca (pendência do 05-05).
     std::array<float, 4> chaveVista_{};
     std::int64_t marcaTroca_ = -1;
+
+    juce::TextButton enquadrar_;
+    std::array<std::unique_ptr<juce::TextButton>, 4> botoesN_;
+    EspectroLupa espectro_{*this};
+    juce::Slider contraste_;
+    juce::ToggleButton normalizar_;
+
+    lupa::Revelacao rev_;
+    estadoui::VistaLupa vista_{};
+    double fsPreparado_ = 0.0;
+    std::int64_t esperado_ = -1;
+    bool loop_ = false;
+    std::uint64_t recebidos_ = 0;
+    int tiques_ = 0;
+    bool sujo_ = true;
+    juce::Image raster_;
+    std::vector<float> medianas_;
+    juce::String avisoCorte_;
+    // "Nesta lente" (ρ com o N atual)
+    lupa::Rho lente_{};
+    juce::String motivoLente_; // por que a lente não tem número ("—" com o motivo, AC-2)
+    analise::Legibilidade legCalc_;
+    std::vector<double> I_;
+    bool temTabela_ = false;
 };
 
 // ---- TINTA ----

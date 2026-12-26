@@ -80,6 +80,23 @@ public:
     ciphra::plugin::AlimentoUi& alimento() noexcept override { return alimentoUi_; }
     ciphra::plugin::estadoui::Tema tema() const noexcept override { return tema_.load(std::memory_order_relaxed); }
     void definirTema(ciphra::plugin::estadoui::Tema t) noexcept override { tema_.store(t, std::memory_order_relaxed); }
+    ciphra::plugin::estadoui::VistaLupa vistaLupa() const noexcept override
+    {
+        ciphra::plugin::estadoui::VistaLupa v;
+        v.n = lupaN_.load(std::memory_order_relaxed);
+        const int fl = lupaFlags_.load(std::memory_order_relaxed);
+        v.enquadrar = (fl & 1) != 0;
+        v.normalizar = (fl & 2) != 0;
+        v.contrasteDb = lupaContraste_.load(std::memory_order_relaxed);
+        return v;
+    }
+    void definirVistaLupa(const ciphra::plugin::estadoui::VistaLupa& v) noexcept override
+    {
+        lupaN_.store(v.n, std::memory_order_relaxed);
+        lupaFlags_.store((v.enquadrar ? 1 : 0) | (v.normalizar ? 2 : 0), std::memory_order_relaxed);
+        lupaContraste_.store(v.contrasteDb, std::memory_order_relaxed);
+    }
+    ciphra::comum::TriploBuffer<ciphra::tinta::ImageTable>* imagensUi() noexcept override { return imagensUi_.get(); }
     juce::Point<int> tamanhoImagem() const override;
     std::vector<float> perfilImagem(int colunas) const override;
     juce::Image miniaturaImagem(int lado) const override;
@@ -154,17 +171,24 @@ private:
     // ImageTable para o Medidor (a FUNDIÇÃO publica nos dois; leitor único por buffer, RT-24) e o Medidor.
     std::unique_ptr<ciphra::comum::TriploBuffer<ciphra::tinta::ImageTable>> imagensMedidor_;
     std::unique_ptr<ciphra::medidor::Medidor> medidor_;
+    // ImageTable para a LUPA (plano 05-07): preparado uma vez no construtor (tamanho fixo), leitor = message thread.
+    std::unique_ptr<ciphra::comum::TriploBuffer<ciphra::tinta::ImageTable>> imagensUi_;
     std::atomic<int> leitoresMedidor_{0};
     // Editor (plano 05-06): golpes, Molde da UI, carga e transporte; tema (estado de UI, ADR-022).
     ciphra::plugin::AlimentoUi alimentoUi_;
     std::int64_t amostrasTotal_ = 0; // audio thread: amostras desde o prepare (instante absoluto dos golpes)
     std::atomic<ciphra::plugin::estadoui::Tema> tema_{ciphra::plugin::estadoui::Tema::Fosforo};
+    // Vista da LUPA (CPUI v2): escrita pela message thread, lida por getStateInformation (qualquer thread). Campos
+    // independentes: uma leitura no meio de uma troca mistura dois estados válidos, sem efeito no áudio.
+    std::atomic<int> lupaN_{1024}, lupaFlags_{0};
+    std::atomic<float> lupaContraste_{-60.0f};
     std::atomic<bool> preparado_{false}; // RT-18: escrito em prepare/release, lido no processBlock
 
     // Áreas de trabalho do audio thread (alocadas em prepareToPlay).
     std::vector<float> mono_;
     std::array<std::vector<float>, 2> sidechain_; // cópia do sidechain do bloco (pré-alocada)
     std::vector<float> portadorMono_, saidaMono_; // médias dos canais para o Medidor (pré-alocadas)
+    std::vector<float> lupaMono_;                 // média dos canais da saída final para a LUPA (pré-alocada)
     std::array<ciphra::queda::EventoGolpe, ORCAMENTO_GOLPES> eventos_{};
     std::array<ciphra::queda::EventoNota, NOTAS_MAX> notas_{};
     ciphra::plugin::SaidaMidi saidaMidi_; // MIDI out (R3a, note-off pendente, RT-20)

@@ -158,8 +158,8 @@ TEST_CASE("05-06 AC-5: Tab segue cabeçalho → QUEDA → GOLPE → ROLO → LUP
             ordem.push_back(s);
         c = tr.getNextComponent(c);
     }
-    // ROLO e LUPA não têm controles com foco no 05-06 (LUPA é do 05-07): a sequência é a das seções restantes.
-    const std::vector<juce::Component*> esperado{&e.cabecalho(), &e.queda(), &e.golpe(), &e.tinta()};
+    // ROLO não tem controle com foco; a LUPA entra no 05-07 (AC-5 do 05-07: cabeçalho → QUEDA → GOLPE → LUPA → TINTA).
+    const std::vector<juce::Component*> esperado{&e.cabecalho(), &e.queda(), &e.golpe(), &e.lupa(), &e.tinta()};
     CHECK(ordem == esperado);
 }
 

@@ -54,8 +54,13 @@ CIPHRAProcessor::CIPHRAProcessor()
       escrita_(std::make_unique<tinta::Escrita>()),
       fundicao_(std::make_unique<fundicao::Fundicao>()),
       imagensMedidor_(std::make_unique<comum::TriploBuffer<tinta::ImageTable>>()),
-      medidor_(std::make_unique<medidor::Medidor>())
+      medidor_(std::make_unique<medidor::Medidor>()),
+      imagensUi_(std::make_unique<comum::TriploBuffer<tinta::ImageTable>>())
 {
+    {
+        auto modelo = std::make_unique<tinta::ImageTable>(); // 512 KB: fora da pilha
+        imagensUi_->prepare(*modelo); // uma vez só: o leitor (LUPA) pode existir antes do prepareToPlay (RT-02)
+    }
     ponte_.ligar(apvts_);
     carregarPadroes();
 }
@@ -189,6 +194,7 @@ void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSample
         c.assign(static_cast<std::size_t>(maxBlock), 0.0f);
     portadorMono_.assign(static_cast<std::size_t>(maxBlock), 0.0f);
     saidaMono_.assign(static_cast<std::size_t>(maxBlock), 0.0f);
+    lupaMono_.assign(static_cast<std::size_t>(maxBlock), 0.0f);
     saidaMidi_.reset();
 
     medidor_->prepare(sampleRate, maxBlock);
@@ -196,6 +202,7 @@ void CIPHRAProcessor::prepareToPlay(double sampleRate, int maximumExpectedSample
     alimentoUi_.prepare(sampleRate);
     amostrasTotal_ = 0;
     fundicao_->ligarMoldesUi(&alimentoUi_.moldes()); // o mesmo Molde para a trajetória do ROLO (plano 05-06)
+    fundicao_->ligarImagensUi(imagensUi_.get());     // a mesma ImageTable para a LUPA (plano 05-07)
     fundicao_->iniciar(moldes_.get(), imagens_.get(), amostras_.get(), imagensMedidor_.get());
     {
         const std::lock_guard<std::mutex> trava(mutexFontes_);
@@ -414,6 +421,15 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     medidor_->empurrar(comMedidor ? portadorMono_.data() : nullptr, comMedidor ? saidaMono_.data() : nullptr, n, p0, dp,
                        s.loop, s.chaveN1);
 
+    // ---- LUPA (plano 05-07): saída final, média dos canais, com o relógio da imagem. Só com editor aberto. ----
+    if (alimentoUi_.ligado())
+    {
+        mediaCanais(buffer, nCanais, n, lupaMono_.data());
+        const auto& rel = escrita_->relogio();
+        alimentoUi_.lupa(lupaMono_.data(), n, rel.posicao(escrita_->amostras() - n), rel.c / rel.fs, s.loop,
+                         amostrasTotal_);
+    }
+
     // ---- MIDI out (R3a, note-off pendente): SaidaMidi, comum ao CIPHRA-Q (plano 05-04) ----
     saidaMidi_.escrever(midi, eventos_.data(), saidaEventos.n, n, s.midiOut);
 
@@ -460,7 +476,7 @@ void CIPHRAProcessor::getStateInformation(juce::MemoryBlock& destino)
     namespace e = ciphra::plugin::estado;
     e::Conteudo c;
     c.parametros = apvts_.copyState();
-    c.ui = plugin::estadoui::escrever(tema()); // bloco reservado pela ADR-023 (ADR-022: estado de UI)
+    c.ui = plugin::estadoui::escreverUi({tema(), vistaLupa()}); // bloco reservado pela ADR-023 (ADR-022: estado de UI)
     {
         const std::lock_guard<std::mutex> trava(mutexFontes_);
         if (fonteImagem_.usuario)
@@ -484,7 +500,11 @@ void CIPHRAProcessor::setStateInformation(const void* dados, int tamanho)
     ultimoErroEstado_.clear();
     // Parâmetros: o APVTS publica nos atômicos; a ponte aplica no próximo bloco (RT-06/07/13/14/16).
     apvts_.replaceState(c->parametros);
-    definirTema(plugin::estadoui::ler(c->ui)); // bloco vazio (estado antigo) → Fósforo; o editor aberto acompanha
+    {
+        const auto ui = plugin::estadoui::lerUi(c->ui); // bloco vazio (estado antigo) → padrão; o editor acompanha
+        definirTema(ui.tema);
+        definirVistaLupa(ui.lupa);
+    }
     // Imagem e amostra: do usuário ou o padrão (D2); vão para a FUNDIÇÃO (não RT), que publica por triplo buffer.
     const std::lock_guard<std::mutex> trava(mutexFontes_);
     if (c->imagem)

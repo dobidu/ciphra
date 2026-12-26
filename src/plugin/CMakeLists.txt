@@ -32,6 +32,7 @@ target_sources(CIPHRA PRIVATE
     ui/Componentes.cpp
     ui/Paineis.cpp
     ui/Editores.cpp
+    lupa/Revelacao.cpp
 )
 
 # Imagem e amostra padrão (plano 05-01, D2): rosto64 procedural (ADR-013) e a amostra de teste do GOLPE.
@@ -86,7 +87,7 @@ target_link_libraries(CIPHRA
 # -Wall -Wextra -Wpedantic só nos nossos arquivos; os módulos JUCE ficam com as flags recomendadas do JUCE.
 if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     set_source_files_properties(CIPHRAProcessor.cpp Parametros.cpp Ponte.cpp Estado.cpp SaidaMidi.cpp
-                                ui/Tema.cpp ui/Componentes.cpp ui/Paineis.cpp ui/Editores.cpp
+                                ui/Tema.cpp ui/Componentes.cpp ui/Paineis.cpp ui/Editores.cpp lupa/Revelacao.cpp
                                 PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic")
 endif()
 
@@ -120,6 +121,7 @@ target_sources(CIPHRAQ PRIVATE
     ui/Componentes.cpp
     ui/Paineis.cpp
     ui/Editores.cpp
+    lupa/Revelacao.cpp
 )
 
 target_include_directories(CIPHRAQ PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/ui)

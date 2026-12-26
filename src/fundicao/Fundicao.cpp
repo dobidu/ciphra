@@ -180,6 +180,11 @@ void Fundicao::construirImagem()
         imagensMedidor_->escrita() = imagens_->escrita(); // cópia de 512 KB nesta thread, antes de publicar (05-05)
         imagensMedidor_->publicar();
     }
+    if (imagensUi_ != nullptr)
+    {
+        imagensUi_->escrita() = imagens_->escrita(); // idem, para a LUPA (plano 05-07)
+        imagensUi_->publicar();
+    }
     imagens_->publicar();
     nConstruidos_.fetch_add(1, std::memory_order_relaxed);
 }

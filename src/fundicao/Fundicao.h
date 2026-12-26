@@ -91,6 +91,9 @@ public:
     // Opcional (plano 05-06): o mesmo Molde é publicado também aqui, para a UI desenhar a trajetória (ROLO).
     // Leitor único = a message thread (RT-24). Chamar com a FUNDIÇÃO parada, antes de iniciar.
     void ligarMoldesUi(comum::TriploBuffer<queda::Molde>* moldesUi) noexcept { moldesUi_ = moldesUi; }
+    // Opcional (plano 05-07): a mesma ImageTable também aqui, para a LUPA ("nesta lente", ρ do PNG). Leitor único =
+    // a message thread (RT-24). Chamar com a FUNDIÇÃO parada, antes de iniciar.
+    void ligarImagensUi(comum::TriploBuffer<tinta::ImageTable>* imagensUi) noexcept { imagensUi_ = imagensUi; }
 
     // ---- audio thread (ou qualquer thread única produtora de pedidos) ----
     // FIFO com política Coalescer (SPEC §5: "coalescer, só o último pedido vale"): se cheia, o pedido fica
@@ -123,6 +126,7 @@ private:
     comum::TriploBuffer<tinta::ImageTable>* imagens_ = nullptr;
     comum::TriploBuffer<tinta::ImageTable>* imagensMedidor_ = nullptr;
     comum::TriploBuffer<queda::Molde>* moldesUi_ = nullptr;
+    comum::TriploBuffer<tinta::ImageTable>* imagensUi_ = nullptr;
     comum::TriploBuffer<golpe::Amostra>* amostras_ = nullptr;
     std::chrono::milliseconds periodo_{5};
 

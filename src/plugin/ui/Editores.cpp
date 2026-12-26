@@ -172,6 +172,8 @@ EditorCIPHRA::EditorCIPHRA(juce::AudioProcessor& p, FonteEditor& f) : EditorBase
     lupa_ = std::make_unique<PainelLupa>(f);
     lupa_->setExplicitFocusOrder(5);
     addAndMakeVisible(*lupa_);
+    cab_->aoChave = [this] { lupa_->irParaChave(); };
+    cab_->chaveAtiva = [this] { return lupa_->naChave(); };
     tinta_ = std::make_unique<PainelTinta>(f);
     tinta_->aoAvancado = [this] { abrirAvancado("tinta."); };
     tinta_->setExplicitFocusOrder(6);

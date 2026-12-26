@@ -117,6 +117,12 @@ Pesquisa por subagente (só leitura) e leitura nesta sessão das páginas citada
   - Caches estáticos de fontes e texto (`StoredMemoryFonts`, `GlyphCacheRegistry`) são tocados no desligamento do JUCE: o cache de typefaces da UI é um singleton `DeletedAtShutdown`; nos testes, `plugin_teste.h` os faz nascer antes do inicializador estático.
 - **Canvas** da UI (fonte das medidas e cores): `docs/ui/canvas/Main.dc.html`, `Q.dc.html`, `Componentes.dc.html`, `Notas.dc.html` (somente leitura).
 
+## LUPA (plano 05-07), verificado em 2026-12-26
+- **JUCE 9.0.5** (headers em `build/_deps/juce-src/modules`, lidos nesta sessão):
+  - `juce::String(double, int numberOfDecimalPlaces)` (juce_String.h): só fixa as casas com `numberOfDecimalPlaces > 0`; com 0 escreve a representação completa. `comVirgula(v, 0)` passou a arredondar ao inteiro (bug latente do 05-06 achado no 05-07).
+  - `Image::BitmapData::setPixelColour` (juce_Image.h) para rasterizar a revelação; `MouseWheelDetails::deltaY` (juce_MouseEvent.h) para a roda percorrer os N; `KeyPress::isKeyCode` (juce_KeyPress.h); `AccessibilityRole::image` (juce_AccessibilityRole.h) no espectro.
+- **STFT da LUPA**: as mesmas convenções da `analise::Legibilidade` (Hann periódica, |X|/Σw), que já é igual a `scipy.signal.stft`/`tinta_ref` (plano 05-05). Hop N/4 `[recomendação]`; conferida contra uma DFT direta em double no teste (|Δ| ≤ 2e-11 dB).
+
 ## Pendentes de leitura (não citar como fato até ler)
 - M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.
