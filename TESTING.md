@@ -69,10 +69,10 @@ completo em `build-validacao/_validadores/logs/` (o ctest só mostra a saída qu
 
 | Item | Plataforma | Plano |
 |---|---|---|
-| pluginval e VST3 validator no macOS e no Windows (o hash do zip do pluginval só está fixado para Linux; `Validators.cmake` avisa e pula) | macOS, Windows | 06-04 |
-| AU e `auval -v` | macOS | 06-04 |
-| CLAP e clap-validator (CLAP fora do build; ADR-012 condicionada) | todas | decisão no checkpoint do 06-01 |
-| Hosts reais (AC-Q7 em ≥ 3 DAWs) | macOS, Windows | 06-04 |
+| pluginval e VST3 validator no macOS e no Windows (o hash do zip do pluginval só está fixado para Linux; `Validators.cmake` avisa e pula) | macOS, Windows | 06-05 |
+| AU e `auval -v` | macOS | 06-05 |
+| CLAP e clap-validator (entra no beta, decisão do checkpoint do 06-01; se não passar, sai da v1, ADR-012) | todas | 06-04 |
+| Hosts reais (AC-Q7 em ≥ 3 DAWs) | macOS, Windows | 06-05 |
 | Benchmark de pior caso (núcleo de referência a declarar aqui) | Linux | 06-02 |
 | CI | — | bloqueado (conta do GitHub Actions) |
 
