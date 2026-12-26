@@ -14,9 +14,16 @@ const juce::String u8(const char* s) { return juce::String::fromUTF8(s); }
 // licença acompanham cada cópia; resources/fontes/*/OFL.txt). FONTES, ADR-029.
 juce::String textoSobre()
 {
-    return u8("CIPHRA — rolos de bateria que carregam uma imagem legível só com a CHAVE.\n"
-              "Software livre sob a GPLv3 (LAViD/UFPB).\n\n"
-              "Fontes embutidas, sob a SIL Open Font License 1.1 (o texto vai junto, em resources/fontes):\n"
+#ifdef JucePlugin_VersionString
+    const juce::String versao = u8("Versão " JucePlugin_VersionString " (beta). ");
+#else
+    const juce::String versao;
+#endif
+    // Plano 06-03: versão no "Sobre" (relato de problemas, docs/INSTALAR.md); licenças de terceiros na pasta licencas/
+    // do pacote (scripts/empacotar.sh, THIRD-PARTY-LICENSES.md).
+    return u8("CIPHRA — rolos de bateria que carregam uma imagem legível só com a CHAVE.\n") + versao +
+           u8("Software livre sob a GPLv3 (LAViD/UFPB). Licenças de terceiros: THIRD-PARTY-LICENSES.md e licencas/.\n\n"
+              "Fontes embutidas, sob a SIL Open Font License 1.1 (o texto vai junto, em licencas/):\n"
               "• Archivo Narrow — Copyright 2019 The Archivo Project Authors\n"
               "• JetBrains Mono — Copyright 2020 The JetBrains Mono Project Authors\n"
               "• Caveat — Copyright 2014 The Caveat Project Authors\n"

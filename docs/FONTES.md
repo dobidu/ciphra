@@ -158,6 +158,23 @@ Pesquisa por subagente (só leitura) e leitura nesta sessão das páginas citada
 - [medido] O ffmpeg 6.1.1 decodifica MP3 e AAC já sem o atraso do codificador (priming): a correlação cruzada do `t6_codec.py` acha atraso 0 nos dois. O alinhamento fica no script para versões que não descontam.
 - [fato] JUCE 9.0.5: `WavAudioFormat::createWriterFor(std::unique_ptr<OutputStream>&, const AudioFormatWriterOptions&)` (juce_AudioFormat.h:145) e `AudioFormatWriterOptions::withSampleFormat(SampleFormat)` (juce_AudioFormatWriterOptions.h:66), usados no render float32 do teste.
 
+## Kit do beta (plano 06-03), verificado em 2026-12-26
+- [fato] **Versão:** `juce_add_plugin` herda a `PROJECT_VERSION` quando o alvo não passa `VERSION`. O código está em JUCE 9.0.5, `extras/Build/CMake/JUCEUtils.cmake:1800`: `_juce_set_property_if_not_set(${target} VERSION ${PROJECT_VERSION})`. Daí vêm `JucePlugin_VersionString` e a versão dos bundles. CIPHRA 0.9.0 por decisão do Carlos (PLAN do 06-03).
+- [fato] **Caminhos de instalação VST3:** "Plug-in Locations", VST 3 Developer Portal (steinbergmedia.github.io/vst3_dev_portal, Technical Documentation → Locations Format), lido em 2026-12-26.
+  - macOS: `~/Library/Audio/Plug-ins/VST3/` e `/Library/Audio/Plug-ins/VST3/`.
+  - Windows: `%LOCALAPPDATA%/Programs/Common/VST3/` e `/Program Files/Common Files/VST3/`.
+  - Linux: `$HOME/.vst3/`, `/usr/lib/vst3/`, `/usr/lib64/vst3/` e `/usr/local/lib{,64}/vst3/`.
+- [recomendação] **Caminho do AU** (`~/Library/Audio/Plug-Ins/Components/` e `/Library/Audio/Plug-Ins/Components/`): base 17 §7. A documentação da Apple não foi lida; conferir num Mac no 06-05.
+- [pendente] **`xattr -dr com.apple.quarantine`** e **`killall -9 AudioComponentRegistrar`** para o beta ad hoc: conferir num Mac no 06-05.
+- [fato] **Inventário de terceiros:**
+  - `JUCE.spdx.json` (JUCE 9.0.5): nome, versão, licença SPDX e origem de cada componente embutido.
+  - Inclusão no binário conferida pelos símbolos de `CIPHRA.so` com `nm -C`. Presentes: FLAC__, vorbis_, ogg_, opus_, ope_encoder, op_open, hb_buffer, SBAlgorithm, png_create, jpeg_, WebP, lunasvg, plutovg, inflate e Steinberg. Ausentes: lilv_, b2World, JS_NewRuntime e oboe. Os 18 "choc" eram `juce::Colours::chocolate`.
+  - `JUCE_ASIO` vale 0 por padrão (juce_audio_devices.h:134-136).
+- [fato] **Lista de licenças da FSF** (gnu.org/licenses/license-list.html), lida em 2026-12-26, com a página truncada em ~40 k de 107 k caracteres.
+  - Compatíveis com a GPLv3: Apache-2.0; compatíveis com a GPL: zlib, Modified BSD, Expat, ISC e IJG (com documentação das mudanças).
+  - AGPLv3: "technically not compatible with GPLv3 in a strict sense"; a combinação vale pela seção 13 das duas licenças.
+  - libpng, MIT-Modern-Variant e OFL 1.1 não estavam no trecho lido [pendente].
+
 ## Pendentes de leitura (não citar como fato até ler)
 - M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.

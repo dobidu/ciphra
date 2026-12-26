@@ -1,4 +1,4 @@
-# TESTING — CIPHRA (v1.1, planos 06-01 e 06-02)
+# TESTING — CIPHRA (v1.2, planos 06-01 a 06-03)
 
 Como testar o CIPHRA localmente e o que cada nível valida. Os critérios estão em `docs/ACCEPTANCE.md`; as versões das
 ferramentas, com a data de verificação, estão em `docs/FONTES.md`. Skill aplicada: plugin-test-harness (base 17).
@@ -76,6 +76,22 @@ O comando e os casos estão em `benchmarks/README.md`; a rodada de referência, 
 
 Os testes T5 rodam sobre os `.vst3` do próprio build: reconstrua antes do `ctest`. O pluginval grava o relatório
 completo em `build-validacao/_validadores/logs/` (o ctest só mostra a saída quando falha).
+
+## Kit do beta (plano 06-03)
+
+```bash
+bash scripts/empacotar.sh            # build Release em build-beta/ (sem testes) e out/beta/CIPHRA-<versão>-<so>-<arch>.zip
+bash scripts/empacotar.sh --sem-build # só reempacota um build-beta existente
+```
+
+- **Conteúdo do pacote:** CIPHRA.vst3, CIPHRA-Q.vst3 e o Standalone (no macOS também os AUs); `LICENSE.txt`,
+  `THIRD-PARTY-LICENSES.md`, `INSTALAR.md` e `USAGE.md`; a pasta `licencas/` com os textos de terceiros e as OFL das
+  fontes.
+- **Conferência no Linux** (06-03): descompactar num diretório novo e rodar:
+  - pluginval nível 10 nos dois `.vst3`;
+  - o Standalone sob `xvfb-run` por alguns segundos, sem crash.
+- **macOS e Windows:** ramos escritos no script, `[pendente]` até o 06-05. No macOS a assinatura é ad hoc
+  (`codesign -s -`), sem notarização (ADR-020).
 
 ## T5 em detalhe
 

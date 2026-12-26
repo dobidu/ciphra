@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# Kit do beta (plano 06-03, AC-3): build Release e pacote ZIP do CIPHRA para o SO atual.
+#
+#   bash scripts/empacotar.sh [--build-dir DIR] [--sem-build]
+#
+# Saída: out/beta/CIPHRA-<versão>-<so>-<arch>/ e out/beta/CIPHRA-<versão>-<so>-<arch>.zip, com o SHA-256 impresso.
+# Linux: verificado no 06-03. macOS e Windows: ramos escritos, [pendente] até o 06-05 (máquinas do Carlos).
+# Sem notarização e sem identidade de assinatura (ADR-020): no macOS só assinatura ad hoc.
+set -euo pipefail
+
+RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+BUILD="$RAIZ/build-beta"
+COMPILAR=1
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --build-dir) BUILD="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2 ;;
+        --sem-build) COMPILAR=0; shift ;;
+        -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+        *) echo "opção desconhecida: $1" >&2; exit 2 ;;
+    esac
+done
+
+VERSAO="$(sed -n 's/^project(CIPHRA VERSION \([0-9.]*\).*/\1/p' "$RAIZ/CMakeLists.txt")"
+[ -n "$VERSAO" ] || { echo "versão não encontrada no CMakeLists.txt" >&2; exit 1; }
+
+case "$(uname -s)" in
+    Linux*) SO=linux ;;
+    Darwin*) SO=macos ;;
+    MINGW*|MSYS*|CYGWIN*) SO=windows ;;
+    *) echo "SO não suportado: $(uname -s)" >&2; exit 1 ;;
+esac
+ARCH="$(uname -m)"
+[ "$SO" = macos ] && ARCH=universal  # [pendente] 06-05: confirmar CMAKE_OSX_ARCHITECTURES
+
+ALVOS=(CIPHRA_VST3 CIPHRA_Standalone CIPHRAQ_VST3)
+[ "$SO" = macos ] && ALVOS+=(CIPHRA_AU CIPHRAQ_AU)
+
+if [ "$COMPILAR" = 1 ]; then
+    EXTRA=()
+    [ "$SO" = macos ] && EXTRA+=(-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64")
+    cmake -S "$RAIZ" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCIPHRA_BUILD_TESTS=OFF -DCIPHRA_BUILD_TOOLS=OFF \
+        "${EXTRA[@]+"${EXTRA[@]}"}"
+    cmake --build "$BUILD" --config Release --parallel --target "${ALVOS[@]}"
+fi
+
+ART="$BUILD/src/plugin"
+NOME="CIPHRA-$VERSAO-$SO-$ARCH"
+DEST="$RAIZ/out/beta/$NOME"
+rm -rf "$DEST" "$DEST.zip"
+mkdir -p "$DEST/licencas"
+
+copiar() { # origem destino; falha se a origem não existe
+    [ -e "$1" ] || { echo "artefato ausente: $1" >&2; exit 1; }
+    cp -R "$1" "$2"
+}
+
+case "$SO" in
+    linux)
+        copiar "$ART/CIPHRA_artefacts/Release/VST3/CIPHRA.vst3" "$DEST/"
+        copiar "$ART/CIPHRAQ_artefacts/Release/VST3/CIPHRA-Q.vst3" "$DEST/"
+        copiar "$ART/CIPHRA_artefacts/Release/Standalone/CIPHRA" "$DEST/"
+        ;;
+    macos) # [pendente] 06-05
+        copiar "$ART/CIPHRA_artefacts/Release/VST3/CIPHRA.vst3" "$DEST/"
+        copiar "$ART/CIPHRAQ_artefacts/Release/VST3/CIPHRA-Q.vst3" "$DEST/"
+        copiar "$ART/CIPHRA_artefacts/Release/AU/CIPHRA.component" "$DEST/"
+        copiar "$ART/CIPHRAQ_artefacts/Release/AU/CIPHRA-Q.component" "$DEST/"
+        copiar "$ART/CIPHRA_artefacts/Release/Standalone/CIPHRA.app" "$DEST/"
+        for b in "$DEST"/*.vst3 "$DEST"/*.component "$DEST"/*.app; do
+            codesign --force --deep -s - "$b"   # ad hoc (ADR-020: sem conta Apple Developer)
+        done
+        ;;
+    windows) # [pendente] 06-05
+        copiar "$ART/CIPHRA_artefacts/Release/VST3/CIPHRA.vst3" "$DEST/"
+        copiar "$ART/CIPHRAQ_artefacts/Release/VST3/CIPHRA-Q.vst3" "$DEST/"
+        copiar "$ART/CIPHRA_artefacts/Release/Standalone/CIPHRA.exe" "$DEST/"
+        ;;
+esac
+
+# Documentos e licenças (GPLv3, ADR-001; textos de terceiros exigidos por BSD/MIT/zlib/IJG/OFL na distribuição binária).
+copiar "$RAIZ/LICENSE" "$DEST/LICENSE.txt"
+copiar "$RAIZ/THIRD-PARTY-LICENSES.md" "$DEST/"
+copiar "$RAIZ/docs/INSTALAR.md" "$DEST/"
+copiar "$RAIZ/docs/USAGE.md" "$DEST/"
+JUCE_SRC="$(sed -n 's/^JUCE_SOURCE_DIR:[A-Z]*=//p' "$BUILD/CMakeCache.txt" | head -1)"
+[ -d "$JUCE_SRC" ] || JUCE_SRC="$BUILD/_deps/juce-src"
+M="$JUCE_SRC/modules"
+# nome-no-pacote:caminho (lista igual à de THIRD-PARTY-LICENSES.md)
+LICENCAS=(
+    "JUCE-LICENSE.md:$JUCE_SRC/LICENSE.md"
+    "zlib.txt:$M/juce_core/zip/zlib/LICENSE"
+    "HarfBuzz.txt:$M/juce_graphics/fonts/harfbuzz/COPYING"
+    "SheenBidi.txt:$M/juce_graphics/unicode/sheenbidi/LICENSE"
+    "LunaSVG.txt:$M/juce_graphics/drawables/lunasvg/LICENSE"
+    "PlutoVG.txt:$M/juce_graphics/drawables/lunasvg/plutovg/LICENSE"
+    "libpng.txt:$M/juce_graphics/image_formats/pnglib/LICENSE"
+    "jpeglib-README.txt:$M/juce_graphics/image_formats/jpglib/README"
+    "libwebp.txt:$M/juce_graphics/image_formats/libwebp/COPYING"
+    "FLAC.txt:$M/juce_audio_formats/codecs/flac/Flac Licence.txt"
+    "libogg.txt:$M/juce_audio_formats/codecs/ogg/COPYING"
+    "libvorbis.txt:$M/juce_audio_formats/codecs/vorbis/COPYING"
+    "Opus.txt:$M/juce_audio_formats/codecs/opus/opus/COPYING"
+    "opusfile.txt:$M/juce_audio_formats/codecs/opus/opusfile/COPYING"
+    "libopusenc.txt:$M/juce_audio_formats/codecs/opus/libopusenc/COPYING"
+    "VST3_SDK.txt:$M/juce_audio_processors_headless/format_types/VST3_SDK/LICENSE.txt"
+)
+[ "$SO" = macos ] && LICENCAS+=("AudioUnitSDK.txt:$M/juce_audio_plugin_client/AU/AudioUnitSDK/LICENSE.txt")
+for par in "${LICENCAS[@]}"; do
+    copiar "${par#*:}" "$DEST/licencas/${par%%:*}"
+done
+for f in "$RAIZ"/resources/fontes/*/; do
+    copiar "$f/OFL.txt" "$DEST/licencas/fonte-$(basename "$f")-OFL.txt"
+done
+
+( cd "$RAIZ/out/beta" && cmake -E tar cf "$NOME.zip" --format=zip "$NOME" )
+echo "pacote: $DEST.zip"
+cmake -E sha256sum "$DEST.zip"

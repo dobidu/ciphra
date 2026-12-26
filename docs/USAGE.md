@@ -1,6 +1,15 @@
-# CIPHRA — Uso (rascunho de manual, v0.3)
+# CIPHRA — Uso (manual do beta, v1.0 · CIPHRA 0.9.0)
 
-> **Estado (2026-12-26):** o plugin (VST3, Standalone; AU no macOS) já toca a cadeia inteira, com os 42 parâmetros automatizáveis, MIDI out, sidechain, tempo da tinta e estado salvo com a sessão (planos 05-01 a 05-05). A janela é o editor próprio (plano 05-06, `docs/img/editor.png`), nos temas Fósforo (padrão) e Caderno. A LUPA (ao vivo e sobre arquivo) e a Exportar revelação vieram no 05-07; a carga de imagem e de amostra (arrastar ou Escolher arquivo…) e os presets de fábrica vieram no 05-08 (ADR-031). Sem carga, o plugin usa a imagem `rosto64` e a amostra de teste embutidas. A versão final deste manual é da fase 06. IDs e faixas dos parâmetros em [`PARAMS.md`](PARAMS.md).
+> **Beta fechado, por convite (ADR-020).** O CIPHRA 0.9.0 traz:
+> - a cadeia inteira (QUEDA, GOLPE, TINTA) com os 42 parâmetros automatizáveis;
+> - MIDI out (no VST3 e no AU), sidechain como portador e tempo da tinta;
+> - estado salvo com a sessão;
+> - o editor próprio, nos temas Fósforo e Caderno;
+> - a LUPA, ao vivo e sobre arquivo, e a Exportar revelação;
+> - a carga de imagem e de amostra e 7 presets de fábrica.
+>
+> Instalação e limites do beta: [`INSTALAR.md`](INSTALAR.md). IDs e faixas dos parâmetros: [`PARAMS.md`](PARAMS.md).
+> Sem carga, o plugin usa a imagem `rosto64` e a amostra de teste embutidas.
 
 ## Em uma frase
 Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quique vira um golpe. O som dos golpes carrega uma imagem que só aparece num espectrograma com janela de 16384 pontos.
@@ -47,12 +56,12 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
   - Depois de silêncio, p = 0 leva alguns segundos para chegar ao nível.
 
 ## Para a obra sobreviver
-- **Formato:** exporte em WAV ou FLAC, sem perdas. `[medido]` (oráculo, Substituição padrão): MP3 e AAC a 128 kbit/s baixam ρ₁ em ~0,01; a imagem sobrevive, mas FLAC continua sendo o meio canônico.
+- **Formato:** exporte em WAV ou FLAC, sem perdas. `[medido]` no plugin (AC-T6, plano 06-03; preset Padrão, 32 s): ρ₁ 0,86 no render; MP3 128k baixa para 0,85 e AAC 128k para 0,85 (quedas de 0,007 e 0,012; a meta é ≤ 0,05). A imagem sobrevive, mas FLAC continua sendo o meio canônico.
 - **Sem reamostragem nem time-stretch depois:** as linhas são definidas em Hz e o espaçamento de 11,72 Hz é a CHAVE.
 - **Compressor, limitador e EQ depois do CIPHRA:** efeito sobre a tinta **[pendente]**, a medir. Um notch estreito na banda remove as linhas que atingir.
 - **Sem realimentação forte:** não ligue a saída do CIPHRA de volta na própria entrada com ganho acima de −3 dB (envio com feedback). A Substituição diverge nesse laço `[medido]` (05-02). Se isso acontecer, uma guarda de segurança silencia o bloco e reinicia a tinta quando a saída passa de +18 dBFS (ADR-025): você ouve cortes, não um estouro. Com o laço a −3 dB ou menos, fica estável.
 - **Sidechain como portador:** ligue o barramento de entrada "Sidechain" no host e ponha `tinta.portador` em Sidechain. A imagem é escrita no áudio que chega pelo sidechain, e a voz interna fica muda (os golpes seguem no MIDI out). Em Ambos, voz e sidechain são somados (ADR-024). Com o sidechain desligado, o portador Sidechain fica em silêncio.
-- **MIDI out:** cada golpe vira note-on e note-off na amostra seguinte ("one-shot"). Golpes do gatilho Transporte usam a nota 36 (C1); sem BPM do host, 120 (ADR-024). No Standalone, o JUCE não reserva o buffer de MIDI, então o MIDI out pode alocar nos primeiros blocos; em VST3 e AU isso não acontece.
+- **MIDI out:** cada golpe vira note-on e note-off na amostra seguinte ("one-shot"). Golpes do gatilho Transporte usam a nota 36 (C1); sem BPM do host, 120 (ADR-024). **O Standalone não tem MIDI out** (ADR-032): para mandar os golpes como notas, use o VST3 ou o AU num host.
 - **Estado:** a sessão guarda todos os parâmetros, a imagem e a amostra do usuário sem perda (float32 comprimido, ADR-023). Recarregar dá a mesma saída, amostra por amostra.
 
 ## A janela (plano 05-06)
@@ -101,14 +110,14 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 | Preset | O que muda | Pico (dBFS) | ρ₁ | ρ₂ |
 |---|---|---|---|---|
 | Padrão | tudo no padrão (Substituição) | −3,6 | 0,84 | 0,51 |
-| Positivo legível | Positivo, 1 coluna/s | −4,0 | 0,44 | 0,65 |
+| Positivo lento | Positivo, 1 coluna/s | −4,0 | 0,44 | 0,65 |
 | Entalhe | Entalhe | −3,9 | −0,55 | −0,31 |
-| Véu baixo | Positivo, VÉU −24 dB | −3,9 | 0,04 | 0,10 |
+| Véu baixo | Positivo, VÉU −12 dB | −3,9 | 0,37 | 0,52 |
 | Pincel | Positivo, PINCEL 0,7 | −3,9 | 0,37 | 0,57 |
 | Caos na mesa | Caos, Relevo da mesa 0,3, Mesa → restituição 0,5 | −3,8 | 0,75 | 0,35 |
 | Rolo invertido | Inverter, quantização 0,7, grade 1/16 | −6,2 | 0,85 | 0,53 |
 
-- Leitura: no Entalhe a imagem sai em negativo (ρ < 0 contra a imagem positiva). No Positivo a imagem também aparece sem a CHAVE (ρ₂ alto); a ocultação é da Substituição. Com o VÉU a −24 dB a escrita fica abaixo do portador e quase não se lê nesta janela `[medido]`.
+- Leitura: no Entalhe a imagem sai em negativo (ρ < 0 contra a imagem positiva). No Positivo a imagem também aparece sem a CHAVE (ρ₂ alto); a ocultação é da Substituição. O VÉU abaixo de −12 dB põe a escrita sob o portador: a −18 dB ρ₁ cai para 0,12 e a −24 dB para 0,04 nesta janela `[medido]` (plano 06-03).
 
 ## CIPHRA-Q (só MIDI)
 O CIPHRA-Q é o QUEDA sem som: o rolo físico vira notas MIDI para tocar qualquer bateria ou sampler.
