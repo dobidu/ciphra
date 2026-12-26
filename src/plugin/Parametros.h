@@ -92,6 +92,13 @@ std::vector<std::unique_ptr<juce::RangedAudioParameter>> criarParametros();
 juce::AudioProcessorValueTreeState::ParameterLayout criarLayout();
 // CIPHRA-Q (ADR-027): 18 de QUEDA, saida.midi, saida.bypass, tinta.linhas.
 bool pertenceAoQ(const juce::String& id);
+
+// Depois de AudioProcessorValueTreeState::replaceState (message thread): leva o valor normalizado bruto de cada
+// parâmetro ao valor do estado. O adaptador do APVTS só reescreve o parâmetro se o valor desnormalizado mudou, e
+// AudioParameterBool/Choice/Int guardam o normalizado bruto: um bool em 0,62 (= true) não volta a 1,0 ao restaurar
+// um estado com true, e o controller VST3 lê 0,62 (pluginval "Plugin state restoration", plano 06-01). Sem notificar
+// o host: o controller VST3 lê getValue() em setComponentState depois do setState (juce_audio_plugin_client_VST3.cpp).
+void alinharAoEstado(juce::AudioProcessorValueTreeState& apvts);
 juce::AudioProcessorValueTreeState::ParameterLayout criarLayoutQ();
 
 } // namespace ciphra::plugin

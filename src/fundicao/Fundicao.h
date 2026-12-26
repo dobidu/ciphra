@@ -78,8 +78,9 @@ public:
     Fundicao(const Fundicao&) = delete;
     Fundicao& operator=(const Fundicao&) = delete;
 
-    // Fora do audio thread. Os triplos buffers já preparados (RT-02) e não nulos; a FUNDIÇÃO passa a ser
-    // o único escritor deles. Inicia a thread.
+    // Fora do audio thread. Os triplos buffers já preparados (RT-02); a FUNDIÇÃO passa a ser o único escritor
+    // deles. Inicia a thread. `moldes` e `imagens` não nulos; `amostras` pode ser nulo (RT-26, plano 06-01: o
+    // CIPHRA-Q não tem GOLPE): carregarAmostra ainda copia, mas nada é construído nem publicado.
     // imagensMedidor (opcional, plano 05-05): a mesma ImageTable é publicada também ali, para o Medidor. Cada
     // triplo buffer tem um só leitor (RT-24): `imagens` o audio thread, `imagensMedidor` a thread do Medidor.
     void iniciar(comum::TriploBuffer<queda::Molde>* moldes, comum::TriploBuffer<tinta::ImageTable>* imagens,

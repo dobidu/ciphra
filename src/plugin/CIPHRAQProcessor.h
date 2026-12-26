@@ -8,7 +8,6 @@
 #include "Ponte.h"
 #include "SaidaMidi.h"
 #include "comum/TriploBuffer.h"
-#include "golpe/Amostra.h"
 #include "queda/Agendador.h"
 #include "queda/Molde.h"
 #include "tinta/ImageTable.h"
@@ -48,7 +47,8 @@ public:
     int getNumPrograms() override { return 1; }
     int getCurrentProgram() override { return 0; }
     void setCurrentProgram(int) override {}
-    const juce::String getProgramName(int) override { return {}; }
+    // Nome não vazio: o validator do VST3 SDK reprova programa sem nome (plano 06-01, "Programlist ... has no name").
+    const juce::String getProgramName(int) override { return juce::String::fromUTF8(u8"Padrão"); }
     void changeProgramName(int, const juce::String&) override {}
 
     void getStateInformation(juce::MemoryBlock& destino) override;
@@ -87,7 +87,6 @@ private:
     ciphra::plugin::Ponte ponte_;
     std::unique_ptr<ciphra::comum::TriploBuffer<ciphra::queda::Molde>> moldes_;
     std::unique_ptr<ciphra::comum::TriploBuffer<ciphra::tinta::ImageTable>> imagens_;
-    std::unique_ptr<ciphra::comum::TriploBuffer<ciphra::golpe::Amostra>> amostras_; // a FUNDIÇÃO exige; nunca carregada
     std::unique_ptr<ciphra::queda::Agendador> agendador_;
     std::unique_ptr<ciphra::fundicao::Fundicao> fundicao_;
     std::atomic<bool> preparado_{false};

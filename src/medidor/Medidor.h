@@ -22,8 +22,11 @@ namespace ciphra::medidor
 inline constexpr int PEDACO = 256;
 struct Pedaco
 {
-    std::array<float, PEDACO> portador{}; // média dos canais do portador, antes da TINTA (referência da Margem)
-    std::array<float, PEDACO> saida{};    // média dos canais da saída da TINTA
+    // Sem `{}` (RT-27, plano 06-01): o produtor escreve só as p.n amostras válidas, e o consumidor só lê essas;
+    // zerar 2 KB por pedaço no audio thread era custo sem uso. A cópia para o anel da FifoSpsc segue sendo do
+    // pedaço inteiro (cópia trivial, src/core/comum/FifoSpsc.h; mudar isso tocaria o núcleo).
+    std::array<float, PEDACO> portador; // média dos canais do portador, antes da TINTA (referência da Margem)
+    std::array<float, PEDACO> saida;    // média dos canais da saída da TINTA
     std::int64_t n0 = 0;                  // índice da 1.ª amostra no fluxo do produtor (detecta lacunas)
     double p0 = 0.0;                      // posição da imagem (colunas) na 1.ª amostra (relógio do 05-03)
     double dp = 0.0;                      // avanço por amostra (c/fs)

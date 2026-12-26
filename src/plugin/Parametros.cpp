@@ -173,4 +173,20 @@ juce::AudioProcessorValueTreeState::ParameterLayout criarLayoutQ()
     return l;
 }
 
+void alinharAoEstado(juce::AudioProcessorValueTreeState& apvts)
+{
+    for (auto* base : apvts.processor.getParameters())
+    {
+        auto* p = dynamic_cast<juce::RangedAudioParameter*>(base);
+        if (p == nullptr)
+            continue;
+        const auto* bruto = apvts.getRawParameterValue(p->getParameterID());
+        if (bruto == nullptr)
+            continue;
+        const float alvo = p->convertTo0to1(bruto->load());
+        if (std::abs(p->getValue() - alvo) > 0.0f)
+            p->setValue(alvo);
+    }
+}
+
 } // namespace ciphra::plugin

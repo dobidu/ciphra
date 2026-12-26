@@ -204,6 +204,7 @@ private:
     std::atomic<int> preset_{0};                // programa de fábrica atual (CPUI v3)
     std::atomic<std::uint64_t> versaoAmostra_{0}; // trocas da amostra (o GOLPE recalcula o espectro)
     std::atomic<bool> preparado_{false}; // RT-18: escrito em prepare/release, lido no processBlock
+    bool midiOutPermitido_ = true;       // ADR-032: false no Standalone; fixado no construtor, só lido depois
 
     // Áreas de trabalho do audio thread (alocadas em prepareToPlay).
     std::vector<float> mono_;

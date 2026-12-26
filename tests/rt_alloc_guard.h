@@ -31,6 +31,7 @@ inline constexpr bool guardaAtiva = true;
 std::uint64_t alocacoesRt() noexcept;
 std::uint64_t alocacoesTotais() noexcept;
 void marcarThreadRt(bool rt) noexcept;
+std::uint64_t bytesNestaThread() noexcept; // plano 06-01: bytes pedidos a operator new pela thread que chama
 
 class ScopedThreadRt
 {
@@ -61,6 +62,7 @@ namespace detalhe
 inline std::atomic<std::uint64_t> contadorRt{0};
 inline std::atomic<std::uint64_t> contadorTotal{0};
 inline thread_local bool threadRt = false;
+inline thread_local std::uint64_t bytesThread = 0; // plano 06-01 (RT-26): bytes pedidos por esta thread
 
 inline void registrar() noexcept
 {
@@ -72,12 +74,14 @@ inline void registrar() noexcept
 inline void* alocar(std::size_t n) noexcept
 {
     registrar();
+    bytesThread += n;
     return std::malloc(n == 0 ? 1 : n);
 }
 
 inline void* alocarAlinhado(std::size_t n, std::size_t alinhamento) noexcept
 {
     registrar();
+    bytesThread += n;
     if (alinhamento < sizeof(void*))
         alinhamento = sizeof(void*);
     const std::size_t arredondado = ((n == 0 ? 1 : n) + alinhamento - 1) / alinhamento * alinhamento;
@@ -88,6 +92,7 @@ inline void* alocarAlinhado(std::size_t n, std::size_t alinhamento) noexcept
 std::uint64_t alocacoesRt() noexcept { return detalhe::contadorRt.load(std::memory_order_relaxed); }
 std::uint64_t alocacoesTotais() noexcept { return detalhe::contadorTotal.load(std::memory_order_relaxed); }
 void marcarThreadRt(bool rt) noexcept { detalhe::threadRt = rt; }
+std::uint64_t bytesNestaThread() noexcept { return detalhe::bytesThread; }
 } // namespace ciphra::teste
 
 #ifndef CIPHRA_SANITIZER_SUBSTITUI_NEW

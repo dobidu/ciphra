@@ -58,6 +58,8 @@ CIPHRAProcessor::CIPHRAProcessor()
       medidor_(std::make_unique<medidor::Medidor>()),
       imagensUi_(std::make_unique<comum::TriploBuffer<tinta::ImageTable>>())
 {
+    // ADR-032 (RT-21, plano 06-01): o wrapperType é fixado pelo AudioProcessor antes deste corpo.
+    midiOutPermitido_ = wrapperType != wrapperType_Standalone;
     {
         auto modelo = std::make_unique<tinta::ImageTable>(); // 512 KB: fora da pilha
         imagensUi_->prepare(*modelo); // uma vez só: o leitor (LUPA) pode existir antes do prepareToPlay (RT-02)
@@ -507,7 +509,10 @@ void CIPHRAProcessor::processBlock(juce::AudioBuffer<float>& buffer, juce::MidiB
     }
 
     // ---- MIDI out (R3a, note-off pendente): SaidaMidi, comum ao CIPHRA-Q (plano 05-04) ----
-    saidaMidi_.escrever(midi, eventos_.data(), saidaEventos.n, n, s.midiOut);
+    // ADR-032 (RT-21): no Standalone o MidiBuffer é do AudioProcessorPlayer, que não o reserva (incomingMidi
+    // privado, juce_AudioProcessorPlayer.h:146, sem ensureSize): escrever golpes ali pode crescer o buffer no
+    // audio thread. Lá o MIDI out fica desligado; VST3 e AU reservam 2048 B (FONTES S2).
+    saidaMidi_.escrever(midi, eventos_.data(), saidaEventos.n, n, s.midiOut && midiOutPermitido_);
 
     alimentoUi_.fimBloco(t0Ui, n, agendador_->rolosAtivos(), ponte_.ultimoLs(), t.disponivel, t.tocando);
     amostrasTotal_ += n;
@@ -579,6 +584,7 @@ void CIPHRAProcessor::setStateInformation(const void* dados, int tamanho)
     ultimoErroEstado_.clear();
     // Parâmetros: o APVTS publica nos atômicos; a ponte aplica no próximo bloco (RT-06/07/13/14/16).
     apvts_.replaceState(c->parametros);
+    plugin::alinharAoEstado(apvts_); // pluginval: bool/choice com normalizado bruto (plano 06-01)
     const auto ui = plugin::estadoui::lerUi(c->ui); // bloco vazio (estado antigo) → padrão; o editor acompanha
     definirTema(ui.tema);
     definirVistaLupa(ui.lupa);

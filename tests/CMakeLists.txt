@@ -103,6 +103,7 @@ if(CIPHRA_BUILD_PLUGIN AND CIPHRA_BUILD_TOOLS)
         test_plugin_lupa.cpp
         test_plugin_cargas.cpp
         test_plugin_presets.cpp
+        test_plugin_contratos.cpp
     )
     # Os módulos JUCE entram PRIVATE no CIPHRA: o teste usa os mesmos include dirs e definições
     # (JucePlugin_*, JUCE_MODULE_AVAILABLE_*) do shared code; os objetos vêm da lib estática.
@@ -128,11 +129,12 @@ endif()
 
 # CIPHRA-Q (plano 05-04): executável próprio (dois targets JUCE não cabem no mesmo binário).
 if(CIPHRA_BUILD_PLUGIN)
-    add_executable(ciphra_tests_q test_plugin_q.cpp)
+    # test_plugin_contratos.cpp entra nos dois executáveis; CIPHRA_CONTRATOS_Q escolhe o processor (plano 06-01).
+    add_executable(ciphra_tests_q test_plugin_q.cpp test_plugin_contratos.cpp)
     target_include_directories(ciphra_tests_q PRIVATE ${CMAKE_CURRENT_SOURCE_DIR} ${PROJECT_SOURCE_DIR}/src/plugin
         $<TARGET_PROPERTY:CIPHRAQ,INCLUDE_DIRECTORIES>)
     target_compile_definitions(ciphra_tests_q PRIVATE $<TARGET_PROPERTY:CIPHRAQ,COMPILE_DEFINITIONS>
-        CIPHRA_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs")
+        CIPHRA_DOCS_DIR="${PROJECT_SOURCE_DIR}/docs" CIPHRA_CONTRATOS_Q=1)
     target_link_libraries(ciphra_tests_q PRIVATE CIPHRAQ ciphra_warnings Catch2::Catch2WithMain)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         target_compile_options(ciphra_tests_q PRIVATE -Wno-mismatched-new-delete)

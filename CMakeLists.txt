@@ -14,6 +14,7 @@ option(CIPHRA_BUILD_PLUGIN "Constrói o alvo de plugin (requer JUCE)" ON)
 option(CIPHRA_BUILD_TESTS "Constrói os testes Catch2" ON)
 option(CIPHRA_BUILD_TOOLS "Constrói as ferramentas offline (tools/render)" ON)
 option(CIPHRA_TSAN "Compila núcleo e testes com ThreadSanitizer (clang/gcc)" OFF)
+option(CIPHRA_VALIDADORES "Alvos CTest do pluginval e do validator do VST3 SDK (rede na configuração; plano 06-01)" OFF)
 
 # Versões pinadas e verificadas: docs/FONTES.md (F12–F14).
 set(CIPHRA_JUCE_TAG "9.0.5")
@@ -63,4 +64,13 @@ if(CIPHRA_BUILD_TESTS)
     )
     enable_testing()
     add_subdirectory(tests)
+endif()
+
+# Validadores de formato (plano 06-01): opt-in, precisam dos alvos de plugin.
+if(CIPHRA_VALIDADORES)
+    if(NOT CIPHRA_BUILD_PLUGIN)
+        message(FATAL_ERROR "CIPHRA_VALIDADORES=ON exige CIPHRA_BUILD_PLUGIN=ON")
+    endif()
+    enable_testing()
+    include(cmake/Validators.cmake)
 endif()

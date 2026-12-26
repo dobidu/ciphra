@@ -16,7 +16,6 @@ CIPHRAQProcessor::CIPHRAQProcessor()
       apvts_(*this, nullptr, "CIPHRA", plugin::criarLayoutQ()),
       moldes_(std::make_unique<comum::TriploBuffer<queda::Molde>>()),
       imagens_(std::make_unique<comum::TriploBuffer<tinta::ImageTable>>()),
-      amostras_(std::make_unique<comum::TriploBuffer<golpe::Amostra>>()),
       agendador_(std::make_unique<queda::Agendador>()),
       fundicao_(std::make_unique<fundicao::Fundicao>())
 {
@@ -84,8 +83,6 @@ void CIPHRAQProcessor::prepareToPlay(double sampleRate, int maximumExpectedSampl
     {
         auto modeloImagem = std::make_unique<tinta::ImageTable>();
         imagens_->prepare(*modeloImagem);
-        auto modeloAmostra = std::make_unique<golpe::Amostra>();
-        amostras_->prepare(*modeloAmostra);
     }
     agendador_->prepare(sampleRate, maxBlock, ORCAMENTO_GOLPES);
     agendador_->ligarMoldes(moldes_.get()); // RT-06
@@ -93,7 +90,9 @@ void CIPHRAQProcessor::prepareToPlay(double sampleRate, int maximumExpectedSampl
     alimentoUi_.prepare(sampleRate);
     amostrasTotal_ = 0;
     fundicao_->ligarMoldesUi(&alimentoUi_.moldes()); // trajetória do ROLO (plano 05-06)
-    fundicao_->iniciar(moldes_.get(), imagens_.get(), amostras_.get());
+    // RT-26 (plano 06-01): sem amostras. O Q não toca o GOLPE; a FUNDIÇÃO não constrói Amostra com ponteiro nulo,
+    // e os ~8,7 MB do triplo buffer de Amostra (3 slots de golpe::Amostra) deixam de ser alocados.
+    fundicao_->iniciar(moldes_.get(), imagens_.get(), nullptr);
     {
         const std::lock_guard<std::mutex> trava(mutexFontes_);
         fundicao_->carregarImagem(imagem_.data(), imgW_, imgH_); // MESA no Caos
@@ -220,6 +219,7 @@ void CIPHRAQProcessor::setStateInformation(const void* dados, int tamanho)
         return;
     ultimoErroEstado_.clear();
     apvts_.replaceState(c->parametros); // parâmetros que o Q não tem são ignorados
+    plugin::alinharAoEstado(apvts_); // pluginval: bool/choice com normalizado bruto (plano 06-01)
     definirTema(plugin::estadoui::ler(c->ui));
     const std::lock_guard<std::mutex> trava(mutexFontes_);
     if (c->imagem)
