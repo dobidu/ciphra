@@ -30,6 +30,7 @@ public:
     juce::RangedAudioParameter& parametro() noexcept { return *param_; }
     // Texto do valor com a unidade do PARAMS (ex.: "0,80", "−12 dB", "2,00 col/s").
     juce::String textoValor() const;
+    juce::String textoDe(double v) const;
 
     std::function<void()> aoClicarSemArrastar; // abre a edição do valor
 

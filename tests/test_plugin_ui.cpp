@@ -191,6 +191,11 @@ TEST_CASE("05-06 AC-5: teclado do knob — setas ±1 passo, Page ±10, Home/End 
     CHECK(comum::igualExato(p->apvts().getRawParameterValue(plugin::id::quedaZonas)->load(), 8.0f));
     // Duplo clique = padrão do parâmetro.
     CHECK(s->isDoubleClickReturnEnabled());
+    // Leitor de tela: o SliderAccessibilityHandler do JUCE lê getTextFromValue (juce_Slider.cpp, 9.0.5); o handler
+    // só nasce com o componente na tela, então o teste confere a função que ele chama, o nome e a faixa (E7).
+    CHECK(s->getTextFromValue(8.0) == "8");
+    CHECK(s->getTitle().isNotEmpty());
+    CHECK(s->getHelpText().startsWith("faixa"));
 }
 
 TEST_CASE("05-06 AC-4: tema no bloco ui do CPHS (ida e volta; blob sem ui → Fósforo)", "[plugin][ui]")

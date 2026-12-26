@@ -1,27 +1,27 @@
 # STATE — CIPHRA
 
-**Atualizado.** 2026-12-25 (05-05 fechado: analise:: e Medidor ao vivo, AC-L3; 161/161, TSan 0, RT aprovado com S3); antes, 2026-12-01: 05-01 a 05-04, 04-07 e gate M2.
+**Atualizado.** 2026-12-25 (05-06 fechado: editores E1/E6, temas, ROLO, medidores; 172/172, TSan 0, RT aprovado com S3; 05-05 fechado antes); antes, 2026-12-01: 05-01 a 05-04, 04-07 e gate M2.
 
 ## Posição no loop
-- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), 8 planos (ADR-024): 05-01 a 05-05 ✅ (`PLAN ✓ → APPLY ✓ → UNIFY ✓`; SUMMARY do 05-05 em `phases/05-plugin/05-05-SUMMARY.md`). **05-06** (editores E1 sem LUPA + E6, temas B/A, ROLO, 3 medidores) `PLAN ✓ → APPLY ◐ → UNIFY ○` (Tasks 1–3 feitas, commits `dc5c859`, `dd74427`; parado no checkpoint human-verify: Carlos compara as capturas com o canvas).
+- Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), 8 planos (ADR-024): 05-01 a 05-06 ✅ (`PLAN ✓ → APPLY ✓ → UNIFY ✓`; SUMMARY do 05-06 em `phases/05-plugin/05-06-SUMMARY.md`; capturas aprovadas pelo Carlos em 2026-12-25). Próximo: **05-07** (LUPA, PNG, cargas, LUPA sobre arquivo). Loop: `PLAN ○ → APPLY ○ → UNIFY ○`.
 - Fase 04 (acoplamentos) ✅ concluída em 2026-12-01: 04-01 a 04-07 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/04-acoplamentos/04-0{1..7}-SUMMARY.md`; revisão RT da fase em `04-05-RT-REPORT.md` (aprovado com S3; o 04-07 não toca `process()`); Margem e escuta em `04-07-MARGEM.md`. Evidência só local (Linux 116/116, TSan local 116/116): CI parado. M1 e M2 completos.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
-- Progresso: M2 [██████████] 100% (fases 03 e 04, 10 planos). **Gate M2 aprovado pelo Carlos em 2026-12-01 (ADR-021)**: AC-T4 ✓; AC-E1a reprova e AC-E1b detecta (16/16), e a tinta da Substituição padrão foi declarada audível; recalibração no M5. M3 [░░░░░░░░░░] 0%.
+- Progresso: M2 [██████████] 100% (fases 03 e 04, 10 planos). **Gate M2 aprovado pelo Carlos em 2026-12-01 (ADR-021)**: AC-T4 ✓; AC-E1a reprova e AC-E1b detecta (16/16), e a tinta da Substituição padrão foi declarada audível; recalibração no M5. M3 [███░░░░░░░] ~30% (fase 05: 6 de 8 planos).
 - Fase 01 (queda) ✅ concluída em 2026-11-05: 01-01 e 01-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/01-queda/01-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/01-queda/01-02-RT-REPORT.md` (aprovado com S3).
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: Carlos aprova as capturas do 05-06 (`docs/img/editor*.png`, `out/docs/editor_*.png`) no checkpoint; depois `/paul:unify`. Em paralelo, o Carlos destrava o CI.
+- Próxima ação única: `/paul:plan` do 05-07. Em paralelo, o Carlos destrava o CI.
 
 ## Git
 - Último commit da fase em `main`: `d93cd21` feat(04-acoplamentos) (04-07 e ADR-020/021; fast-forward; sem CI). `main` e as branches `paul/04-01` a `paul/05-04` estão no remoto (push de 2026-12-01). A fase 05 fica em branches encadeadas (`paul/05-01` → … → `paul/05-05`) até ser integrada em `main` por fast-forward.
 - Fases anteriores: `d80aa3a` feat(03-golpe), `9938bad` feat(02-tinta), `c46b4c5` feat(01-queda), `de0ae24` feat(00-fundacao).
 
 ## Continuidade
-- Última sessão: 2026-12-25 — 05-05 (APPLY + UNIFY). Antes, 2026-12-01 — 04-07, gate M2 (ADR-021), ADR-022 a 026, planos 05-01, 05-02 e 05-03 fechados; documentação revista (README com capturas geradas pelo plugin, USAGE v0.3).
-- Parou em: APPLY do 05-06 no checkpoint human-verify (branch `paul/05-06`; commits locais, sem push). ctest 172/172; TSan 0; RT aprovado com S3.
-- Próxima ação: aprovação das capturas → `/paul:unify .paul/phases/05-plugin/05-06-PLAN.md`.
-- Arquivo de retomada: `.paul/phases/05-plugin/05-06-APPLY-LOG.md`.
+- Última sessão: 2026-12-25 — 05-05 (APPLY + UNIFY) e 05-06 (PLAN + APPLY + UNIFY). Antes, 2026-12-01 — 04-07, gate M2 (ADR-021), ADR-022 a 026, planos 05-01, 05-02 e 05-03 fechados; documentação revista (README com capturas geradas pelo plugin, USAGE v0.3).
+- Parou em: 05-06 fechado (branch `paul/05-06`, encadeada a `paul/05-05`; commits locais, sem push). ctest 172/172; TSan 0; RT aprovado com S3.
+- Próxima ação: `/paul:plan` do 05-07 (branch `paul/05-07` a partir de `paul/05-06`).
+- Arquivo de retomada: `.paul/phases/05-plugin/05-06-SUMMARY.md`.
 - Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0; Pillow pelo matplotlib); `out/` fora do git; golden: restaurar `queda_caos_seed*` de HEAD ao regenerar e juntar o MANIFEST **preservando as notas** (`nota_*`); imagens do README: `xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs && python3 tools/docs/figuras.py`.
 - Branch atual: `main` (fase 04 integrada). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
 
@@ -49,9 +49,10 @@
 | 05-03 | ~4h (com documentação) | 3/3 (Task 2 junto da 1; avisarChaveNova acrescentado; 3 correções de teste; MANIFEST restaurado; README com capturas; CI não rodou) |
 | 05-04 | ~3h | 3/3 (estado movido para o processor; errata "sem avisos" dos planos 05-01 a 05-03: 58 → 0; CI não rodou) |
 | 05-05 | ~5h | 3/3 (8 desvios D1–D8; 3 correções de teste no qualify; janela 163 → 67 ms; RT-27/28 abertos, RT-29 corrigido; CI não rodou) |
+| 05-06 | ~6h | 3/3 + checkpoint (13 desvios D1–D13; segfault de estáticos do JUCE no harness; valor do leitor de tela corrigido no UNIFY; RT-30 aberto, RT-31 corrigido; CI não rodou) |
 
 ## Decisões acumuladas
-Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020 (com emenda do 04-07), 021, 022, 023, 024, 025, 026, 027, 028.
+Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020 (com emenda do 04-07), 021, 022, 023, 024, 025, 026, 027, 028, 029.
 
 | Decisão | Fase | Impacto |
 |---|---|---|
@@ -89,7 +90,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | 2026-12-01: ADR-026 (Carlos): fora da imagem sem tinta (fade de 50 ms); com host, posição presa à timeline (mudar c salta com rampa); sem host, relógio interno que integra c; saltos e troca de CHAVE pela rampa do ganho de tinta (25 ms + 25 ms) | 05-03 | SPEC §4.3; golden antigos inalterados |
 | 2026-12-01: ADR-027 (Carlos): CIPHRA-Q com código CphQ e produto "CIPHRA-Q", 21 parâmetros (QUEDA + saida.midi + saida.bypass + tinta.linhas); avisos dos headers do núcleo corrigidos no núcleo (sem SYSTEM) | 05-04 | Segundo juce_add_plugin; código fixo daqui em diante |
 | 2026-12-01: ADR-028 (Carlos): medidor ao vivo com janela deslizante de 8 s (a cada 0,5 s); Margem como p5 + % perturbado (pior variante); thread própria ligada com o editor | 05-05 | AC-L3 |
-| 2026-12-25: PLAN do 05-06 (Carlos): ROLO no 05-06; fontes embutidas após verificar a OFL; Margem como 3.º medidor ao lado de ρ₁/ρ₂; editor do Q no 05-06 | 05-06 | ADR-029 e VOCABULARIO v1.2 no APPLY |
+| 2026-12-25: ADR-029 (Carlos, PLAN do 05-06): ROLO no 05-06; fontes embutidas após verificar a OFL (5 famílias OFL 1.1); Margem como 3.º medidor ao lado de ρ₁/ρ₂; editor do Q no 05-06; VOCABULARIO v1.2 | 05-06 | Capturas aprovadas no checkpoint (2026-12-25) |
 | 2026-11-05: R3a B = ⌊2048/18⌋ = 113 golpes/bloco, descarta o mais novo e conta | 01-02 | Adaptador deriva B dos bytes e desconta o MIDI de entrada |
 
 ## Decisões pendentes (Carlos)
@@ -108,7 +109,8 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | ✓ S4: `PositionInfo` bate com F7, exceto `getIsPlaying/Recording/Looping`, que devolvem `bool` | — |
 | ✓ Termos de UI fora do vocabulário → VOCABULARIO v1.2 (ADR-029, 2026-12-25) | 05-06 |
 | ✓ Licenças das fontes da UI: SIL OFL 1.1 nas cinco (FONTES, ADR-029) | 05-06 |
-| Limiar de alerta da Ocultação no medidor (sem fonte) [pendente]; custo de `getHighResolutionTicks` no Windows/macOS (RT-30) | 06 |
+| Limiar de alerta da Ocultação no medidor (sem fonte) [pendente]; custo de `getHighResolutionTicks` no Windows/macOS (RT-30); leitor de tela real (NVDA/VoiceOver) e pluginval com o editor | 06 |
+| Indicador CHAVE "ativo" sem uso no cabeçalho; Legibilidade "nesta lente" | 05-07 |
 | ✓ Moldes Caos não monotônicos em e_base: caos + MESA (β = 0,5); estatística monotônica; nota na SPEC §3.2 (04-04). ≥ 5 golpes só nas sementes do golden (Carlos) | 04 |
 | Licenças Eigen, pocketfft, LTFAT/PHASERET | 07 |
 | ✓ Fases de Schroeder: fórmula por fontes secundárias (FONTES); texto integral de Schroeder 1970 não lido (paywall). ADR-014 mantida | 02 |
@@ -119,7 +121,7 @@ Ver `docs/DECISIONS.md`. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 0
 | ✓ AC-E1a medido (04-07): REPROVA; AC-E1b 16/16 → ADR-021: gate M2 aprovado com a tinta audível | 04-07 |
 | Recalibração da tinta para reduzir a audibilidade (B, R, banda, modo, Substituição parcial), medida pelo `mascaramento_ref.py` (ADR-021), junto da correção do banco (+2,71 dB na borda, ADR-025; medir com `realimentacao_ref.py`) | M5 |
 | ✓ Porta da Margem de mascaramento para C++ (05-05: `src/core/analise/Margem`, |Δ| ~1e-13 dB contra o oráculo; Medidor ao vivo, AC-L3) | 05 |
-| Margem do Medidor só a 48 kHz (Kabal §2.1): reamostrar noutra fs [pendente]; N1 do Medidor é o pedido na Ponte (troca de CHAVE mistura por até uma janela) | 05-06 |
+| Margem do Medidor só a 48 kHz (Kabal §2.1): reamostrar noutra fs [pendente] (a UI mostra "só a 48 kHz"); ✓ troca de CHAVE: a UI mostra "medindo" até a janela publicada terminar 8 s depois (05-06) | 06 |
 | RT-27 (Pedaco zera 2 KB por pedaço; S3) e RT-28 (numeros() com seqlock: nunca no audio thread; S3) | 06 |
 | DAWs disponíveis no Mac e no Windows do Carlos para o AC-Q7 em ≥ 3 hosts reais | 06 |
 | AC-L2: arquivo com fs ≠ 48 kHz — recusa ou reamostragem | 05 |

@@ -66,6 +66,13 @@ SliderCiphra::SliderCiphra(juce::AudioProcessorValueTreeState& apvts, const juce
     setVelocityModeParameters(0.3, 1, 0.0, true, juce::ModifierKeys::shiftModifier);
     anexo_ = std::make_unique<juce::AudioProcessorValueTreeState::SliderAttachment>(apvts, id, *this);
     setDoubleClickReturnValue(true, static_cast<double>(param_->convertFrom0to1(param_->getDefaultValue())));
+    // O AccessibilityHandler do Slider lê o valor por getTextFromValue (juce_Slider.cpp, SliderAccessibilityHandler):
+    // o mesmo texto curto com unidade da tela (E7). A edição digitada aceita vírgula e o sinal tipográfico.
+    textFromValueFunction = [this](double v) { return textoDe(v); };
+    valueFromTextFunction = [](const juce::String& t) {
+        return t.replaceCharacter(',', '.').replace(juce::String::fromUTF8("−"), "-").retainCharacters("0123456789.-+eE")
+            .getDoubleValue();
+    };
     setWantsKeyboardFocus(true);
     setTitle(param_->getName(64));
     setName(param_->getName(64));
@@ -119,10 +126,14 @@ void SliderCiphra::mouseUp(const juce::MouseEvent& e)
 
 juce::String SliderCiphra::textoValor() const
 {
+    return textoDe(getValue());
+}
+
+juce::String SliderCiphra::textoDe(double v) const
+{
     // Texto curto do canvas ("0,80", "1,00 ×", "3000 Hz", "2,00 col/s"): casas pela largura da faixa [recomendação:
     // ≥ 100 → 0, ≥ 10 → 1, senão 2], inteiro para parâmetros inteiros, unidade de PARAMS (label). Duração L como
     // fração de compasso com queda.sync ligado, senão em ms (PARAMS, queda.duracao). Vírgula decimal.
-    const double v = getValue();
     juce::String t;
     if (getComponentID() == id::quedaDuracao)
     {
