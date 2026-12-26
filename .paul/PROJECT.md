@@ -45,6 +45,7 @@ Carlos (dobidu) em produção e live; produtores de IDM/eletrônica experimental
 | 05-04 (2026-12-01) | **R11 ✓:** CIPHRA-Q (MIDI FX) com MIDI out idêntico ao QUEDA do núcleo. **R3:** saída MIDI comum aos dois alvos; nenhuma nota presa em bypass (RT-20). Build sem avisos (58 → 0; errata dos planos 05-01 a 05-03). |
 | 05-05 (2026-12-25) | **R13 ✓ no plugin (sem UI):** Margem (NMR do PEAQ básico) e ρ₁/ρ₂ em C++ iguais aos oráculos (|Δ| ~1e-13 dB / ~1e-8); Medidor ao vivo em thread própria, janela de 8 s a cada 0,5 s (ADR-028), igual ao offline (AC-L3 ✓). **R7:** 0 alocações, saída bit a bit igual com o Medidor ligado, TSan 0, RT aprovado com S3. Margem só a 48 kHz [pendente]. |
 | 05-06 (2026-12-25) | **R6 parcial:** editores próprios E1 (CIPHRA) e E6 (CIPHRA-Q) conforme o canvas, temas Fósforo/Caderno com fontes OFL 1.1 embutidas (ADR-029), ROLO ao vivo, teclado e acessibilidade de E7; LUPA reservada para o 05-07. **R13 ✓ com UI:** os três medidores na janela, com "—" e motivo. **R7:** 0 alocação e saída/MIDI bit a bit iguais com o editor aberto, TSan 0, RT aprovado com S3. |
+| 05-07 (2026-12-26) | **R12 ✓ (beta):** LUPA ao vivo no E1 (STFT igual à DFT direta a ≤ 2e-11 dB; "nesta lente" = ρ₁ do Medidor), Exportar revelação em PNG 8 bits cinza com tEXt (AC-L1 ✓) e LUPA sobre WAV/FLAC a 48 kHz (AC-L2 ✓; fs ≠ 48 kHz recusado, ADR-030). Contraste contado do topo da vista (D11). **R7:** 0 alocação e saída bit a bit igual com a LUPA, TSan 0, RT sem achados. |
 
 **Requisitos emergentes (fase 00):**
 - [x] R3a: orçamento de bytes de MIDI out por bloco, com descarte contado (S2; base 20 C5). Núcleo na fase 01 (B = ⌊2048/18⌋ = 113); o adaptador desconta o MIDI de entrada repassado (fase 05).
@@ -80,4 +81,4 @@ Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo
 | Transporte de hosts com PPQ/tempo ausente | baixa | médio | contador interno e validação do host (RT-04, fase 01); AC-Q7 provado em host simulado, falta ≥ 3 hosts reais |
 
 ---
-*Última atualização: 2026-12-25, após o plano 05-06*
+*Última atualização: 2026-12-26, após o plano 05-07*
