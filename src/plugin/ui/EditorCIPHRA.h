@@ -34,6 +34,7 @@ protected:
     void mostrarMenu();
     void iniciar(); // liga o timer de 30 Hz (fim do construtor da classe concreta)
     virtual void atualizarLento() {}
+    virtual void menuLupa(bool exportar) { (void)exportar; } // Exportar revelação (true) ou Abrir arquivo (false)
     FonteEditor& f_;
     bool q_;
     std::unique_ptr<Tema> tema_;
@@ -62,6 +63,7 @@ public:
 
 private:
     void atualizarLento() override;
+    void menuLupa(bool exportar) override { exportar ? lupa_->escolherExportar() : lupa_->escolherArquivo(); }
     std::unique_ptr<PainelGolpe> golpe_;
     std::unique_ptr<PainelLupa> lupa_;
     std::unique_ptr<PainelTinta> tinta_;

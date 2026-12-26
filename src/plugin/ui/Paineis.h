@@ -1,6 +1,8 @@
 #pragma once
 
 #include "Componentes.h"
+#include "lupa/ArquivoLupa.h"
+#include "lupa/ExportarPng.h"
 #include "lupa/Lente.h"
 #include "lupa/Revelacao.h"
 #include "FonteEditor.h"
@@ -174,7 +176,7 @@ private:
     float rodaAcumulada_ = 0.0f;
 };
 
-class PainelLupa : public Secao, private juce::Timer
+class PainelLupa : public Secao, public juce::FileDragAndDropTarget, private juce::Timer
 {
 public:
     explicit PainelLupa(FonteEditor& f);
@@ -211,8 +213,35 @@ public:
     juce::String textoLente() const;
     juce::String avisoCorte() const { return avisoCorte_; }
     const lupa::Rho& lente() const noexcept { return lente_; }
-    const lupa::Revelacao& revelacao() const noexcept { return rev_; }
-    lupa::Revelacao& revelacao() noexcept { return rev_; }
+    // A revelação mostrada: a do arquivo em modo arquivo, senão a ao vivo.
+    const lupa::Revelacao& revelacao() const noexcept { return modoArquivo_ && revArq_ ? *revArq_ : rev_; }
+    lupa::Revelacao& revelacao() noexcept { return modoArquivo_ && revArq_ ? *revArq_ : rev_; }
+    const lupa::Revelacao& revelacaoAoVivo() const noexcept { return rev_; }
+
+    // ---- LUPA sobre arquivo (AC-4 = AC-L2, ADR-030) ----
+    // Pede a leitura na thread de trabalho; o resultado chega no timer (tique). Recusas viram aviso (avisoArquivo).
+    void abrirArquivo(const juce::File& f);
+    void voltarAoVivo(); // "◂ ao vivo"
+    bool modoArquivo() const noexcept { return modoArquivo_; }
+    bool lendoArquivo() const noexcept { return leitor_ != nullptr && leitor_->ocupado(); }
+    const lupa::Arquivo* arquivo() const noexcept { return arquivo_.get(); }
+    juce::String avisoArquivo() const { return avisoArquivo_; }
+    const lupa::Rho& rho1Arquivo() const noexcept { return rho1Arq_; }
+    const lupa::Rho& rho2Arquivo() const noexcept { return rho2Arq_; }
+    // Testes: chama tique até a leitura pendente chegar (ou o prazo). Devolve true se chegou.
+    bool esperarArquivo(int prazoMs);
+    void escolherArquivo(); // FileChooser assíncrono (menu)
+    bool isInterestedInFileDrag(const juce::StringArray& arquivos) override;
+    void filesDropped(const juce::StringArray& arquivos, int x, int y) override;
+
+    // ---- Exportar revelação (AC-3 = AC-L1) ----
+    // PNG 8 bits cinza, um pixel por (bin, quadro) da vista, fileira 0 = frequência mais alta, com os tEXt. Message
+    // thread. `erro` recebe o motivo quando devolve false.
+    bool exportarPng(const juce::File& destino, juce::String* erro = nullptr);
+    std::vector<lupa::TextoPng> metadadosPng();
+    // Pixels do PNG (largura = quadros, altura = bins), na mesma conta do exportarPng.
+    std::vector<std::uint8_t> pixelsPng(int& largura, int& altura);
+    void escolherExportar(); // FileChooser assíncrono (menu)
     // Matriz da vista em dB depois da normalização (se ligada): valor(b, q), b = 0 o mais grave.
     double valorDb(int bin, int quadro) const;
     const juce::Image& imagemEspectro() const noexcept { return raster_; }
@@ -226,6 +255,8 @@ private:
     void rasterizar();
     void atualizarMedidores();
     bool lerTabela(); // pega a ImageTable nova da FUNDIÇÃO (leitor único: esta thread)
+    void pedirArquivo(const juce::File& f, std::shared_ptr<const lupa::Arquivo> dados);
+    void receberArquivo(std::unique_ptr<lupa::LeitorArquivo::Resultado> r);
 
     FonteEditor& f_;
     Medidor leg_{Medidor::Tipo::Legibilidade}, ocu_{Medidor::Tipo::Ocultacao}, mar_{Medidor::Tipo::Margem};
@@ -256,6 +287,15 @@ private:
     analise::Legibilidade legCalc_;
     std::vector<double> I_;
     bool temTabela_ = false;
+    // Modo arquivo
+    juce::TextButton aoVivo_;
+    std::unique_ptr<lupa::LeitorArquivo> leitor_; // criado no primeiro arquivo
+    std::shared_ptr<const lupa::Arquivo> arquivo_;
+    std::unique_ptr<lupa::Revelacao> revArq_;
+    bool modoArquivo_ = false;
+    juce::String avisoArquivo_;
+    lupa::Rho rho1Arq_{}, rho2Arq_{};
+    std::unique_ptr<juce::FileChooser> chooser_;
 };
 
 // ---- TINTA ----

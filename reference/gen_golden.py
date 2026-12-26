@@ -57,6 +57,10 @@ TOL_PORTADOR = {"rms_relativo_db": -140.0, "status": "entrada sintética; só ar
 TOL_GOLPE_AMOSTRA = {"rms_relativo_db": -140.0, "status": "entrada sintética; só arredondamento de float32"}
 # ANÁLISE (plano 05-05): números em double do mesmo Python; entre plataformas só a FFT muda (~1e-12).
 TOL_ANALISE = {"valor_abs": 1e-9, "status": "plano 05-05"}
+# LUPA sobre arquivo (plano 05-07): WAV int16 do mesmo numpy (arredondamento pode diferir em 1 LSB entre plataformas)
+# e a leitura em double do mesmo Python.
+TOL_LUPA_WAV = {"lsb_max": 1, "status": "plano 05-07 (AC-4)"}
+TOL_LUPA = {"valor_abs": 1e-9, "status": "plano 05-07 (AC-4)"}
 
 FS = 48000          # fs_ref (SPEC §4.1)
 N1, M = 16384, 4    # ADR-008: N1 = 16384, m = 4 (δ = 11,72 Hz)
@@ -284,6 +288,36 @@ def gerar():
                 "relogio": "p(n) = n·c/fs, c = 2"}
     corpo_r["origem"] = origem_r
     saidas.append(("analise_rho_janela.json", _json_bytes(corpo_r), "json", TOL_ANALISE, origem_r))
+
+    # ---- LUPA sobre arquivo (plano 05-07, AC-4 = AC-L2): um WAV que o C++ abre como o usuário abriria, e a leitura
+    # nas linhas de tinta_ref.legivel sobre as mesmas amostras (int16/32768).
+    img16 = tinta_ref.rosto(16)
+    c_arq = 4.0
+    ink16, freqs16, dur16 = tinta_ref.tinta(img16, FS, N1, M, F_LO, cols_por_s=c_arq)
+    car16 = tinta_ref.rolo_portador(FS, dur16)
+    mix = 0.5 * car16 / np.max(np.abs(car16)) + 0.25 * ink16 / np.max(np.abs(ink16))
+    mix *= 0.9 / np.max(np.abs(mix))
+    q16 = np.round(mix * 32767.0).astype("<i2")
+    import io
+    from scipy.io import wavfile
+    buf = io.BytesIO()
+    wavfile.write(buf, FS, q16)
+    R16, C16 = img16.shape
+    I16 = img16[::-1, :]
+    xq = q16.astype(np.float64) / 32768.0  # o leitor de WAV do JUCE escala int16 por 1/32768
+    Lq = tinta_ref.legivel(xq, FS, N1, freqs16, dur16, C16)
+    Lf = tinta_ref.legivel(mix, FS, N1, freqs16, dur16, C16)
+    origem_l = {"funcao": "tinta_ref.tinta(rosto(16)) + rolo_portador; tinta_ref.legivel / rho",
+                "mistura": "0,5·portador/pico + 0,25·tinta/pico, pico final 0,9, int16 (round·32767)",
+                "relogio": f"p(n) = n·c/fs, c = {c_arq:g}"}
+    saidas.append(("lupa_arquivo.wav", buf.getvalue(), f"WAV PCM int16 mono, {FS} Hz, {q16.size} amostras",
+                   TOL_LUPA_WAV, origem_l))
+    corpo_l = {"fs": FS, "n1": N1, "hop1": N1 // 8, "m": M, "f_lo": F_LO, "R": int(R16), "C": int(C16), "c": c_arq,
+               "duracao_s": float(dur16), "amostras": int(q16.size),
+               "freqs": [float(f) for f in freqs16],
+               "I": [float(v) for v in I16.ravel()], "L": [float(v) for v in Lq.ravel()],
+               "rho1": tinta_ref.rho(Lq, I16), "rho1_float": tinta_ref.rho(Lf, I16), "origem": origem_l}
+    saidas.append(("lupa_arquivo.json", _json_bytes(corpo_l), "json", TOL_LUPA, origem_l))
     return saidas
 
 
@@ -345,6 +379,15 @@ def _dentro_da_tolerancia(nome, ref_bytes, novo_bytes, tol):
         return (ref_bytes == novo_bytes, "conteúdo diferente (tolerância exata)")
     if nome.endswith(".json"):
         return _comparar_json(json.loads(ref_bytes), json.loads(novo_bytes), float(tol["valor_abs"]))
+    if nome.endswith(".wav"):
+        import io
+        from scipy.io import wavfile
+        fa, a = wavfile.read(io.BytesIO(ref_bytes))
+        fb, b = wavfile.read(io.BytesIO(novo_bytes))
+        if fa != fb or a.shape != b.shape or a.dtype != b.dtype:
+            return (False, "fs, tamanho ou tipo diferentes")
+        d = int(np.max(np.abs(a.astype(np.int64) - b.astype(np.int64)))) if a.size else 0
+        return (d <= int(tol["lsb_max"]), f"|Δ| = {d} LSB > {tol['lsb_max']}")
     if nome.endswith(".f32"):
         a = np.frombuffer(ref_bytes, dtype="<f4").astype(np.float64)
         b = np.frombuffer(novo_bytes, dtype="<f4").astype(np.float64)

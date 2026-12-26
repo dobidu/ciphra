@@ -115,6 +115,13 @@ if(CIPHRA_BUILD_PLUGIN AND CIPHRA_BUILD_TOOLS)
         target_compile_options(ciphra_tests_plugin PRIVATE -Wno-mismatched-new-delete)
     endif()
     catch_discover_tests(ciphra_tests_plugin TEST_PREFIX "plugin." DISCOVERY_MODE PRE_TEST)
+    # Plano 05-07 (AC-3): o PNG exportado lido por um leitor independente (zlib/struct do Python).
+    find_package(Python3 COMPONENTS Interpreter)
+    if(Python3_Interpreter_FOUND)
+        add_test(NAME plugin.lupa_png_leitor_independente
+                 COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/png_check.py
+                         $<TARGET_FILE:ciphra_tests_plugin> ${CMAKE_CURRENT_BINARY_DIR}/lupa_png_check.png)
+    endif()
 endif()
 
 # CIPHRA-Q (plano 05-04): executável próprio (dois targets JUCE não cabem no mesmo binário).

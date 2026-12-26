@@ -8,7 +8,10 @@
 #include "Parametros.h"
 #include "plugin_teste.h"
 #include "comum/Exato.h"
+#include "lupa/ArquivoLupa.h"
+#include "lupa/ExportarPng.h"
 #include "lupa/Revelacao.h"
+#include "tinta/Chave.h"
 #include "ui/EditorCIPHRA.h"
 
 #include <catch2/catch_test_macros.hpp>
@@ -17,7 +20,9 @@
 #include <chrono>
 #include <cmath>
 #include <complex>
+#include <cstdlib>
 #include <cstring>
+#include <map>
 #include <fstream>
 #include <memory>
 #include <numbers>
@@ -116,6 +121,91 @@ std::vector<float> tocar(CIPHRAProcessor& p, int blocos, std::uint64_t& alocacoe
             lupa->tique();
     }
     return saida;
+}
+
+juce::File arquivoGolden(const char* nome)
+{
+    return juce::File(juce::String(CIPHRA_GOLDEN_DIR)).getChildFile(nome);
+}
+
+juce::var lerJson(const char* nome)
+{
+    const auto v = juce::JSON::parse(arquivoGolden(nome));
+    REQUIRE(v.isObject());
+    return v;
+}
+
+std::vector<double> vetor(const juce::var& v)
+{
+    std::vector<double> r;
+    for (const auto& e : *v.getArray())
+        r.push_back(static_cast<double>(e));
+    return r;
+}
+
+// Regrava x (mono) num formato do JUCE; devolve o arquivo temporário.
+juce::File regravar(juce::AudioFormat& fmt, const std::vector<float>& x, double fs, int bits, bool flutuante, const char* ext)
+{
+    auto f = juce::File::createTempFile(ext);
+    std::unique_ptr<juce::OutputStream> out = std::make_unique<juce::FileOutputStream>(f);
+    REQUIRE(static_cast<juce::FileOutputStream*>(out.get())->openedOk());
+    const auto op = juce::AudioFormatWriterOptions{}
+                        .withSampleRate(fs)
+                        .withNumChannels(1)
+                        .withBitsPerSample(bits)
+                        .withSampleFormat(flutuante ? juce::AudioFormatWriterOptions::SampleFormat::floatingPoint
+                                                    : juce::AudioFormatWriterOptions::SampleFormat::integral);
+    auto w = fmt.createWriterFor(out, op);
+    REQUIRE(w != nullptr);
+    if (flutuante)
+    {
+        const float* ch[1] = {x.data()};
+        REQUIRE(w->writeFromFloatArrays(ch, 1, static_cast<int>(x.size())));
+    }
+    else
+    {
+        // Inteiros de 32 bits alinhados à esquerda (AudioFormatWriter::write, juce_AudioFormatWriter.h): x = q/32768
+        // vira q·2¹⁶, exato em 16 e 24 bits. writeFromFloatArrays escalaria por 2^(b−1) − 1 e não seria sem perda.
+        std::vector<int> v(x.size());
+        for (std::size_t i = 0; i < x.size(); ++i)
+            v[i] = static_cast<int>(std::lround(static_cast<double>(x[i]) * 32768.0)) * 65536;
+        const int* ch[2] = {v.data(), nullptr};
+        REQUIRE(w->write(ch, static_cast<int>(v.size())));
+    }
+    w.reset();
+    return f;
+}
+
+// Chunks de um PNG: (tipo, dados); confere o CRC de cada um com a conta própria.
+struct ChunkPng
+{
+    std::string tipo;
+    std::vector<std::uint8_t> dados;
+    bool crcOk = false;
+};
+std::vector<ChunkPng> chunksPng(const juce::MemoryBlock& b)
+{
+    std::vector<ChunkPng> r;
+    const auto* d = static_cast<const std::uint8_t*>(b.getData());
+    const std::size_t n = b.getSize();
+    static constexpr std::uint8_t sig[8] = {137, 80, 78, 71, 13, 10, 26, 10};
+    REQUIRE(n >= 8);
+    REQUIRE(std::memcmp(d, sig, 8) == 0);
+    auto be = [&](std::size_t i) {
+        return (std::uint32_t{d[i]} << 24) | (std::uint32_t{d[i + 1]} << 16) | (std::uint32_t{d[i + 2]} << 8) | d[i + 3];
+    };
+    for (std::size_t i = 8; i + 12 <= n;)
+    {
+        const auto len = be(i);
+        REQUIRE(i + 12 + len <= n);
+        ChunkPng c;
+        c.tipo.assign(reinterpret_cast<const char*>(d + i + 4), 4);
+        c.dados.assign(d + i + 8, d + i + 8 + len);
+        c.crcOk = lupa::crc32(d + i + 4, 4 + len) == be(i + 8 + len);
+        r.push_back(std::move(c));
+        i += 12 + len;
+    }
+    return r;
 }
 } // namespace
 
@@ -464,4 +554,296 @@ TEST_CASE("05-07 AC-2: Legibilidade nesta lente com N = N1 bate com o ρ₁ do M
     WARN("[medido] nesta lente em N = 1024: ρ " << l.lente().rho);
     l.atualizar();
     CHECK(l.legibilidade().getDescription().contains("nesta lente"));
+}
+
+TEST_CASE("05-07 AC-3: CRC-32 da PNG spec (valor de verificação) e pixel do Contraste", "[plugin][lupa][png]")
+{
+    const std::string v = "123456789";
+    CHECK(lupa::crc32(reinterpret_cast<const std::uint8_t*>(v.data()), v.size()) == 0xCBF43926u); // check value do CRC-32
+    const std::uint8_t iend[4] = {'I', 'E', 'N', 'D'};
+    CHECK(lupa::crc32(iend, 4) == 0xAE426082u);
+    CHECK(lupa::crc32(reinterpret_cast<const std::uint8_t*>(v.data()) + 4, 5, lupa::crc32(reinterpret_cast<const std::uint8_t*>(v.data()), 4)) ==
+          0xCBF43926u);
+    CHECK(lupa::pixelDb(0.0, -60.0) == 255);
+    CHECK(lupa::pixelDb(-60.0, -60.0) == 0);
+    CHECK(lupa::pixelDb(-90.0, -60.0) == 0);
+    CHECK(lupa::pixelDb(-30.0, -60.0) == 128); // 127,5 → 128
+    CHECK(lupa::pngCinza({1, 2, 3}, 2, 2, {}).isEmpty()); // dimensões erradas
+    CHECK(lupa::pngCinza({1, 2, 3, 4}, 2, 2, {{"", "x"}}).isEmpty()); // keyword vazia (§11.3.4.3)
+}
+
+TEST_CASE("05-07 AC-3: PNG da revelação — 8 bits cinza, pixel ≤ 1 LSB da matriz, tEXt e CRC", "[plugin][lupa][png]")
+{
+    auto p = novo();
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p->createEditor());
+    auto& e = dynamic_cast<EditorCIPHRA&>(*ed);
+    auto& l = e.lupa();
+    l.definirN(4096);
+    l.definirNormalizar(true);
+    l.definirContraste(-48.0f);
+    std::uint64_t aloc = 0;
+    tocar(*p, 400, aloc, &l);
+    l.tique(true);
+    REQUIRE(l.revelacao().quadros() > 10);
+
+    const char* envSaida = std::getenv("CIPHRA_PNG_SAIDA");
+    const auto destino = envSaida != nullptr ? juce::File(juce::String(envSaida)) : juce::File::createTempFile(".png");
+    juce::String erro;
+    REQUIRE(l.exportarPng(destino, &erro));
+    juce::MemoryBlock b;
+    REQUIRE(destino.loadFileAsData(b));
+    const auto ch = chunksPng(b);
+    REQUIRE(ch.size() >= 4);
+    CHECK(ch.front().tipo == "IHDR");
+    CHECK(ch.back().tipo == "IEND");
+    std::map<std::string, std::string> txt;
+    for (const auto& c : ch)
+    {
+        CHECK(c.crcOk);
+        if (c.tipo == "tEXt")
+        {
+            const auto z = std::find(c.dados.begin(), c.dados.end(), std::uint8_t{0});
+            REQUIRE(z != c.dados.end());
+            txt[std::string(c.dados.begin(), z)] = std::string(z + 1, c.dados.end());
+        }
+    }
+    const auto& r = l.revelacao();
+    const int W = r.quadros(), H = r.bins();
+    {
+        const auto& h = ch.front().dados;
+        REQUIRE(h.size() == 13);
+        CHECK(((h[0] << 24) | (h[1] << 16) | (h[2] << 8) | h[3]) == W);
+        CHECK(((h[4] << 24) | (h[5] << 16) | (h[6] << 8) | h[7]) == H);
+        CHECK(h[8] == 8);  // profundidade
+        CHECK(h[9] == 0);  // cinza
+    }
+    CHECK(txt["CIPHRA:N"] == "4096");
+    CHECK(txt["CIPHRA:fs"] == "48000");
+    CHECK(txt["CIPHRA:contraste_db"] == "-48");
+    CHECK(txt["CIPHRA:normalizar"] == "1");
+    CHECK(txt["CIPHRA:chave"].rfind("N1=16384 m=4 f_lo=3000", 0) == 0);
+    CHECK(txt["CIPHRA:modo"] == "ao vivo");
+    CHECK(txt["Software"].rfind("CIPHRA", 0) == 0);
+    WARN("[medido] PNG " << W << " × " << H << ", " << b.getSize() << " bytes; tEXt: " << txt.size());
+
+    // Leitor independente do nosso escritor: o PNGImageFormat do JUCE (libpng). Pixel = conta do AC-3 sobre a matriz.
+    const auto img = juce::ImageFileFormat::loadFrom(destino);
+    REQUIRE(img.isValid());
+    REQUIRE(img.getWidth() == W);
+    REQUIRE(img.getHeight() == H);
+    std::vector<float> med;
+    r.medianas(med);
+    int pior = 0;
+    std::vector<std::uint8_t> esperado(static_cast<std::size_t>(W) * static_cast<std::size_t>(H));
+    for (int y = 0; y < H; ++y)
+        for (int q = 0; q < W; ++q)
+        {
+            const int b0 = H - 1 - y; // fileira 0 = frequência mais alta
+            const double db = r.db(b0, q) - med[static_cast<std::size_t>(b0)];
+            const double a = std::clamp((db + 48.0) / 48.0, 0.0, 1.0);
+            const int ref = static_cast<int>(std::lround(255.0 * a));
+            esperado[static_cast<std::size_t>(y) * static_cast<std::size_t>(W) + static_cast<std::size_t>(q)] =
+                static_cast<std::uint8_t>(ref);
+            pior = std::max(pior, std::abs(static_cast<int>(img.getPixelAt(q, y).getRed()) - ref));
+        }
+    CHECK(pior <= 1);
+    if (envSaida != nullptr) // para tests/png_check.py (zlib, leitor independente)
+        juce::File(juce::String(envSaida) + ".esperado").replaceWithData(esperado.data(), esperado.size());
+    else
+        destino.deleteFile();
+}
+
+TEST_CASE("05-07 AC-3: ρ₁ e ρ₂ da vista nos tEXt quando há imagem e trecho ≥ N1", "[plugin][lupa][png]")
+{
+    auto p = novo(true);
+    const auto x = lerF32("tinta_portador_0a32s.f32");
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p->createEditor());
+    auto& l = dynamic_cast<EditorCIPHRA&>(*ed).lupa();
+    l.irParaChave(); // N1 + Enquadrar: vista de 32 s
+    juce::AudioBuffer<float> buf(2, BLOCO);
+    juce::MidiBuffer midi;
+    for (std::size_t s0 = 0; s0 + BLOCO <= 12 * 48000; s0 += BLOCO)
+    {
+        for (int ch = 0; ch < 2; ++ch)
+            std::copy_n(x.data() + s0, BLOCO, buf.getWritePointer(ch));
+        midi.clear();
+        p->processBlock(buf, midi);
+        l.tique();
+    }
+    l.tique(true);
+    std::map<std::string, std::string> txt;
+    for (const auto& t : l.metadadosPng())
+        txt[t.chave] = t.texto;
+    REQUIRE(txt.count("CIPHRA:rho1") == 1);
+    REQUIRE(txt.count("CIPHRA:rho2") == 1);
+    const double r1 = std::stod(txt["CIPHRA:rho1"]), r2 = std::stod(txt["CIPHRA:rho2"]);
+    WARN("[medido] tEXt da vista (12 s, Substituição padrão): ρ₁ " << r1 << ", ρ₂ " << r2);
+    CHECK(r1 > 0.7);
+    CHECK(r2 < 0.5);
+}
+
+TEST_CASE("05-07 AC-4: arquivo do golden — leitura = tinta_ref.legivel (≤ 1e-6 rel.) e ρ₁ ± 0,001", "[plugin][lupa][arquivo]")
+{
+    teste::iniciarJuce();
+    const auto j = lerJson("lupa_arquivo.json");
+    const auto a = lupa::lerArquivo(arquivoGolden("lupa_arquivo.wav"));
+    REQUIRE(a.ok);
+    CHECK(a.bits == 16);
+    CHECK_FALSE(a.flutuante);
+    CHECK(a.canais == 1);
+    REQUIRE(static_cast<int>(a.x.size()) == static_cast<int>(j["amostras"]));
+    const int R = j["R"], C = j["C"];
+    const double c = j["c"];
+    const auto freqs = vetor(j["freqs"]);
+    const auto Lref = vetor(j["L"]);
+    const auto I = vetor(j["I"]);
+    // As frequências do golden são as da CHAVE (Chave::frequencia), como a FUNDIÇÃO monta.
+    {
+        tinta::Chave ch;
+        ch.linhas = R;
+        for (int r = 0; r < R; ++r)
+            CHECK(std::abs(ch.frequencia(r) - freqs[static_cast<std::size_t>(r)]) < 1e-9);
+    }
+    analise::Legibilidade leg;
+    analise::Leitura L;
+    REQUIRE(lupa::lerLinhas(a.x.data(), a.x.size(), 48000.0, 16384, 8, freqs.data(), R, C, c, false, L, leg));
+    REQUIRE(L.L.size() == Lref.size());
+    double maxRef = 0.0, pior = 0.0;
+    for (double v : Lref)
+        maxRef = std::max(maxRef, std::abs(v));
+    for (std::size_t i = 0; i < Lref.size(); ++i)
+        pior = std::max(pior, std::abs(L.L[i] - Lref[i]));
+    const double rho = analise::Legibilidade::rho(L, I.data());
+    WARN("[medido] arquivo do golden: |ΔL|/max|L| = " << pior / maxRef << "; ρ₁ " << rho << " (golden "
+                                                       << static_cast<double>(j["rho1"]) << ")");
+    CHECK(pior / maxRef <= 1e-6);
+    CHECK(std::abs(rho - static_cast<double>(j["rho1"])) <= 0.001);
+
+    // Regravado em WAV 24, WAV float32, FLAC 16 e FLAC 24: as mesmas amostras e a mesma leitura (sem perda).
+    juce::WavAudioFormat wav;
+    juce::FlacAudioFormat flac;
+    struct Caso
+    {
+        juce::AudioFormat* fmt;
+        int bits;
+        bool flut;
+        const char* ext;
+    };
+    for (const auto& k : {Caso{&wav, 24, false, ".wav"}, Caso{&wav, 32, true, ".wav"}, Caso{&flac, 16, false, ".flac"},
+                          Caso{&flac, 24, false, ".flac"}})
+    {
+        const auto f = regravar(*k.fmt, a.x, 48000.0, k.bits, k.flut, k.ext);
+        const auto b = lupa::lerArquivo(f);
+        f.deleteFile();
+        INFO(k.ext << " " << k.bits);
+        REQUIRE(b.ok);
+        CHECK(b.bits == k.bits);
+        CHECK(b.flutuante == k.flut);
+        REQUIRE(b.x.size() == a.x.size());
+        CHECK(std::memcmp(b.x.data(), a.x.data(), a.x.size() * sizeof(float)) == 0);
+        analise::Leitura Lb;
+        REQUIRE(lupa::lerLinhas(b.x.data(), b.x.size(), 48000.0, 16384, 8, freqs.data(), R, C, c, false, Lb, leg));
+        double d = 0.0;
+        for (std::size_t i = 0; i < Lref.size(); ++i)
+            d = std::max(d, std::abs(Lb.L[i] - Lref[i]));
+        CHECK(d / maxRef <= 1e-6);
+    }
+}
+
+TEST_CASE("05-07 AC-4: recusas — 44,1 kHz com a mensagem da ADR-030, lixo, truncado e extensão", "[plugin][lupa][arquivo]")
+{
+    teste::iniciarJuce();
+    juce::WavAudioFormat wav;
+    const std::vector<float> x(4410, 0.1f);
+    const auto f441 = regravar(wav, x, 44100.0, 16, false, ".wav");
+    const auto a = lupa::lerArquivo(f441);
+    CHECK_FALSE(a.ok);
+    CHECK(a.motivo == juce::String::fromUTF8(lupa::MSG_FS_48K));
+    CHECK(a.x.empty());
+    {
+        std::vector<char> lixo(4096, 'x');
+        const auto b = lupa::lerArquivo(std::make_unique<juce::MemoryInputStream>(lixo.data(), lixo.size(), true), "lixo.wav");
+        CHECK_FALSE(b.ok);
+        CHECK(b.motivo.isNotEmpty());
+    }
+    {
+        juce::MemoryBlock g;
+        REQUIRE(arquivoGolden("lupa_arquivo.wav").loadFileAsData(g));
+        const auto b = lupa::lerArquivo(std::make_unique<juce::MemoryInputStream>(g.getData(), 30, true), "cortado.wav");
+        CHECK_FALSE(b.ok); // cabeçalho incompleto
+        CHECK(b.motivo.isNotEmpty());
+    }
+    {
+        const auto b = lupa::lerArquivo(arquivoGolden("lupa_arquivo.json"));
+        CHECK_FALSE(b.ok);
+        CHECK(b.motivo == juce::String::fromUTF8("só WAV ou FLAC"));
+    }
+
+    // Pelo painel: a recusa vira aviso e a LUPA continua ao vivo.
+    auto p = novo();
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p->createEditor());
+    auto& l = dynamic_cast<EditorCIPHRA&>(*ed).lupa();
+    l.abrirArquivo(f441);
+    REQUIRE(l.esperarArquivo(10000));
+    CHECK_FALSE(l.modoArquivo());
+    CHECK(l.avisoArquivo().contains(juce::String::fromUTF8(lupa::MSG_FS_48K)));
+    f441.deleteFile();
+}
+
+TEST_CASE("05-07 AC-4: modo arquivo na LUPA — thread de leitura, arquivo inteiro na vista, troca de N e ◂ ao vivo", "[plugin][lupa][arquivo]")
+{
+    auto p = novo();
+    std::unique_ptr<juce::AudioProcessorEditor> ed(p->createEditor());
+    auto& l = dynamic_cast<EditorCIPHRA&>(*ed).lupa();
+    const auto t0 = Relogio::now();
+    l.abrirArquivo(arquivoGolden("lupa_arquivo.wav"));
+    const auto dtAbrir = std::chrono::duration<double, std::milli>(Relogio::now() - t0).count();
+    CHECK_FALSE(l.modoArquivo()); // a UI não espera: o resultado chega depois, no tique
+    CHECK(l.avisoArquivo().startsWith("lendo"));
+    REQUIRE(l.esperarArquivo(20000));
+    const auto dtTotal = std::chrono::duration<double, std::milli>(Relogio::now() - t0).count();
+    WARN("[medido] abrirArquivo voltou em " << dtAbrir << " ms; resultado em " << dtTotal << " ms");
+    REQUIRE(l.modoArquivo());
+    CHECK(l.avisoArquivo().isEmpty());
+    REQUIRE(l.arquivo() != nullptr);
+    CHECK(l.revelacao().total() == 192000);
+    CHECK(l.revelacao().quadros() == (192000 - 1024) / 256 + 1);
+    CHECK(l.revelacao().inicioQuadro(0) == 0);
+    CHECK(l.revelacaoAoVivo().vista().duracaoS > 0.0);
+    CHECK(l.rho1Arquivo().valido);
+    CHECK(l.textoLeitura().contains("arquivo 4,0 s"));
+    // A revelação do arquivo = a STFT de referência (DFT direta) das amostras lidas.
+    {
+        const auto& r = l.revelacao();
+        const auto& x = l.arquivo()->x;
+        const int q = r.quadros() / 2;
+        for (int b = 3; b < r.bins(); b += 101)
+        {
+            const double ref = dbDireto(x, r.inicioQuadro(q), 1024, r.kMin() + b);
+            if (ref > -120.0)
+                CHECK(std::abs(r.db(b, q) - ref) < 1e-9);
+        }
+    }
+    // Troca de N em modo arquivo: nova STFT na thread de leitura, mesmas amostras.
+    l.definirN(16384);
+    REQUIRE(l.esperarArquivo(20000));
+    CHECK(l.revelacao().vista().n == 16384);
+    CHECK(l.revelacao().quadros() == (192000 - 16384) / 4096 + 1);
+    // Exportar em modo arquivo.
+    std::map<std::string, std::string> txt;
+    for (const auto& t : l.metadadosPng())
+        txt[t.chave] = t.texto;
+    CHECK(txt["CIPHRA:modo"] == "arquivo");
+    CHECK(txt.count("CIPHRA:rho1") == 1);
+    // ◂ ao vivo
+    l.voltarAoVivo();
+    CHECK_FALSE(l.modoArquivo());
+    CHECK(l.arquivo() == nullptr);
+    CHECK(&l.revelacao() == &l.revelacaoAoVivo());
+    // Soltar arquivo: só WAV/FLAC interessam.
+    CHECK(l.isInterestedInFileDrag(juce::StringArray("a.flac")));
+    CHECK_FALSE(l.isInterestedInFileDrag(juce::StringArray("a.mp3")));
+    // Fechar o editor com uma leitura pendente não trava (a thread é cancelada entre blocos).
+    l.abrirArquivo(arquivoGolden("lupa_arquivo.wav"));
+    ed.reset();
 }

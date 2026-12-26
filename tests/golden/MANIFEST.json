@@ -973,6 +973,36 @@
     "status": "plano 05-05",
     "valor_abs": 1e-09
    }
+  },
+  {
+   "arquivo": "lupa_arquivo.wav",
+   "bytes": 384044,
+   "formato": "WAV PCM int16 mono, 48000 Hz, 192000 amostras",
+   "origem": {
+    "funcao": "tinta_ref.tinta(rosto(16)) + rolo_portador; tinta_ref.legivel / rho",
+    "mistura": "0,5·portador/pico + 0,25·tinta/pico, pico final 0,9, int16 (round·32767)",
+    "relogio": "p(n) = n·c/fs, c = 4"
+   },
+   "sha256": "d98b85e55eb14e00b70752ebe5783fea1540c220b4536439e3f9345193604219",
+   "tolerancia": {
+    "lsb_max": 1,
+    "status": "plano 05-07 (AC-4)"
+   }
+  },
+  {
+   "arquivo": "lupa_arquivo.json",
+   "bytes": 8753,
+   "formato": "json",
+   "origem": {
+    "funcao": "tinta_ref.tinta(rosto(16)) + rolo_portador; tinta_ref.legivel / rho",
+    "mistura": "0,5·portador/pico + 0,25·tinta/pico, pico final 0,9, int16 (round·32767)",
+    "relogio": "p(n) = n·c/fs, c = 4"
+   },
+   "sha256": "d02099f5db762c0491a7b1d955e3b4850e5194a738e5aa1ce92d26689c2e36b1",
+   "tolerancia": {
+    "status": "plano 05-07 (AC-4)",
+    "valor_abs": 1e-09
+   }
   }
  ],
  "gerador": "reference/gen_golden.py",
@@ -984,5 +1014,6 @@
  "nota_04_03": "Plano 04-03: tinta_substituicao_* regenerado com fases de Schroeder (ADR-017); novos tinta_veu_rosto64_c4_smr-12_p05_0a16s.f32 e tinta_veu_detector_sos.json (ADR-018). queda_caos_* mantidos de HEAD.",
  "nota_04_04": "Plano 04-04: novo queda_caos_x0.json (x0 do PCG64 por semente e perfil da MESA da imagem-degrau em 101 pontos). queda_caos_seed* mantidos de HEAD.",
  "nota_05_03": "Plano 05-03: novos tinta_relogio_fora_c4_0a7s.f32, tinta_relogio_loop_c4_0a10s.f32 e tinta_relogio_interno_c2a4_0a6s.f32 (relogio_ref, ADR-026). Golden antigos inalterados; queda_caos_seed* mantidos de HEAD.",
- "nota_05_05": "Plano 05-05: novos analise_margem_par.json e analise_rho_janela.json (mascaramento_ref, analise_ref). Golden antigos inalterados; queda_caos_seed* mantidos de HEAD."
+ "nota_05_05": "Plano 05-05: novos analise_margem_par.json e analise_rho_janela.json (mascaramento_ref, analise_ref). Golden antigos inalterados; queda_caos_seed* mantidos de HEAD.",
+ "nota_05_07": "Plano 05-07: lupa_arquivo.wav/.json acrescentados por gen_golden.gerar() sem regenerar os demais (queda_caos_* ficam como em HEAD)."
 }

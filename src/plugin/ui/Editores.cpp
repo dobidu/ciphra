@@ -111,15 +111,17 @@ void EditorBase::definirTema(estadoui::Tema t)
 
 void EditorBase::mostrarMenu()
 {
-    // Menu do cabeçalho (canvas E1: tema A/B, Exportar revelação, Sobre). Exportar revelação fica desabilitado
-    // até o 05-07 (PNG).
+    // Menu do cabeçalho (canvas E1: tema A/B, Exportar revelação, Sobre) + Abrir arquivo na LUPA (05-07, AC-L2).
     juce::PopupMenu m;
     m.addSectionHeader("Tema");
     m.addItem(1, u8("B · Fósforo"), true, tema_->qual() == estadoui::Tema::Fosforo);
     m.addItem(2, u8("A · Caderno"), true, tema_->qual() == estadoui::Tema::Caderno);
     m.addSeparator();
     if (!q_)
-        m.addItem(3, u8("Exportar revelação… (05-07)"), false);
+    {
+        m.addItem(3, u8("Exportar revelação…"), true);
+        m.addItem(5, u8("Abrir arquivo na LUPA…"), true);
+    }
     m.addItem(4, "Sobre");
     juce::Component::SafePointer<EditorBase> eu(this);
     m.showMenuAsync(juce::PopupMenu::Options().withTargetComponent(cab_.get()).withMinimumWidth(180), [eu](int r) {
@@ -129,6 +131,8 @@ void EditorBase::mostrarMenu()
             eu->definirTema(estadoui::Tema::Fosforo);
         else if (r == 2)
             eu->definirTema(estadoui::Tema::Caderno);
+        else if (r == 3 || r == 5)
+            eu->menuLupa(r == 3);
         else if (r == 4)
             juce::AlertWindow::showAsync(juce::MessageBoxOptions()
                                              .withIconType(juce::MessageBoxIconType::NoIcon)

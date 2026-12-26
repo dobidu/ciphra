@@ -1058,6 +1058,12 @@ PainelLupa::PainelLupa(FonteEditor& f) : Secao("LUPA"), f_(f)
     espectro_.setExplicitFocusOrder(6);
     contraste_.setExplicitFocusOrder(7);
     normalizar_.setExplicitFocusOrder(8);
+    // Modo arquivo (AC-4): "◂ ao vivo" volta; aparece só com um arquivo aberto.
+    aoVivo_.setButtonText(u8("◂ ao vivo"));
+    aoVivo_.setTitle(u8("Voltar à LUPA ao vivo"));
+    aoVivo_.onClick = [this] { voltarAoVivo(); };
+    aoVivo_.setExplicitFocusOrder(9);
+    addChildComponent(aoVivo_);
     // A FIFO pode ter pedaços de um editor anterior: a lacuna de n0 limpa a revelação no primeiro tique.
     aplicarVista(false);
     atualizar();
@@ -1067,6 +1073,8 @@ PainelLupa::PainelLupa(FonteEditor& f) : Secao("LUPA"), f_(f)
 PainelLupa::~PainelLupa()
 {
     stopTimer();
+    chooser_.reset();
+    leitor_.reset(); // para a thread de leitura (cancelamento entre blocos)
 }
 
 void PainelLupa::resized()
@@ -1075,6 +1083,7 @@ void PainelLupa::resized()
     // rótulos à esquerda (32 + 4) e embaixo. Desvio do canvas (ADR-029, três medidores): Contraste e Normalizar
     // ganham uma linha própria acima dos medidores, e o gráfico perde 20 px.
     enquadrar_.setBounds(60, 12, 88, 24);
+    aoVivo_.setBounds(152, 12, 74, 24);
     const auto vals = valoresN();
     std::array<int, 4> larg{};
     for (std::size_t i = 0; i < larg.size(); ++i)
@@ -1137,18 +1146,18 @@ void PainelLupa::paint(juce::Graphics& g)
     const auto rp = espectro_.getBounds();
     g.setColour(p.ink2);
     g.setFont(t.f(Papel::Numero, 10.0f, 400));
-    const auto& v = rev_.vista();
-    const double fMin = rev_.kMin() * rev_.fs() / v.n, fMax = (rev_.kMin() + rev_.bins() - 1) * rev_.fs() / v.n;
+    const auto& v = revelacao().vista();
+    const double fMin = revelacao().kMin() * revelacao().fs() / v.n, fMax = (revelacao().kMin() + revelacao().bins() - 1) * revelacao().fs() / v.n;
     for (int i = 0; i <= 4; ++i)
     {
         const double f = fMin + (fMax - fMin) * i / 4.0;
         const int y = rp.getBottom() - juce::roundToInt(rp.getHeight() * i / 4.0);
         g.drawText(textoHz(f), juce::Rectangle<int>(10, y - 6, 32, 12), juce::Justification::centredRight, false);
     }
-    const double dur = rev_.quadros() > 0 ? static_cast<double>(rev_.quadros()) * rev_.hop() / rev_.fs() : v.duracaoS;
+    const double dur = revelacao().quadros() > 0 ? static_cast<double>(revelacao().quadros()) * revelacao().hop() / revelacao().fs() : v.duracaoS;
     for (int i = 0; i <= 4; ++i)
     {
-        const double s = -dur + dur * i / 4.0;
+        const double s = modoArquivo_ ? dur * i / 4.0 : -dur + dur * i / 4.0; // arquivo: desde 0
         const juce::String txt = (s < -0.05 ? u8("−") : juce::String()) + comVirgula(std::abs(s), dur < 10.0 ? 1 : 0) + " s";
         const int xx = rp.getX() + juce::roundToInt(rp.getWidth() * i / 4.0);
         const auto just = i == 0 ? juce::Justification::centredLeft
@@ -1166,11 +1175,13 @@ void PainelLupa::paint(juce::Graphics& g)
     g.setFont(t.f(Papel::Numero, 12.0f, 500));
     g.drawText(contraste_.getTextFromValue(contraste_.getValue()), juce::Rectangle<int>(rCtl.getRight() + 4, rCtl.getY(), 60, 24),
                juce::Justification::centredLeft, false);
-    if (avisoCorte_.isNotEmpty())
+    const auto aviso = avisoArquivo_.isNotEmpty() ? avisoArquivo_ : avisoCorte_;
+    if (aviso.isNotEmpty())
     {
         g.setColour(p.warn);
         g.setFont(t.f(Papel::Rotulo, 10.0f, 500));
-        g.drawText(avisoCorte_, juce::Rectangle<int>(rp.getRight() - 160, 44 + 14, 160, 6), juce::Justification::centredRight, false);
+        g.drawText(aviso, juce::Rectangle<int>(rp.getX(), rCtl.getBottom() + 1, rp.getWidth(), 8),
+                   juce::Justification::centredRight, false);
     }
 }
 
@@ -1297,6 +1308,8 @@ void PainelLupa::aplicarVista(bool salvar)
         v.duracaoS = lupa::VISTA_PADRAO_S;
     }
     rev_.definirVista(v, false);
+    if (modoArquivo_ && arquivo_ != nullptr)
+        pedirArquivo({}, arquivo_); // mesma amostra, vista nova (a STFT roda na thread de leitura)
     // Botões: N com a marca CHAVE; Enquadrar desabilitado (tracejado pelo tema) abaixo de N1.
     const auto vals = valoresN();
     const int c1 = n1();
@@ -1356,6 +1369,9 @@ void PainelLupa::tique(bool forcar)
         loop_ = pd.loop;
         ++recebidos_;
     }
+    if (leitor_ != nullptr)
+        if (auto r = leitor_->tomar())
+            receberArquivo(std::move(r));
     ++tiques_;
     // Ritmo (docs/ui/README): 60 Hz; 10 Hz com CPU alta (limiar de 70 % do 05-06, D12); 4 Hz em N = 32768.
     const bool cpuAlta = f_.alimento().carga() > 0.70f;
@@ -1374,7 +1390,7 @@ void PainelLupa::tique(bool forcar)
 
 double PainelLupa::valorDb(int bin, int quadro) const
 {
-    const double d = rev_.db(bin, quadro);
+    const double d = revelacao().db(bin, quadro);
     if (vista_.normalizar && static_cast<std::size_t>(bin) < medianas_.size())
         return d - medianas_[static_cast<std::size_t>(bin)];
     return d;
@@ -1389,9 +1405,9 @@ void PainelLupa::rasterizar()
     const int W = r.getWidth(), H = r.getHeight();
     if (!raster_.isValid() || raster_.getWidth() != W || raster_.getHeight() != H)
         raster_ = juce::Image(juce::Image::RGB, W, H, true);
-    const int nb = rev_.bins(), Q = rev_.quadros();
+    const int nb = revelacao().bins(), Q = revelacao().quadros();
     if (vista_.normalizar)
-        rev_.medianas(medianas_);
+        revelacao().medianas(medianas_);
     else
         medianas_.clear();
     const auto& p = temaDe(*this).p();
@@ -1420,6 +1436,8 @@ void PainelLupa::rasterizar()
 
 void PainelLupa::calcularLente(std::int64_t fim)
 {
+    if (modoArquivo_)
+        return; // em modo arquivo a lente vem da thread de leitura (arquivo inteiro)
     lerTabela();
     lente_ = {};
     motivoLente_ = u8("sem imagem");
@@ -1462,14 +1480,16 @@ juce::String PainelLupa::textoChip() const
 
 juce::String PainelLupa::textoLeitura() const
 {
-    const double fs = rev_.fs();
+    const double fs = revelacao().fs();
     const double dtMs = vista_.n / fs * 1000.0, df = fs / vista_.n;
     juce::String s = u8("Δt ") + (dtMs >= 1000.0 ? comVirgula(dtMs / 1000.0, 2) + " s" : tresAlgarismos(dtMs) + " ms") +
                      u8(" · Δf ") + tresAlgarismos(df) + " Hz";
-    if (vista_.enquadrar)
-        s += u8(" · ") + juce::String(juce::roundToInt(rev_.vista().duracaoS)) + " s";
+    if (vista_.enquadrar && !modoArquivo_)
+        s += u8(" · ") + juce::String(juce::roundToInt(revelacao().vista().duracaoS)) + " s";
     if (vista_.normalizar)
         s += u8(" · por fileira");
+    if (modoArquivo_ && arquivo_ != nullptr)
+        s += u8(" · arquivo ") + comVirgula(static_cast<double>(arquivo_->x.size()) / arquivo_->fs, 1) + " s";
     return s;
 }
 
@@ -1478,6 +1498,238 @@ juce::String PainelLupa::textoLente() const
     if (!lente_.valido)
         return u8("nesta lente — ") + (motivoLente_.isNotEmpty() ? motivoLente_ : u8("medindo"));
     return u8("nesta lente ") + comVirgula(lente_.rho, 2) + u8(" · ┃ = CHAVE");
+}
+
+// ---- LUPA sobre arquivo (AC-4, ADR-030) ----
+
+void PainelLupa::pedirArquivo(const juce::File& f, std::shared_ptr<const lupa::Arquivo> dados)
+{
+    if (leitor_ == nullptr)
+        leitor_ = std::make_unique<lupa::LeitorArquivo>();
+    lupa::LeitorArquivo::Pedido pd;
+    pd.arquivo = f;
+    pd.dados = std::move(dados);
+    pd.vista = rev_.vista(); // faixa e N da vista atual; a duração vira a do arquivo
+    pd.vista.n = vista_.n;
+    pd.c = std::max(1e-6, static_cast<double>(valor(f_.apvts(), id::tintaColunasPorS)));
+    pd.loop = valor(f_.apvts(), id::tintaLoop) > 0.5f;
+    pd.n1 = n1();
+    lerTabela();
+    if (auto* tb = f_.imagensUi(); tb != nullptr && temTabela_)
+        pd.tabela = std::make_shared<const tinta::ImageTable>(tb->leitura()); // cópia na message thread
+    leitor_->pedir(std::move(pd));
+}
+
+void PainelLupa::abrirArquivo(const juce::File& f)
+{
+    avisoArquivo_ = u8("lendo ") + f.getFileName() + u8("…");
+    pedirArquivo(f, nullptr);
+    repaint();
+}
+
+void PainelLupa::receberArquivo(std::unique_ptr<lupa::LeitorArquivo::Resultado> r)
+{
+    if (r == nullptr || r->dados == nullptr)
+        return;
+    const auto& a = *r->dados;
+    if (!a.ok || r->rev == nullptr)
+    {
+        // Recusa (fs ≠ 48 kHz, formato, arquivo ruim): aviso com o motivo; o modo atual continua.
+        avisoArquivo_ = a.nome + u8(": ") + a.motivo;
+        repaint();
+        return;
+    }
+    arquivo_ = r->dados;
+    revArq_ = std::move(r->rev);
+    lente_ = r->lente;
+    motivoLente_ = lente_.valido ? juce::String() : (temTabela_ ? u8("sem coluna da imagem") : u8("sem imagem"));
+    rho1Arq_ = r->rho1;
+    rho2Arq_ = r->rho2;
+    modoArquivo_ = true;
+    avisoArquivo_ = a.cortado ? u8("arquivo de ") + juce::String(juce::roundToInt(static_cast<double>(a.amostrasNoArquivo) / a.fs)) +
+                                    u8(" s: mostra os primeiros 64 s")
+                              : juce::String();
+    aoVivo_.setVisible(true);
+    sujo_ = true;
+    rasterizar();
+    espectro_.repaint();
+    atualizarMedidores();
+    repaint();
+}
+
+void PainelLupa::voltarAoVivo()
+{
+    modoArquivo_ = false;
+    revArq_.reset();
+    arquivo_.reset();
+    avisoArquivo_.clear();
+    rho1Arq_ = rho2Arq_ = {};
+    lente_ = {};
+    aoVivo_.setVisible(false);
+    sujo_ = true;
+    tique(true);
+    calcularLente();
+    repaint();
+}
+
+bool PainelLupa::esperarArquivo(int prazoMs)
+{
+    const auto fim = juce::Time::getMillisecondCounterHiRes() + prazoMs;
+    while (juce::Time::getMillisecondCounterHiRes() < fim)
+    {
+        if (leitor_ == nullptr)
+            return false;
+        auto r = leitor_->tomar();
+        if (r != nullptr)
+        {
+            receberArquivo(std::move(r));
+            return true;
+        }
+        juce::Thread::sleep(2);
+    }
+    return false;
+}
+
+void PainelLupa::escolherArquivo()
+{
+    chooser_ = std::make_unique<juce::FileChooser>(u8("Abrir arquivo na LUPA"), juce::File(), "*.wav;*.wave;*.flac");
+    juce::Component::SafePointer<PainelLupa> eu(this);
+    chooser_->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles,
+                          [eu](const juce::FileChooser& fc) {
+                              if (eu != nullptr && fc.getResult().existsAsFile())
+                                  eu->abrirArquivo(fc.getResult());
+                          });
+}
+
+bool PainelLupa::isInterestedInFileDrag(const juce::StringArray& arquivos)
+{
+    for (const auto& a : arquivos)
+    {
+        const auto e = juce::File(a).getFileExtension().toLowerCase();
+        if (e == ".wav" || e == ".wave" || e == ".flac")
+            return true;
+    }
+    return false;
+}
+
+void PainelLupa::filesDropped(const juce::StringArray& arquivos, int, int)
+{
+    for (const auto& a : arquivos)
+        if (isInterestedInFileDrag(juce::StringArray(a)))
+        {
+            abrirArquivo(juce::File(a));
+            return;
+        }
+}
+
+// ---- Exportar revelação (AC-3 = AC-L1) ----
+
+std::vector<std::uint8_t> PainelLupa::pixelsPng(int& largura, int& altura)
+{
+    auto& r = revelacao();
+    r.atualizar();
+    if (vista_.normalizar)
+        r.medianas(medianas_);
+    else
+        medianas_.clear();
+    largura = r.quadros();
+    altura = r.bins();
+    std::vector<std::uint8_t> px(static_cast<std::size_t>(std::max(largura, 0)) * static_cast<std::size_t>(std::max(altura, 0)));
+    for (int y = 0; y < altura; ++y)
+        for (int q = 0; q < largura; ++q) // fileira 0 do PNG = frequência mais alta (AC-3)
+            px[static_cast<std::size_t>(y) * static_cast<std::size_t>(largura) + static_cast<std::size_t>(q)] =
+                lupa::pixelDb(valorDb(altura - 1 - y, q), vista_.contrasteDb);
+    return px;
+}
+
+std::vector<lupa::TextoPng> PainelLupa::metadadosPng()
+{
+    auto& r = revelacao();
+    const auto c = chaveDe(f_.apvts());
+    const double cps = static_cast<double>(valor(f_.apvts(), id::tintaColunasPorS));
+    auto num = [](double v, int casas) { return juce::String(v, casas).toStdString(); };
+    std::vector<lupa::TextoPng> t;
+    t.push_back({"CIPHRA:N", std::to_string(vista_.n)});
+    t.push_back({"CIPHRA:fs", std::to_string(juce::roundToInt(r.fs()))});
+    t.push_back({"CIPHRA:contraste_db", std::to_string(juce::roundToInt(vista_.contrasteDb))});
+    t.push_back({"CIPHRA:normalizar", vista_.normalizar ? "1" : "0"});
+    t.push_back({"CIPHRA:chave", "N1=" + std::to_string(c.n1) + " m=" + std::to_string(c.m) + " f_lo=" + num(c.fLo, 3) +
+                                     " R=" + std::to_string(c.linhas) + " c=" + num(cps, 3) + " delta=" + num(c.delta(), 6)});
+    t.push_back({"CIPHRA:vista", "k_min=" + std::to_string(r.kMin()) + " bins=" + std::to_string(r.bins()) +
+                                     " hop=" + std::to_string(r.hop()) + " quadros=" + std::to_string(r.quadros())});
+    // ρ₁ (N1, hop N1/8) e ρ₂ (1024, hop 256) do trecho da vista, como o Medidor (plano 05-05); só com imagem.
+    lupa::Rho r1, r2;
+    if (modoArquivo_)
+    {
+        r1 = rho1Arq_;
+        r2 = rho2Arq_;
+    }
+    else if (lerTabela(), temTabela_ && r.quadros() > 0)
+    {
+        const auto ini = std::max(r.inicioQuadro(0), r.total() - static_cast<std::int64_t>(r.guardadas()));
+        const auto fim = r.inicioQuadro(r.quadros() - 1) + vista_.n;
+        if (fim > ini)
+        {
+            std::vector<float> x;
+            std::vector<double> pos;
+            r.trecho(ini, static_cast<std::size_t>(fim - ini), x, pos);
+            const auto& tb = f_.imagensUi()->leitura();
+            r1 = lupa::rhoTrecho(x.data(), pos.data(), x.size(), r.fs(), c.n1, 8, tb, I_, loop_, legCalc_);
+            r2 = lupa::rhoTrecho(x.data(), pos.data(), x.size(), r.fs(), 1024, 4, tb, I_, loop_, legCalc_);
+        }
+    }
+    if (r1.valido)
+        t.push_back({"CIPHRA:rho1", num(r1.rho, 6)});
+    if (r2.valido)
+        t.push_back({"CIPHRA:rho2", num(r2.rho, 6)});
+    t.push_back({"CIPHRA:modo", modoArquivo_ ? "arquivo" : "ao vivo"});
+#ifdef JucePlugin_VersionString
+    t.push_back({"Software", std::string("CIPHRA ") + JucePlugin_VersionString});
+#else
+    t.push_back({"Software", "CIPHRA"});
+#endif
+    return t;
+}
+
+bool PainelLupa::exportarPng(const juce::File& destino, juce::String* erro)
+{
+    int w = 0, h = 0;
+    const auto px = pixelsPng(w, h);
+    if (w < 1 || h < 1)
+    {
+        if (erro != nullptr)
+            *erro = u8("a revelação ainda está vazia");
+        return false;
+    }
+    const auto png = lupa::pngCinza(px, w, h, metadadosPng());
+    if (png.isEmpty() || !destino.replaceWithData(png.getData(), png.getSize()))
+    {
+        if (erro != nullptr)
+            *erro = u8("não deu para gravar ") + destino.getFullPathName();
+        return false;
+    }
+    return true;
+}
+
+void PainelLupa::escolherExportar()
+{
+    chooser_ = std::make_unique<juce::FileChooser>(u8("Exportar revelação"), juce::File(), "*.png");
+    juce::Component::SafePointer<PainelLupa> eu(this);
+    chooser_->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles |
+                              juce::FileBrowserComponent::warnAboutOverwriting,
+                          [eu](const juce::FileChooser& fc) {
+                              if (eu == nullptr || fc.getResult() == juce::File())
+                                  return;
+                              juce::String erro;
+                              if (!eu->exportarPng(fc.getResult().withFileExtension("png"), &erro))
+                                  juce::AlertWindow::showAsync(juce::MessageBoxOptions()
+                                                                   .withIconType(juce::MessageBoxIconType::WarningIcon)
+                                                                   .withTitle(u8("Exportar revelação"))
+                                                                   .withMessage(erro)
+                                                                   .withButton("OK", 1)
+                                                                   .withAssociatedComponent(eu.getComponent()),
+                                                               nullptr);
+                          });
 }
 
 void PainelLupa::atualizar()
