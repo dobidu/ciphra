@@ -36,6 +36,7 @@ public:
 private:
     double passo() const;
     juce::RangedAudioParameter* param_;
+    juce::RangedAudioParameter* parametroSync_ = nullptr; // queda.sync, para o texto da Duração
     std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> anexo_;
 };
 

@@ -137,33 +137,38 @@ void Cabecalho::resized()
     const float wTitulo = juce::GlyphArrangement::getStringWidth(
         t.f(Papel::Titulo, q_ ? 16.0f : 18.0f, 700).withExtraKerningFactor(q_ ? 0.24f : 0.28f), q_ ? "CIPHRA-Q" : "CIPHRA");
     x += static_cast<int>(wTitulo) + gap;
-    preset_.setBounds(x, y, q_ ? 110 : 150, bh);
+    preset_.setBounds(x, y, q_ ? 110 : 96, bh);
     x = preset_.getRight() + gap;
-    rParado_ = {x, y + 2, 132, bh - 4};
     int xd = getWidth() - (q_ ? 10 : 12);
     menu_.setBounds(xd - bh, y, bh, bh);
     xd = menu_.getX() - gap;
-    bypass_.setBounds(xd - 64, y, 64, bh);
+    bypass_.setBounds(xd - 60, y, 60, bh);
     xd = bypass_.getX() - gap;
     if (!q_)
     {
-        rCpu_ = {xd - 84, y + 4, 84, bh - 8};
+        rCpu_ = {xd - 80, y + 4, 80, bh - 8};
         xd = rCpu_.getX() - gap;
     }
-    midi_.setBounds(xd - 84, y, 84, bh);
+    midi_.setBounds(xd - 80, y, 80, bh);
     xd = midi_.getX() - gap;
+    int fimEsq = xd;
     if (!q_)
     {
-        saida_->setBounds(xd - 66, y + 2, 66, bh - 4);
-        rSaida_ = {xd - 66 - 40, y, 38, bh};
+        saida_->setBounds(xd - 62, y + 2, 62, bh - 4);
+        rSaida_ = {xd - 62 - 36, y, 34, bh};
         xd = rSaida_.getX() - gap;
-        chave_.setBounds(xd - 252, y, 252, bh);
+        chave_.setBounds(xd - 286, y, 286, bh);
+        fimEsq = chave_.getX() - gap;
     }
     else
     {
+        // Q.dc.html: sem CPU no cabeçalho do E6 (só "só MIDI", MIDI out, Bypass e menu).
         rSoMidi_ = {xd - 52, y, 52, bh};
-        rCpu_ = {rSoMidi_.getX() - gap - 84, y + 4, 84, bh - 8};
+        rCpu_ = {};
+        fimEsq = rSoMidi_.getX() - gap;
     }
+    // Chip "Transporte parado" no espaço entre o Preset e o grupo da direita (encolhe para "❙❙ Parado").
+    rParado_ = {x, y + 2, juce::jmax(0, juce::jmin(132, fimEsq - x)), bh - 4};
 }
 
 juce::String Cabecalho::textoCpu() const
@@ -229,11 +234,13 @@ void Cabecalho::paint(juce::Graphics& g)
         g.drawRoundedRectangle(rParado_.toFloat().reduced(0.5f), p.rad, 1.0f);
         g.setColour(p.ink2);
         g.setFont(t.f(Papel::Rotulo, 11.0f));
-        g.drawText(u8("❙❙ Transporte parado"), rParado_, juce::Justification::centred, false);
+        g.drawText(rParado_.getWidth() >= 120 ? u8("❙❙ Transporte parado") : u8("❙❙ Parado"), rParado_,
+                   juce::Justification::centred, false);
     }
     if (!q_)
         textoEsq(g, u8("Saída"), rSaida_, t.f(Papel::Rotulo, 11.0f), p.ink2);
     // CPU (Main: rótulo, barra 28 × 6, valor; alta = ⚠ + borda tracejada --warn, EstadoCPU).
+    if (!rCpu_.isEmpty())
     {
         const auto r = rCpu_;
         const juce::Colour c = cpuAlta_ ? p.warn : p.ink;
@@ -539,6 +546,15 @@ int PainelRolo::golpesNoRoloAtual() const
     return static_cast<int>(rolos_[static_cast<std::size_t>(roloAtual_)].marcas.size());
 }
 
+std::vector<double> PainelRolo::xsRoloAtual() const
+{
+    std::vector<double> xs;
+    if (roloAtual_ >= 0)
+        for (const auto& m : rolos_[static_cast<std::size_t>(roloAtual_)].marcas)
+            xs.push_back(m.x);
+    return xs;
+}
+
 juce::String PainelRolo::info() const
 {
     // "21 golpes · 1,90 s · Plana · 120 BPM" (Main.dc.html, rolInfo).
@@ -789,8 +805,10 @@ void PainelRolo::paint(juce::Graphics& g)
     const bool parado = al.transporte() == 2;
     const float dim = parado ? 0.45f : 1.0f; // EstadoParado: esmaecido
     {
+        // Esmaecido com camada de transparência (setOpacity seria sobrescrito por cada setColour).
         juce::Graphics::ScopedSaveState s(g);
-        g.setOpacity(dim);
+        if (parado)
+            g.beginTransparencyLayer(dim);
         if (!q_)
         {
             textoEsq(g, "altura", {10, rTraj_.getY(), 36, 14}, t.f(Papel::Rotulo, 10.0f, 400), p.ink2);
@@ -798,8 +816,14 @@ void PainelRolo::paint(juce::Graphics& g)
             textoEsq(g, grade != nullptr ? grade->getCurrentChoiceName() : juce::String(), {10, rTempo_.getY(), 36, rTempo_.getHeight()},
                      t.f(Papel::Numero, 10.0f, 400), p.ink2);
         }
-        desenharTrajetoria(g, rTraj_.toFloat());
+        {
+            juce::Graphics::ScopedSaveState clip(g);
+            g.reduceClipRegion(rTraj_.expanded(0, 2)); // a trajetória não invade o título
+            desenharTrajetoria(g, rTraj_.toFloat());
+        }
         desenharLinhaTempo(g, rTempo_.toFloat());
+        if (parado)
+            g.endTransparencyLayer();
     }
     if (q_)
     {
@@ -814,9 +838,10 @@ void PainelRolo::paint(juce::Graphics& g)
         juce::String s = vmax > 0 ? u8("Vel. ") + juce::String(vmax) + u8(" → ") + juce::String(vmin) : u8("Vel. —");
         textoEsq(g, s, {10, getHeight() - 22, getWidth() - 20, 14}, t.f(Papel::Numero, 11.0f), p.ink);
     }
-    if (parado && golpesNoRoloAtual() == 0)
+    if (parado)
     {
-        const juce::Rectangle<int> caixa(q_ ? 60 : 120, q_ ? 70 : 62, 240, 52);
+        // EstadoParado (Main.dc.html): aviso sobre o último rolo, que fica esmaecido embaixo.
+        const juce::Rectangle<int> caixa((getWidth() - 260) / 2, q_ ? 70 : 62, 260, 52);
         g.setColour(p.panel);
         g.fillRoundedRectangle(caixa.toFloat(), p.rad);
         g.setColour(p.ink2);
@@ -846,9 +871,10 @@ void PainelLupa::resized()
 {
     // Main.dc.html: medidores de 112 px a partir de x = 36 + padding, gap 12, no rodapé da seção.
     const int y = getHeight() - 10 - 40;
-    leg_.setBounds(46, y, 112, 40);
-    ocu_.setBounds(46 + 124, y, 112, 40);
-    mar_.setBounds(46 + 248, y, 112, 40);
+    // Três medidores de 124 px (o canvas tem dois de 112; a Margem entra como terceiro, ADR-029).
+    leg_.setBounds(46, y, 124, 40);
+    ocu_.setBounds(46 + 136, y, 124, 40);
+    mar_.setBounds(46 + 272, y, 124, 40);
 }
 
 void PainelLupa::paint(juce::Graphics& g)

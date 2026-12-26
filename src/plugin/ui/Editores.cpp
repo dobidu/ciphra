@@ -47,7 +47,14 @@ EditorBase::EditorBase(juce::AudioProcessor& p, FonteEditor& f, bool q)
     rolo_ = std::make_unique<PainelRolo>(f, q);
     rolo_->setExplicitFocusOrder(4);
     addAndMakeVisible(*rolo_);
-    // A UI liga a FIFO de golpes só com o editor aberto (AlimentoUi::ligar).
+    // A UI liga a FIFO de golpes só com o editor aberto (AlimentoUi::ligar). Antes, descarta o que um editor
+    // anterior deixou na FIFO (RT-31): esta é a única leitora (message thread).
+    {
+        GolpeUi velho;
+        while (f_.alimento().receber(velho))
+        {
+        }
+    }
     f_.alimento().ligar(true);
 }
 

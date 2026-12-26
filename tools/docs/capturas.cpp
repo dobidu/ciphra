@@ -1,14 +1,17 @@
 // capturas — imagens da documentação geradas pelo próprio plugin (pedido do Carlos, 2026-12-01).
 // Uso (Linux sem monitor): xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs
-// Grava: editor.png (editor do CIPHRA), revelacao_32s.f32 (32 s, Substituição padrão, uma nota por segundo, sem host)
+// Grava: editor_*.png (editor E1 do CIPHRA, plano 05-06: Fósforo e Caderno tocando, Caos, transporte parado,
+// CHAVE inviável), revelacao_32s.f32 (32 s, Substituição padrão, uma nota por segundo, sem host)
 // e tempo_26s.f32 (host a 120 BPM em 4/4, tinta.inicio = 3, tinta.loop, c = 5). Os .f32 são mono (canal L), 48 kHz;
 // tools/docs/figuras.py faz os espectrogramas.
 #include "CIPHRAProcessor.h"
 #include "Parametros.h"
+#include "ui/EditorCIPHRA.h"
 
 #include <chrono>
 #include <cstdio>
 #include <fstream>
+#include <functional>
 #include <string>
 #include <thread>
 #include <vector>
@@ -24,7 +27,7 @@ void definir(CIPHRAProcessor& p, const char* id, float v)
     par->setValueNotifyingHost(par->convertTo0to1(v));
 }
 
-bool esperarFundicao(const CIPHRAProcessor& p)
+bool esperarFundicao(const CIPHRAProcessor& p, std::uint64_t minimo = 3)
 {
     auto ult = p.contadoresFundicao().construidos;
     auto desde = std::chrono::steady_clock::now();
@@ -38,7 +41,7 @@ bool esperarFundicao(const CIPHRAProcessor& p)
             ult = c;
             desde = std::chrono::steady_clock::now();
         }
-        else if (c >= 3 && std::chrono::steady_clock::now() - desde > std::chrono::milliseconds(400))
+        else if (c >= minimo && std::chrono::steady_clock::now() - desde > std::chrono::milliseconds(400))
             return true;
     }
     return false;
@@ -47,10 +50,11 @@ bool esperarFundicao(const CIPHRAProcessor& p)
 struct Playhead final : juce::AudioPlayHead
 {
     double ppq = 0.0;
+    bool tocando = true;
     juce::Optional<PositionInfo> getPosition() const override
     {
         PositionInfo pi;
-        pi.setIsPlaying(true);
+        pi.setIsPlaying(tocando);
         pi.setBpm(120.0);
         pi.setPpqPosition(ppq);
         pi.setTimeSignature(juce::AudioPlayHead::TimeSignature{4, 4});
@@ -92,6 +96,76 @@ bool render(CIPHRAProcessor& p, double segundos, Playhead* ph, const std::string
     f.write(reinterpret_cast<const char*>(y.data()), static_cast<std::streamsize>(y.size() * sizeof(float)));
     return f.good();
 }
+bool gravarPng(const juce::Image& img, const juce::File& arq)
+{
+    arq.deleteFile();
+    juce::FileOutputStream out(arq);
+    if (!out.openedOk() || !juce::PNGImageFormat().writeImageToStream(img, out))
+        return false;
+    std::printf("%s %d×%d\n", arq.getFileName().toRawUTF8(), img.getWidth(), img.getHeight());
+    return true;
+}
+
+// Toca `segundos` com o editor aberto (UI e Medidor ao vivo), no ritmo da FIFO do Medidor (o Medidor só existe
+// para tempo real), uma nota a cada 2 s; depois espera o Medidor publicar.
+void tocarComEditor(CIPHRAProcessor& p, ciphra::plugin::ui::EditorCIPHRA& e, double segundos, Playhead* ph)
+{
+    p.setPlayHead(ph);
+    juce::AudioBuffer<float> buf(2, BLOCO);
+    juce::MidiBuffer midi;
+    const auto total = static_cast<std::int64_t>(segundos * FS);
+    for (std::int64_t s0 = 0; s0 < total; s0 += BLOCO)
+    {
+        if (ph != nullptr)
+            ph->ppq = static_cast<double>(s0) / FS * 2.0;
+        buf.clear();
+        midi.clear();
+        midi.ensureSize(2048);
+        const std::int64_t prox = ((s0 + 95999) / 96000) * 96000;
+        if (prox < s0 + BLOCO && prox + 105600 <= total && (ph == nullptr || ph->tocando)) // o último rolo termina antes
+        {
+            const juce::uint8 on[3] = {0x90, 60, 110};
+            midi.addEvent(on, 3, static_cast<int>(prox - s0));
+        }
+        p.processBlock(buf, midi);
+        while (p.medidor().pendentes() > ciphra::medidor::Medidor::FIFO_N / 2)
+            std::this_thread::sleep_for(std::chrono::milliseconds(2));
+        if ((s0 / BLOCO) % 3 == 0)
+            e.tique();
+    }
+    std::this_thread::sleep_for(std::chrono::milliseconds(1500));
+    e.tique();
+}
+
+// Uma captura do E1: processor novo, ajuste, ~10 s tocando, PNG.
+bool capturaE1(const juce::File& dir, const char* nome, ciphra::plugin::estadoui::Tema tema,
+               const std::function<void(CIPHRAProcessor&)>& ajuste, bool parado)
+{
+    CIPHRAProcessor p;
+    if (ajuste)
+        ajuste(p);
+    p.definirTema(tema);
+    p.setRateAndBufferSizeDetails(FS, BLOCO);
+    p.prepareToPlay(FS, BLOCO);
+    if (!esperarFundicao(p, 1)) // CHAVE inviável: a FUNDIÇÃO não constrói a ImageTable
+        return false;
+    bool ok = false;
+    {
+        std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+        auto& e = dynamic_cast<ciphra::plugin::ui::EditorCIPHRA&>(*ed);
+        Playhead ph;
+        tocarComEditor(p, e, 10.0, &ph);
+        if (parado)
+        {
+            ph.tocando = false;
+            tocarComEditor(p, e, 3.0, &ph);
+        }
+        ok = gravarPng(e.createComponentSnapshot(e.getLocalBounds(), true, 1.0f), dir.getChildFile(nome));
+    }
+    p.setPlayHead(nullptr);
+    p.releaseResources();
+    return ok;
+}
 } // namespace
 
 int main(int argc, char** argv)
@@ -105,21 +179,19 @@ int main(int argc, char** argv)
     const auto dir = juce::File::getCurrentWorkingDirectory().getChildFile(saida);
 
     {
-        CIPHRAProcessor p;
-        std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
-        // O editor genérico (JUCE 9.0.5, juce_GenericAudioProcessorEditor.cpp) põe os parâmetros numa TreeView que rola:
-        // aumenta a janela até caber o conteúdo inteiro (todos os parâmetros).
-        for (auto* filho : ed->getChildren())
-            if (auto* tv = dynamic_cast<juce::TreeView*>(filho); tv != nullptr && tv->getViewport() != nullptr &&
-                                                                 tv->getViewport()->getViewedComponent() != nullptr)
-                ed->setSize(ed->getWidth(), tv->getViewport()->getViewedComponent()->getHeight() + 4);
-        const auto img = ed->createComponentSnapshot(ed->getLocalBounds(), true, 1.0f);
-        juce::FileOutputStream out(dir.getChildFile("editor.png"));
-        out.setPosition(0);
-        out.truncate();
-        if (!juce::PNGImageFormat().writeImageToStream(img, out))
+        using ciphra::plugin::estadoui::Tema;
+        namespace id = ciphra::plugin::id;
+        const auto caos = [](CIPHRAProcessor& p) { definir(p, id::quedaModo, 1.0f); };
+        const auto inviavel = [](CIPHRAProcessor& p) {
+            definir(p, id::tintaChaveN1, 0.0f); // N1 = 8192 com m = 8: δ = 46,9 Hz > δ máx (Chave.h)
+            definir(p, id::tintaM, 8.0f);
+        };
+        if (!capturaE1(dir, "editor_fosforo.png", Tema::Fosforo, nullptr, false) ||
+            !capturaE1(dir, "editor_caderno.png", Tema::Caderno, nullptr, false) ||
+            !capturaE1(dir, "editor_caos.png", Tema::Fosforo, caos, false) ||
+            !capturaE1(dir, "editor_parado.png", Tema::Fosforo, nullptr, true) ||
+            !capturaE1(dir, "editor_inviavel.png", Tema::Fosforo, inviavel, false))
             return 1;
-        std::printf("editor.png %d×%d\n", img.getWidth(), img.getHeight());
     }
     {
         CIPHRAProcessor p;

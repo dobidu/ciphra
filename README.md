@@ -22,11 +22,11 @@ O projeto funde os conceitos BUCEPHALUS (QUEDA) e EQUATION (TINTA). É um plugin
 |---|---|---|
 | **M1** — núcleos provados contra a referência | 00 fundação, 01 queda, 02 tinta | ✅ gate aprovado em 2026-11-06 |
 | **M2** — fusão | 03 golpe, 04 acoplamentos | ✅ gate aprovado em 2026-12-01, com a tinta declarada audível (ADR-021) |
-| **M3** — beta fechado, por convite | 05 plugin (8 planos), 06 qualidade | em andamento: 05-01 a 05-03 prontos |
+| **M3** — beta fechado, por convite | 05 plugin (8 planos), 06 qualidade | em andamento: 05-01 a 05-06 prontos |
 | **M4** — pesquisa | 07 gravura | não iniciado |
 | **M5** — release público | escuta com testers, recalibração da tinta, notarização, marca | depois do beta (ADR-020) |
 
-**O que já funciona no plugin** (planos 05-01 a 05-03):
+**O que já funciona no plugin** (planos 05-01 a 05-06):
 - A cadeia inteira em tempo real: QUEDA → GOLPE → TINTA, com a FUNDIÇÃO construindo moldes, imagens e amostras em outra thread.
 - Os 42 parâmetros de [`PARAMS.md`](docs/PARAMS.md), automatizáveis. Um teste lê o próprio PARAMS.md e confere tipo, faixa, padrão e nome.
 - MIDI in e out: cada golpe vira nota, e o resultado é idêntico em qualquer tamanho de bloco.
@@ -37,11 +37,14 @@ O projeto funde os conceitos BUCEPHALUS (QUEDA) e EQUATION (TINTA). É um plugin
   - troca de CHAVE e saltos do host sem clique (ADR-026).
 - Estado salvo com a sessão: recarregar dá saída idêntica, amostra por amostra (ADR-023).
 - **Guarda de segurança:** silencia o bloco se a saída passar de +18 dBFS, para o caso de alguém fechar um laço de realimentação (ADR-025).
+- **CIPHRA-Q:** o QUEDA só de MIDI, para tocar outra bateria (ADR-027).
+- **Medidor ao vivo:** Legibilidade, Ocultação e Margem dos últimos 8 s, calculados numa thread própria enquanto a janela está aberta (ADR-028).
+- **Editor próprio** nos temas Fósforo e Caderno, com o ROLO ao vivo, teclado completo e leitor de tela; abrir a janela não muda o som nem o MIDI out (ADR-022, ADR-029).
 
 **O que ainda não existe:**
-- A UI própria (temas Fósforo e Caderno) e a LUPA. Hoje a janela é o editor genérico do JUCE (abaixo).
+- A LUPA (a área está reservada no editor) e Exportar revelação.
 - A carga de imagem e de amostra pelo usuário: hoje valem a imagem `rosto64` e a amostra de teste embutidas.
-- O CIPHRA-Q (o alvo só de MIDI), o medidor ao vivo de Legibilidade, Ocultação e Margem, e os presets.
+- Os presets.
 - Os validadores de formato (pluginval, auval, clap-validator) e o benchmark de pior caso (fase 06).
 - O CI do GitHub Actions está parado (`startup_failure` desde 2026-11-06, provavelmente cota da conta). Toda a evidência das fases 03 a 05 é local, no Linux, inclusive com ThreadSanitizer; não há evidência de macOS desde a fase 02.
 
@@ -49,9 +52,13 @@ O estado detalhado e a próxima ação ficam em [`.paul/STATE.md`](.paul/STATE.m
 
 ### Imagens
 
-![Editor do CIPHRA (genérico do JUCE até o plano 05-06)](docs/img/editor.png)
+![Editor do CIPHRA, tema Fósforo](docs/img/editor.png)
 
-*O editor atual: o genérico do JUCE, com os 42 parâmetros em três colunas. A UI própria vem no plano 05-06 (ADR-022).*
+*O editor próprio (plano 05-06), tema Fósforo: QUEDA, GOLPE, ROLO com a trajetória do rolo atual, medidores ao vivo de Legibilidade, Ocultação e Margem na área reservada da LUPA (05-07), e TINTA.*
+
+| Tema Caderno | CIPHRA-Q |
+|---|---|
+| ![Editor do CIPHRA, tema Caderno](docs/img/editor_caderno.png) | ![Editor do CIPHRA-Q, tema Fósforo](docs/img/editor_q_fosforo.png) |
 
 ![Tempo da tinta: a imagem começa no compasso 3 e repete](docs/img/tempo.png)
 
@@ -60,7 +67,8 @@ O estado detalhado e a próxima ação ficam em [`.paul/STATE.md`](.paul/STATE.m
 As três imagens saem do próprio plugin:
 
 ```bash
-xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs   # editor + renders (sem monitor: Xvfb)
+xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs     # editor E1 + renders (sem monitor: Xvfb)
+xvfb-run -a ./build/tools/docs/ciphra_capturas_q --saida out/docs   # editor E6 do CIPHRA-Q
 python3 tools/docs/figuras.py --entrada out/docs --saida docs/img  # espectrogramas
 ```
 

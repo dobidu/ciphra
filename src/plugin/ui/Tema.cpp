@@ -1,6 +1,7 @@
 #include "Tema.h"
 
 #include "CiphraFontes.h"
+#include "Componentes.h"
 
 #include <map>
 
@@ -310,7 +311,9 @@ void Tema::drawLinearSlider(juce::Graphics& g, int x, int y, int w, int h, float
         g.drawRoundedRectangle(r.reduced(0.5f), p_.rad, 1.0f);
         g.setColour(s.isEnabled() ? p_.ink : p_.dis);
         g.setFont(f(Papel::Numero, 12.0f));
-        g.drawText(s.getTextFromValue(s.getValue()), r.reduced(6.0f, 0.0f), juce::Justification::centredRight, false);
+        const auto* sc = dynamic_cast<const SliderCiphra*>(&s);
+        g.drawText(sc != nullptr ? sc->textoValor() : s.getTextFromValue(s.getValue()), r.reduced(6.0f, 0.0f),
+                   juce::Justification::centredRight, false);
         return;
     }
     // Barra horizontal dos controles do Caos (trilho 4 px --line, preenchimento --acc com brilho, marcador 2 × 12 --ink).

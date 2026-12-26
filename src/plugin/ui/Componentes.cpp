@@ -1,5 +1,7 @@
 #include "Componentes.h"
 
+#include "Parametros.h"
+
 #include <cmath>
 
 // APIs conferidas no fonte do JUCE 9.0.5 (FONTES, plano 05-06): Slider (juce_Slider.h; keyPressed com setas
@@ -67,6 +69,7 @@ SliderCiphra::SliderCiphra(juce::AudioProcessorValueTreeState& apvts, const juce
     setWantsKeyboardFocus(true);
     setTitle(param_->getName(64));
     setName(param_->getName(64));
+    parametroSync_ = apvts.getParameter(id::quedaSync);
     const auto& r = param_->getNormalisableRange();
     setHelpText(juce::String::fromUTF8("faixa ") + param_->getText(0.0f, 32) + " " + param_->getLabel() +
                 juce::String::fromUTF8(" a ") + param_->getText(1.0f, 32) + " " + param_->getLabel());
@@ -116,12 +119,34 @@ void SliderCiphra::mouseUp(const juce::MouseEvent& e)
 
 juce::String SliderCiphra::textoValor() const
 {
-    // O texto vem do parâmetro (attachment); a unidade de PARAMS é o label. Vírgula decimal (canvas).
-    auto t = const_cast<SliderCiphra*>(this)->getTextFromValue(getValue());
+    // Texto curto do canvas ("0,80", "1,00 ×", "3000 Hz", "2,00 col/s"): casas pela largura da faixa [recomendação:
+    // ≥ 100 → 0, ≥ 10 → 1, senão 2], inteiro para parâmetros inteiros, unidade de PARAMS (label). Duração L como
+    // fração de compasso com queda.sync ligado, senão em ms (PARAMS, queda.duracao). Vírgula decimal.
+    const double v = getValue();
+    juce::String t;
+    if (getComponentID() == id::quedaDuracao)
+    {
+        const bool sync = parametroSync_ != nullptr && parametroSync_->getValue() > 0.5f;
+        const auto u = static_cast<float>(v);
+        if (sync)
+        {
+            const double c = duracaoCompassos(u);
+            t = c >= 1.0 ? comVirgula(c, std::abs(c - std::round(c)) < 1e-6 ? 0 : 2) + " comp."
+                         : "1/" + juce::String(juce::roundToInt(1.0 / c)) + " comp.";
+        }
+        else
+            t = juce::String(juce::roundToInt(duracaoMs(u))) + " ms";
+        return t;
+    }
+    const auto& r = param_->getNormalisableRange();
+    const double faixa = static_cast<double>(r.end - r.start);
+    if (dynamic_cast<juce::AudioParameterInt*>(param_) != nullptr || r.interval >= 1.0f)
+        t = juce::String(juce::roundToInt(v));
+    else
+        t = comVirgula(v, faixa >= 100.0 ? 0 : (faixa >= 10.0 ? 1 : 2));
     const auto u = param_->getLabel();
-    if (u.isNotEmpty() && !t.endsWith(u))
+    if (u.isNotEmpty())
         t << (u == "x" ? juce::String::fromUTF8(" ×") : " " + u);
-    t = t.replaceCharacter('.', ',');
     if (t.startsWithChar('-'))
         t = juce::String::fromUTF8("−") + t.substring(1); // sinal de menos tipográfico (canvas: "−12 dB")
     return t;
@@ -147,7 +172,7 @@ EdicaoValor::EdicaoValor(SliderCiphra& s) : s_(s)
 void EdicaoValor::abrir()
 {
     setFont(temaDe(*this).f(Papel::Numero, 12.0f));
-    setText(s_.getTextFromValue(s_.getValue()), juce::dontSendNotification);
+    setText(s_.textoValor().upToFirstOccurrenceOf(" ", false, false), juce::dontSendNotification);
     setVisible(true);
     toFront(true);
     showEditor();
@@ -456,7 +481,7 @@ void IndicadorChave::paintButton(juce::Graphics& g, bool realce, bool)
         g.setFont(f);
         g.setColour(c);
         g.drawText(s, juce::Rectangle<float>(x, r.getY(), w + 2.0f, r.getHeight()), juce::Justification::centredLeft, false);
-        x += w + 8.0f;
+        x += w + 7.0f;
     };
     pedaco("CHAVE", t.f(Papel::Rotulo, 11.0f, 600).withExtraKerningFactor(0.12f), cor);
     if (inv)

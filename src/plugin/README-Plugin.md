@@ -8,10 +8,16 @@ Planos 05-01 a 05-05. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ
 |---|---|
 | `Parametros.*` | `ParameterLayout` do APVTS a partir de `docs/PARAMS.md`: 42 IDs estáveis, `ParameterID` versão 1, nomes e escolhas em UTF-8 (`String::fromUTF8`) |
 | `Ponte.*` | Uma vez por bloco, no audio thread: lê os atômicos, preenche `queda::Parametros` e `golpe::ParamsGolpe`, chama os setters da `tinta::Escrita` só quando mudam, transforma parâmetros F em pedidos à FUNDIÇÃO e chama `bombear()` |
-| `CIPHRAProcessor.*` | `prepareToPlay` (aloca, liga triplos buffers, inicia o Medidor e a FUNDIÇÃO, envia as fontes) e `processBlock` (cadeia abaixo). O editor (genérico até o 05-06) liga o Medidor enquanto existe (`ligarMedidor`, com contagem) |
+| `CIPHRAProcessor.*` | `prepareToPlay` (aloca, liga triplos buffers, inicia o Medidor e a FUNDIÇÃO, envia as fontes) e `processBlock` (cadeia abaixo). O editor próprio liga o Medidor e o `AlimentoUi` enquanto existe (contagem) |
 | `Estado.*` | Formato do blob v1 "CPHS" (ADR-023) e migrador v0 → v1, comum aos dois alvos; os métodos `get/setStateInformation` ficam em cada processor |
 | `SaidaMidi.*` | MIDI out comum (05-04): orçamento de 2048 B menos o MIDI in, note-off em off + 1, pendente no bloco seguinte, liberado também em bypass (RT-20) |
 | `CIPHRAQProcessor.*` | CIPHRA-Q (ADR-003, ADR-027): MIDI FX, só QUEDA; 21 parâmetros (`criarLayoutQ`); a ponte usa o padrão de PARAMS para os ausentes |
+| `FonteEditor.h` | O que os editores pedem ao processor (APVTS, AlimentoUi, tema, imagem, Medidor); implementado pelos dois processors |
+| `AlimentoUi.h` | Audio → UI (05-06): FIFO SPSC de golpes (1024, descarte e contagem), triplo buffer do Molde publicado pela FUNDIÇÃO, atômicos de carga do bloco, rolos ativos, duração do rolo e transporte. Nada é escrito com o editor fechado |
+| `EstadoUi.h` | Bloco `ui` do CPHS: "CPUI" + versão 1 + tema; bloco ausente ou inválido → Fósforo |
+| `ui/Tema.*` | Paletas Fósforo/Caderno (canvas `Main.dc.html`), fontes embutidas (OFL 1.1, `resources/fontes`, ADR-029) e o LookAndFeel |
+| `ui/Componentes.*` | Folha E5: knob, campo, barra, segmentado, interruptor, lista, indicador CHAVE, medidor, zona de soltar; attachments por ID, teclado de E7, acessibilidade |
+| `ui/Paineis.*`, `ui/Editores.cpp` | Cabeçalho, QUEDA, GOLPE, ROLO, LUPA (área reservada e medidores), TINTA, Avançado; `EditorCIPHRA` (960 × 600) e `EditorQ` (600 × 360). Timers na message thread: ROLO a 30 Hz, o resto a 10 Hz |
 
 ## Cadeia do `processBlock`
 
@@ -48,7 +54,9 @@ Planos 05-01 a 05-05. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ
 
 | Item | Onde |
 |---|---|
-| Editor próprio (temas B/A), LUPA, cargas, presets | 05-06 a 05-08 |
+| LUPA, cargas de imagem e amostra, Exportar revelação | 05-07 |
+| Presets | 05-08 |
+| Redimensionar o editor | `[pendente]` (fora do 05-06) |
 
 **Medidor:** `AudioProcessor::editorBeingDeleted` não é virtual no JUCE 9.0.5 (`juce_AudioProcessor.h:1333`, conferido em 2026-12-25), então o desligamento fica no destrutor do editor. `[medido]` com o Medidor ligado, o `processBlock(512)` da Substituição custa o mesmo que desligado (≈ 110 µs médio nos dois, ruído de medida maior que a diferença; `test_plugin_medidor`).
 

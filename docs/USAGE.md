@@ -1,6 +1,6 @@
 # CIPHRA — Uso (rascunho de manual, v0.3)
 
-> **Estado (2026-12-01):** o plugin (VST3, Standalone; AU no macOS) já toca a cadeia inteira, com os 42 parâmetros automatizáveis, MIDI out, sidechain, tempo da tinta e estado salvo com a sessão (planos 05-01 a 05-03). Por enquanto a janela é o editor genérico do JUCE: uma lista de controles (veja `docs/img/editor.png`). Não há LUPA nem carga de imagem ou amostra por arrastar; o plugin usa a imagem `rosto64` e a amostra de teste embutidas. A UI própria, a LUPA e as cargas são dos planos 05-06 e 05-07. A versão final deste manual é da fase 06. IDs e faixas dos parâmetros em [`PARAMS.md`](PARAMS.md).
+> **Estado (2026-12-25):** o plugin (VST3, Standalone; AU no macOS) já toca a cadeia inteira, com os 42 parâmetros automatizáveis, MIDI out, sidechain, tempo da tinta e estado salvo com a sessão (planos 05-01 a 05-05). A janela é o editor próprio (plano 05-06, `docs/img/editor.png`), nos temas Fósforo (padrão) e Caderno. A LUPA e a carga de imagem ou amostra por arrastar são do 05-07; até lá o plugin usa a imagem `rosto64` e a amostra de teste embutidas. A versão final deste manual é da fase 06. IDs e faixas dos parâmetros em [`PARAMS.md`](PARAMS.md).
 
 ## Em uma frase
 Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quique vira um golpe. O som dos golpes carrega uma imagem que só aparece num espectrograma com janela de 16384 pontos.
@@ -55,6 +55,15 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **MIDI out:** cada golpe vira note-on e note-off na amostra seguinte ("one-shot"). Golpes do gatilho Transporte usam a nota 36 (C1); sem BPM do host, 120 (ADR-024). No Standalone, o JUCE não reserva o buffer de MIDI, então o MIDI out pode alocar nos primeiros blocos; em VST3 e AU isso não acontece.
 - **Estado:** a sessão guarda todos os parâmetros, a imagem e a amostra do usuário sem perda (float32 comprimido, ADR-023). Recarregar dá a mesma saída, amostra por amostra.
 
+## A janela (plano 05-06)
+- **Cabeçalho:** indicador da CHAVE (N1 e δ; tracejado com ⚠ quando a combinação é inviável), ganho de Saída, MIDI out, CPU (proporção do tempo do bloco; ⚠ acima de 70 %), Bypass e o menu (tema Fósforo/Caderno, Sobre). Preset fica para o 05-08.
+- **QUEDA, GOLPE, TINTA:** os controles principais; **Avançado ▸** abre os outros parâmetros da seção (os 42 ficam a um clique). Na superfície Caos aparecem Deriva, Relevo da mesa e Mesa → restituição.
+- **ROLO:** a trajetória do corpo no rolo atual, os golpes e a linha do tempo na grade; os quatro quadrados mostram quantos rolos estão soando. Com o transporte parado, o último rolo fica esmaecido sob o aviso.
+- **Medidores** (na área da LUPA): Legibilidade (ρ com a CHAVE), Ocultação (ρ no comum) e Margem (p5 em dB e % de quadros perturbados; ⚠ se houver algum). Mostram "—" com o motivo: "medindo" nos primeiros 8 s e depois de trocar a CHAVE, "sem coluna da imagem" fora da imagem, "só a 48 kHz" para a Margem.
+- **CHAVE inviável:** a TINTA fica suspensa, e o painel oferece corrigir em um clique (N1 = 16384) ou abrir o Avançado.
+- **Teclado:** Tab percorre cabeçalho → QUEDA → GOLPE → ROLO → TINTA; nos knobs, setas ±1 passo, Page Up/Down ±10, Home/End nos limites; duplo clique volta ao padrão; clique no valor de um campo digita o número. Shift no arrasto = ajuste fino.
+- **Tema:** salvo com a sessão; não é automatizável.
+
 ## CIPHRA-Q (só MIDI)
 O CIPHRA-Q é o QUEDA sem som: o rolo físico vira notas MIDI para tocar qualquer bateria ou sampler.
 - **Instalação:** VST3 (aparece como efeito com MIDI out); no macOS, também AU MIDI FX.
@@ -62,6 +71,7 @@ O CIPHRA-Q é o QUEDA sem som: o rolo físico vira notas MIDI para tocar qualque
 - **Parâmetros:** os mesmos de QUEDA, mais MIDI out, Bypass e Fileiras R. Fileiras R controla a resolução vertical da MESA na superfície Caos; a MESA usa a imagem padrão até a carga de imagem.
 - **Bypass:** as notas que estavam soando recebem note-off; nenhuma fica presa.
 - **Igual ao CIPHRA:** com os mesmos parâmetros, o CIPHRA-Q emite as mesmas notas que o MIDI out do CIPHRA.
+- **Janela:** QUEDA e ROLO (com as velocities MIDI de cada golpe); os outros parâmetros, inclusive Fileiras R, ficam no Avançado.
 
 ## Oculta para os olhos, não para os ouvidos
 A Ocultação (ρ₂) mede só o espectrograma comum. No modo padrão, a tinta muda o timbre da banda que ocupa, e um ouvinte atento distingue o resultado do portador original (ADR-021). Recalibrar para reduzir isso está previsto para depois do beta (M5).

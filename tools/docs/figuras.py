@@ -5,7 +5,7 @@
     python3 tools/docs/figuras.py --entrada out/docs --saida docs/img
 
 Gera:
-  editor.png       editor do CIPHRA (genérico até o plano 05-06) em 3 colunas;
+  editor.png       editor E1 do CIPHRA (tema Fósforo); editor_{fosforo,caderno,q_fosforo,q_caderno}.png;
   revelacao.png    32 s do plugin (Substituição padrão): janela comum N = 1024 × CHAVE N1 = 16384, banda da tinta,
                    normalização por fileira (subtrai a mediana temporal de cada bin, SPEC §4.7 / LUPA);
   tempo.png        26 s com o host a 120 BPM: a imagem começa no compasso 3 (tinta.inicio) e repete (tinta.loop).
@@ -51,15 +51,12 @@ def painel(ax, x, n, passo, titulo):
 
 
 def editor(entrada, saida):
-    im = Image.open(os.path.join(entrada, "editor.png")).convert("RGB")
-    w, h = im.size
-    cortes = [0, 540, 1100, h]  # entre linhas (centros em 40·k px): 13, 14 e 15 parâmetros
-    cols = [im.crop((0, cortes[i], w, cortes[i + 1])) for i in range(3)]
-    alt = max(c.size[1] for c in cols)
-    out = Image.new("RGB", (3 * w + 2 * 8, alt), (40, 44, 48))
-    for i, c in enumerate(cols):
-        out.paste(c, (i * (w + 8), 0))
-    out.save(os.path.join(saida, "editor.png"), optimize=True)
+    # Plano 05-06: editor próprio E1 (Fósforo, padrão) e as variantes do README (Caderno e CIPHRA-Q lado a lado).
+    for nome in ("editor_fosforo", "editor_caderno", "editor_q_fosforo", "editor_q_caderno"):
+        Image.open(os.path.join(entrada, nome + ".png")).convert("RGB").save(
+            os.path.join(saida, nome + ".png"), optimize=True)
+    Image.open(os.path.join(entrada, "editor_fosforo.png")).convert("RGB").save(
+        os.path.join(saida, "editor.png"), optimize=True)
 
 
 def main():
@@ -88,7 +85,7 @@ def main():
     fig.tight_layout()
     fig.savefig(os.path.join(a.saida, "tempo.png"))
     plt.close(fig)
-    print("docs/img: editor.png, revelacao.png, tempo.png")
+    print("docs/img: editor*.png, revelacao.png, tempo.png")
 
 
 if __name__ == "__main__":

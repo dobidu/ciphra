@@ -113,6 +113,7 @@ public:
     // Para testes e capturas.
     int golpesRecebidos() const noexcept { return recebidos_; }
     int golpesNoRoloAtual() const;
+    std::vector<double> xsRoloAtual() const; // posições (fração de L) das marcas do rolo atual
     int nMolde() const noexcept { return molde_.n; }
     juce::String info() const;
 

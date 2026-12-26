@@ -14,6 +14,7 @@
 
 #include <catch2/catch_test_macros.hpp>
 
+#include <algorithm>
 #include <cstring>
 #include <map>
 #include <memory>
@@ -358,6 +359,14 @@ TEST_CASE("05-06 AC-3: com o editor aberto, ROLO ao vivo, 0 alocação e saída 
     e.tique();
     CHECK(e.rolo().golpesRecebidos() > 0);
     CHECK(e.rolo().nMolde() > 0);
+    {
+        // Marcas do rolo atual na linha do tempo: crescentes em [0, 1] (fração de L), a primeira em 0.
+        const auto xs = e.rolo().xsRoloAtual();
+        REQUIRE(xs.size() >= 2);
+        CHECK(xs.front() >= 0.0);
+        CHECK(xs.back() <= 1.0);
+        CHECK(std::is_sorted(xs.begin(), xs.end()));
+    }
     CHECK(p->alimento().descartados() == 0);
     CHECK(e.rolo().info().contains("golpes"));
     WARN("[medido] carga do bloco (EMA) com editor: " << p->alimento().carga() * 100.0f << " %");

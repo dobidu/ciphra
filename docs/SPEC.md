@@ -226,7 +226,10 @@ J(y) = Σ_{(k,τ)∈Ω₁} (|S₁(m+y)|_{k,τ} − T_{k,τ})² + λ·Σ_{b,τ} (
 | Amostra do GOLPE | FUNDIÇÃO → audio | triplo buffer; tamanho máx. fixado em `prepare` | base 20 C3, A1 |
 | Pedidos de reconstrução | audio/UI → FUNDIÇÃO | FIFO SPSC, coalescer (só o último pedido vale) | base 20 C2, C5 |
 | Blocos para a LUPA | audio → UI | FIFO SPSC com descarte quando cheia | base 18 §4; base 20 C6 |
-| Golpes para a UI | audio → UI | FIFO SPSC com descarte | base 20 C6 |
+| Golpes para a UI (ROLO) | audio → UI | FIFO SPSC de 1024 `GolpeUi` (amostra absoluta, v, velocity, índice na agenda, slot do rolo), descarte e contagem quando cheia; nada é enviado com o editor fechado (`AlimentoUi`, plano 05-06) | base 20 C5, C6 |
+| Molde para a UI (trajetória do ROLO) | FUNDIÇÃO → UI | terceiro triplo buffer do Molde (a FUNDIÇÃO publica a mesma construção no do Agendador e no da UI; um leitor por buffer) | base 20 C3 |
+| Carga do bloco, rolos ativos, duração do rolo, transporte | audio → UI | atômicos lock-free (escritor único, `is_always_lock_free`); carga = EMA de (tempo do bloco / n/fs), só medida com o editor aberto | base 20 C1 |
+| Tema (Fósforo/Caderno) | UI ↔ estado | atômico no processor, salvo no bloco `ui` do CPHS ("CPUI" v1); não é parâmetro (ADR-022) | ADR-022, ADR-023 |
 | Blocos para o Medidor (portador, saída, posição da imagem) | audio → Medidor | FIFO SPSC de pedaços de 256 amostras, descarte e contagem quando cheia; nada é enviado com o Medidor desligado | base 20 C5, C6; ADR-028 |
 | ImageTable para o Medidor | FUNDIÇÃO → Medidor | segundo triplo buffer (a mesma construção publicada nos dois; um leitor por buffer) | base 20 C3; RT-24 |
 | Números do Medidor (ρ₁, ρ₂, Margem p5, fração) | Medidor → UI | atômicos com seqlock (escritor único; leitor não RT repete se rasgar) | base 20 C1 |
