@@ -66,6 +66,11 @@ if(CIPHRA_BUILD_TESTS)
     add_subdirectory(tests)
 endif()
 
+# Benchmark de pior caso (plano 06-02, AC-P1; base 17 T5). Precisa do shared code do plugin.
+if(CIPHRA_BUILD_PLUGIN AND NOT CIPHRA_TSAN)
+    add_subdirectory(benchmarks)
+endif()
+
 # Validadores de formato (plano 06-01): opt-in, precisam dos alvos de plugin.
 if(CIPHRA_VALIDADORES)
     if(NOT CIPHRA_BUILD_PLUGIN)

@@ -146,6 +146,13 @@ Pesquisa por subagente (só leitura) e leitura nesta sessão das páginas citada
   - `juce_AudioSampleBuffer.h` `allocateChannels` (:1209): `jassert` de ponteiro não nulo.
   - Standalone: `AudioProcessorPlayer::incomingMidi` privado, sem reserva (juce_AudioProcessorPlayer.h:146; .cpp:242); `MidiBuffer::clear` = `clearQuick` (juce_MidiBuffer.cpp:122). O processor nasce por `createPluginFilterOfType(wrapperType_Standalone)` (juce_StandaloneFilterWindow.h:449), e `AudioProcessor` lê `wrapperTypeBeingCreated` no construtor (juce_AudioProcessor.cpp:52) → ADR-032.
 
+## Benchmark de pior caso (plano 06-02), verificado em 2026-12-26
+
+- `[fato]` `std::chrono::steady_clock` é monotônico em libstdc++ 13 (`is_steady = true`, /usr/include/c++/13/bits/chrono.h:1274). No Linux é implementado sobre `CLOCK_MONOTONIC`. `[medido]` `clock_getres(CLOCK_MONOTONIC)` = 1 ns nesta máquina (WSL2, Ryzen 9 9900X3D).
+- `[fato]` `pthread_setaffinity_np(pthread_t, size_t, const cpu_set_t*)` é extensão GNU da glibc (/usr/include/pthread.h:489, glibc 2.39). O CIPHRA_bench só a usa com `--nucleo`.
+- `[fato]` A máscara FTZ|DAZ do MXCSR é `0x8040` (bit 15 FTZ, bit 6 DAZ). É a mesma que o JUCE 9.0.5 usa em `FloatVectorOperations::disableDenormalisedNumberSupport` (juce_FloatVectorOperations.cpp:1515), por trás do `ScopedNoDenormals` do adaptador. O caso `nucleo_sem_ftz` limpa esses dois bits, e o `nucleo_ftz` os liga.
+- `[fato]` Máquina: modelo em `/proc/cpuinfo` ("model name"). O WSL2 é detectado por "microsoft" em `/proc/version`. No WSL2, o `scaling_governor` não existe (o JSON grava vazio).
+
 ## Pendentes de leitura (não citar como fato até ler)
 - M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.

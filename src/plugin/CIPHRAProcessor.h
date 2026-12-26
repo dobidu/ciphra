@@ -136,6 +136,10 @@ public:
     // Guarda de segurança (ADR-025): |y| > 8 (+18 dBFS) ou não finito → bloco em silêncio, TINTA reiniciada.
     static constexpr float LIMIAR_GUARDA = 8.0f;
     std::uint64_t guardaAtivada() const noexcept { return guardaAtivada_.load(std::memory_order_relaxed); }
+    // Benchmark (plano 06-02, AC-P1): carga atingida. Lê estado do audio thread sem sincronização: chamar só
+    // entre blocos, na mesma thread que chama processBlock (como o CIPHRA_bench faz). Fora do caminho quente.
+    int rolosAtivosEntreBlocos() const noexcept { return agendador_ ? agendador_->rolosAtivos() : 0; }
+    int vozesAtivasEntreBlocos() const noexcept { return pool_ ? pool_->ativas() : 0; }
     const ciphra::plugin::Ponte& ponte() const noexcept { return ponte_; }
     // Message thread: motivo do último setStateInformation recusado (vazio se aplicou).
     const juce::String& ultimoErroEstado() const noexcept { return ultimoErroEstado_; }
