@@ -182,6 +182,7 @@ private:
     // independentes: uma leitura no meio de uma troca mistura dois estados válidos, sem efeito no áudio.
     std::atomic<int> lupaN_{1024}, lupaFlags_{0};
     std::atomic<float> lupaContraste_{-60.0f};
+    static_assert(std::atomic<int>::is_always_lock_free && std::atomic<float>::is_always_lock_free, "base 20 C1");
     std::atomic<bool> preparado_{false}; // RT-18: escrito em prepare/release, lido no processBlock
 
     // Áreas de trabalho do audio thread (alocadas em prepareToPlay).

@@ -8,6 +8,8 @@ Gera:
   editor.png       editor E1 do CIPHRA (tema Fósforo); editor_{fosforo,caderno,q_fosforo,q_caderno}.png;
   revelacao.png    32 s do plugin (Substituição padrão): janela comum N = 1024 × CHAVE N1 = 16384, banda da tinta,
                    normalização por fileira (subtrai a mediana temporal de cada bin, SPEC §4.7 / LUPA);
+  revelacao_lupa.png  a sequência E2 da LUPA ao vivo (plano 05-07), 5 quadros lado a lado em Fósforo, e os quadros
+                   revelacao_lupa_{1..5}_fosforo.png / revelacao_lupa_5_caderno.png;
   tempo.png        26 s com o host a 120 BPM: a imagem começa no compasso 3 (tinta.inicio) e repete (tinta.loop).
 """
 import argparse
@@ -59,6 +61,26 @@ def editor(entrada, saida):
         os.path.join(saida, "editor.png"), optimize=True)
 
 
+def lupa(entrada, saida):
+    # Plano 05-07: quadros E2 da LUPA (capturas.cpp) e a tira dos 5 quadros em Fósforo para o README.
+    quadros = []
+    for k in range(1, 6):
+        im = Image.open(os.path.join(entrada, f"revelacao_lupa_{k}_fosforo.png")).convert("RGB")
+        im.save(os.path.join(saida, f"revelacao_lupa_{k}_fosforo.png"), optimize=True)
+        quadros.append(im)
+    Image.open(os.path.join(entrada, "revelacao_lupa_5_caderno.png")).convert("RGB").save(
+        os.path.join(saida, "revelacao_lupa_5_caderno.png"), optimize=True)
+    gap = 8
+    w = sum(q.width for q in quadros) + gap * (len(quadros) - 1)
+    h = max(q.height for q in quadros)
+    tira = Image.new("RGB", (w, h), (12, 14, 13))
+    x = 0
+    for q in quadros:
+        tira.paste(q, (x, 0))
+        x += q.width + gap
+    tira.save(os.path.join(saida, "revelacao_lupa.png"), optimize=True)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--entrada", default="out/docs")
@@ -66,6 +88,7 @@ def main():
     a = ap.parse_args()
     os.makedirs(a.saida, exist_ok=True)
     editor(a.entrada, a.saida)
+    lupa(a.entrada, a.saida)
 
     x = np.fromfile(os.path.join(a.entrada, "revelacao_32s.f32"), dtype="<f4").astype(np.float64)
     fig, axs = plt.subplots(1, 2, figsize=(11, 3.6), dpi=110)
@@ -85,7 +108,7 @@ def main():
     fig.tight_layout()
     fig.savefig(os.path.join(a.saida, "tempo.png"))
     plt.close(fig)
-    print("docs/img: editor*.png, revelacao.png, tempo.png")
+    print("docs/img: editor*.png, revelacao_lupa*.png, revelacao.png, tempo.png")
 
 
 if __name__ == "__main__":

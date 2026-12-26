@@ -633,13 +633,18 @@ TEST_CASE("05-07 AC-3: PNG da revelação — 8 bits cinza, pixel ≤ 1 LSB da m
     REQUIRE(img.getHeight() == H);
     std::vector<float> med;
     r.medianas(med);
+    double topo = -1e300; // Contraste = piso abaixo do topo da vista (VOCABULARIO; desvio D11 do APPLY-LOG)
+    for (int b0 = 0; b0 < H; ++b0)
+        for (int q = 0; q < W; ++q)
+            topo = std::max(topo, r.db(b0, q) - med[static_cast<std::size_t>(b0)]);
+    CHECK(std::abs(std::stod(txt["CIPHRA:topo_db"]) - topo) < 1e-5);
     int pior = 0;
     std::vector<std::uint8_t> esperado(static_cast<std::size_t>(W) * static_cast<std::size_t>(H));
     for (int y = 0; y < H; ++y)
         for (int q = 0; q < W; ++q)
         {
             const int b0 = H - 1 - y; // fileira 0 = frequência mais alta
-            const double db = r.db(b0, q) - med[static_cast<std::size_t>(b0)];
+            const double db = r.db(b0, q) - med[static_cast<std::size_t>(b0)] - topo;
             const double a = std::clamp((db + 48.0) / 48.0, 0.0, 1.0);
             const int ref = static_cast<int>(std::lround(255.0 * a));
             esperado[static_cast<std::size_t>(y) * static_cast<std::size_t>(W) + static_cast<std::size_t>(q)] =

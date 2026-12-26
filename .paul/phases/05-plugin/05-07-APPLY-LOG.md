@@ -68,3 +68,34 @@ aliasing-auditor não se aplicam (nada em `src/core/`, sem reamostragem).
   não é sem perda em inteiro (escala 2^(b−1) − 1 na escrita e 2^(b−1) na leitura).
 - D10: a lente e os ρ do modo arquivo usam a ImageTable atual do plugin (copiada na message thread para o pedido);
   o teste do golden chama `lerLinhas` com as linhas e o I do golden (rosto(16)).
+
+## Task 3 — Capturas E2, documentação, TSan e revisão RT · DONE_WITH_CONCERNS → qualify PASS (com D11 a confirmar)
+- Capturas (`ciphra_capturas`): `revelacao_lupa_{1..5}_fosforo.png`, `revelacao_lupa_5_caderno.png` (painel da LUPA,
+  456 × 324) e o E1 refeito com a LUPA; `figuras.py` copia e monta `docs/img/revelacao_lupa.png` (tira dos 5).
+- Docs: SPEC §4.7 (LUPA ao vivo, nesta lente, PNG, arquivo) e §5 (3 linhas); USAGE ("A LUPA", "Exportar revelação
+  e abrir arquivo", Tab sem ROLO); ui/README (itens fechados + D11); README (status 05-07, imagem E2);
+  README-Plugin (arquivos de `lupa/`).
+- TSan `[lupa],[ui],[medidor]`: 25 casos, 696 asserções, 0 avisos em 5 rodadas (3 sob gdb). Uma 1.ª rodada (código da
+  Task 2) teve um SIGSEGV no teste de recusas, sem aviso de corrida; não reproduziu (ver RT-REPORT, Pendências).
+- Revisão RT (`05-07-RT-REPORT.md`): aprovado, 0 S1/S2/S3; acrescentado `static_assert(is_always_lock_free)` aos
+  atômicos da vista.
+- Evidência final: `ctest` 186/186; `gen_golden --check` 45 arquivos, 0 divergências.
+
+### Desvios da Task 3
+- D11 (**a confirmar no checkpoint**): Contraste conta do **topo da vista** (máximo da matriz mostrada), não de 0 dB
+  absoluto. Motivo `[medido]`: com o patch padrão a banda da TINTA fica em −72 … −56 dBFS (p50/max, N1) e tem ~30 dB
+  de faixa (p5 −29 dB abaixo do topo); com piso absoluto o quadro 4 do canvas (−84 dB) sai quase preto e o 5
+  (Normalizar, −60 dB) sai todo claro. VOCABULARIO ("piso em dB da vista") comporta a leitura; o AC-3 passa a usar
+  dB − topo na fórmula do pixel, e o PNG ganha `CIPHRA:topo_db` para recuperar o dB absoluto. Padrão de Contraste
+  continua −60 dB.
+- D12: quadros 4 e 5 das capturas em −24 e −18 dB (o canvas diz −84 e −60), porque com D11 os valores do canvas
+  espremem a banda no claro; o rosto (anel e sorriso) aparece, mas as faixas verticais dos golpes ainda pesam.
+- D13: capturas drenam a FIFO da LUPA no laço (sem message loop o timer de 60 Hz não roda; a FIFO de 512 pedaços
+  guarda só 2,7 s) e tocam notas até o fim (sem cauda preta).
+
+## Status
+| Task | Status | AC |
+|---|---|---|
+| 1 | DONE | AC-1, AC-2, AC-5, AC-6 (áudio) |
+| 2 | DONE | AC-3, AC-4 |
+| 3 | DONE_WITH_CONCERNS (D11) | AC-6 (TSan, RT) |

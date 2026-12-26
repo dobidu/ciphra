@@ -1,6 +1,6 @@
 # CIPHRA — Uso (rascunho de manual, v0.3)
 
-> **Estado (2026-12-25):** o plugin (VST3, Standalone; AU no macOS) já toca a cadeia inteira, com os 42 parâmetros automatizáveis, MIDI out, sidechain, tempo da tinta e estado salvo com a sessão (planos 05-01 a 05-05). A janela é o editor próprio (plano 05-06, `docs/img/editor.png`), nos temas Fósforo (padrão) e Caderno. A LUPA e a carga de imagem ou amostra por arrastar são do 05-07; até lá o plugin usa a imagem `rosto64` e a amostra de teste embutidas. A versão final deste manual é da fase 06. IDs e faixas dos parâmetros em [`PARAMS.md`](PARAMS.md).
+> **Estado (2026-12-25):** o plugin (VST3, Standalone; AU no macOS) já toca a cadeia inteira, com os 42 parâmetros automatizáveis, MIDI out, sidechain, tempo da tinta e estado salvo com a sessão (planos 05-01 a 05-05). A janela é o editor próprio (plano 05-06, `docs/img/editor.png`), nos temas Fósforo (padrão) e Caderno. A LUPA (ao vivo e sobre arquivo) e a Exportar revelação vieram no 05-07; a carga de imagem ou amostra por arrastar fica para o 05-08 (ADR-030), e até lá o plugin usa a imagem `rosto64` e a amostra de teste embutidas. A versão final deste manual é da fase 06. IDs e faixas dos parâmetros em [`PARAMS.md`](PARAMS.md).
 
 ## Em uma frase
 Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quique vira um golpe. O som dos golpes carrega uma imagem que só aparece num espectrograma com janela de 16384 pontos.
@@ -17,9 +17,9 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
    - Colunas claras são piso alto e quique vivo; escuras, piso baixo e golpe morto (`queda.mesa_amp`, `queda.mesa_beta`).
    - **Deriva** dá o empurrão lateral; **Zonas** dividem a largura para escolher variações.
    - O mesmo conjunto de semente e imagem dá sempre o mesmo rolo.
-6. **TINTA:** carregue a imagem (até 128 linhas × 1024 colunas, tons de cinza; carga pela UI a partir do 05-07, hoje a imagem padrão). O padrão é **Substituição**, a partir de 3000 Hz, a 2 colunas/s: uma imagem de 64 colunas leva 32 s.
+6. **TINTA:** carregue a imagem (até 128 linhas × 1024 colunas, tons de cinza; carga pela UI no 05-08, hoje a imagem padrão). O padrão é **Substituição**, a partir de 3000 Hz, a 2 colunas/s: uma imagem de 64 colunas leva 32 s.
 7. **Onde a imagem fica no tempo:** veja "Tempo da tinta" abaixo.
-8. **LUPA** (plano 05-07): com N = 1024 vê-se o rolo; com N = 16384 aparece a imagem. Até lá, use um analisador externo com janela Hann de 16384 pontos e zoom em 2950–3800 Hz (`docs/img/revelacao.png` mostra o resultado).
+8. **LUPA:** com N = 1024 vê-se o rolo; com N = 16384 (a CHAVE) e **↕ Enquadrar** aparece a imagem. Veja "A LUPA" abaixo; `docs/img/revelacao_lupa.png` mostra a sequência.
 
 ## Tempo da tinta (`tinta.inicio`, `tinta.loop`; ADR-026)
 - **Com o transporte do host tocando,** a imagem fica presa à timeline. A coluna 0 começa no compasso `tinta.inicio`, pela fórmula de compasso do host. A mesma posição da timeline dá sempre a mesma coluna, então o render é igual à reprodução.
@@ -59,10 +59,25 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **Cabeçalho:** indicador da CHAVE (N1 e δ; tracejado com ⚠ quando a combinação é inviável), ganho de Saída, MIDI out, CPU (proporção do tempo do bloco; ⚠ acima de 70 %), Bypass e o menu (tema Fósforo/Caderno, Sobre). Preset fica para o 05-08.
 - **QUEDA, GOLPE, TINTA:** os controles principais; **Avançado ▸** abre os outros parâmetros da seção (os 42 ficam a um clique). Na superfície Caos aparecem Deriva, Relevo da mesa e Mesa → restituição.
 - **ROLO:** a trajetória do corpo no rolo atual, os golpes e a linha do tempo na grade; os quatro quadrados mostram quantos rolos estão soando. Com o transporte parado, o último rolo fica esmaecido sob o aviso.
-- **Medidores** (na área da LUPA): Legibilidade (ρ com a CHAVE), Ocultação (ρ no comum) e Margem (p5 em dB e % de quadros perturbados; ⚠ se houver algum). Mostram "—" com o motivo: "medindo" nos primeiros 8 s e depois de trocar a CHAVE, "sem coluna da imagem" fora da imagem, "só a 48 kHz" para a Margem.
+- **Medidores** (embaixo da LUPA): Legibilidade (ρ com a CHAVE), Ocultação (ρ no comum) e Margem (p5 em dB e % de quadros perturbados; ⚠ se houver algum). Mostram "—" com o motivo: "medindo" nos primeiros 8 s e depois de trocar a CHAVE, "sem coluna da imagem" fora da imagem, "só a 48 kHz" para a Margem.
 - **CHAVE inviável:** a TINTA fica suspensa, e o painel oferece corrigir em um clique (N1 = 16384) ou abrir o Avançado.
-- **Teclado:** Tab percorre cabeçalho → QUEDA → GOLPE → ROLO → TINTA; nos knobs, setas ±1 passo, Page Up/Down ±10, Home/End nos limites; duplo clique volta ao padrão; clique no valor de um campo digita o número. Shift no arrasto = ajuste fino.
+- **Teclado:** Tab percorre cabeçalho → QUEDA → GOLPE → LUPA → TINTA (o ROLO não recebe foco); nos knobs, setas ±1 passo, Page Up/Down ±10, Home/End nos limites; duplo clique volta ao padrão; clique no valor de um campo digita o número. Shift no arrasto = ajuste fino.
 - **Tema:** salvo com a sessão; não é automatizável.
+
+## A LUPA (plano 05-07)
+- **N:** 1024, 4096, a CHAVE (N1; marcada "CHAVE") e 32768. Com N comum o rolo fica na frente e a imagem some ("FORA DE FOCO"); na CHAVE ela aparece. Clicar no indicador da CHAVE no cabeçalho vai direto para N1 com Enquadrar, e o indicador fica "ativo".
+- **↕ Enquadrar** (só com N ≥ N1): mostra só a banda da TINTA (f_lo − δ até f_hi + δ) pela duração da imagem (colunas ÷ colunas/s), até 64 s; acima disso aparece o aviso e a vista mostra os últimos 64 s.
+- **Contraste:** quantos dB abaixo do ponto mais forte da vista ainda aparecem (−120 a −12 dB); o resto fica escuro. Para ler a imagem enquadrada, −18 a −30 dB costumam bastar.
+- **Normalizar por fileira:** tira de cada frequência a sua mediana no tempo, apagando o "chão" do portador.
+- **Leitura:** Δt e Δf da janela; **nesta lente** é a Legibilidade com o N que você está vendo (nos últimos 8 s); com N = N1 é o mesmo número do medidor Legibilidade.
+- **Teclado** (com o foco no espectro): ←/→ trocam o N, E liga o Enquadrar, F o Normalizar, ↑/↓ mudam o Contraste em 6 dB. A roda do mouse também percorre os N.
+- A vista (N, Enquadrar, Contraste, Normalizar) é salva com a sessão, fora da automação.
+- O áudio e o MIDI out não mudam com a LUPA aberta: ela só lê uma cópia da saída.
+
+## Exportar revelação e abrir arquivo (plano 05-07)
+- **Exportar revelação…** (menu ☰): grava a vista atual como PNG de 8 bits em tons de cinza, um pixel por bin e quadro, com N, fs, Contraste, normalização, a CHAVE e os ρ₁/ρ₂ do trecho nos metadados (chunks tEXt; leia com `exiftool` ou `pngcheck -t`).
+- **Abrir arquivo na LUPA…** (menu ☰) ou **soltar** um WAV/FLAC sobre a LUPA: mostra o arquivo inteiro (até 64 s) na vista, com a Legibilidade calculada nele. A leitura roda em segundo plano; **◂ ao vivo** volta.
+- **Só 48 kHz:** a CHAVE vale a 48 kHz, então arquivos em outra taxa são recusados com "A CHAVE vale a 48 kHz: reamostre o arquivo" (ADR-030). WAV e FLAC de 16 ou 24 bits inteiros ou float32; estéreo vira a média dos canais.
 
 ## CIPHRA-Q (só MIDI)
 O CIPHRA-Q é o QUEDA sem som: o rolo físico vira notas MIDI para tocar qualquer bateria ou sampler.

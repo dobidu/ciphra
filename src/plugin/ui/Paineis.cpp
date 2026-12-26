@@ -1405,14 +1405,15 @@ void PainelLupa::rasterizar()
     const int W = r.getWidth(), H = r.getHeight();
     if (!raster_.isValid() || raster_.getWidth() != W || raster_.getHeight() != H)
         raster_ = juce::Image(juce::Image::RGB, W, H, true);
-    const int nb = revelacao().bins(), Q = revelacao().quadros();
+    const auto& rv = revelacao();
+    const int nb = rv.bins(), Q = rv.quadros();
     if (vista_.normalizar)
-        revelacao().medianas(medianas_);
+        rv.medianas(medianas_);
     else
         medianas_.clear();
-    const auto& p = temaDe(*this).p();
-    const float piso = vista_.contrasteDb;
-    juce::Image::BitmapData bd(raster_, juce::Image::BitmapData::writeOnly);
+    // 1.º passo: máximo de cada bloco de células por pixel (cada célula entra uma vez) e o topo da vista.
+    pool_.assign(static_cast<std::size_t>(W) * static_cast<std::size_t>(H), -1e9f);
+    float topo = -1e9f;
     for (int x = 0; x < W; ++x)
     {
         // Ao vivo, os quadros mais novos à direita; a vista inteira ocupa a largura quando já está cheia.
@@ -1427,11 +1428,24 @@ void PainelLupa::rasterizar()
                     for (int b = b0; b < std::min(b1, nb); ++b)
                         m = std::max(m, static_cast<float>(valorDb(b, q)));
             }
-            // Contraste = piso em dB: abaixo dele escuro (--slide), 0 dB = --spec (VOCABULARIO, ADR-022).
+            pool_[static_cast<std::size_t>(y) * static_cast<std::size_t>(W) + static_cast<std::size_t>(x)] = m;
+            topo = std::max(topo, m);
+        }
+    }
+    topo_ = topo > -1e8f ? topo : 0.0;
+    // 2.º passo: Contraste = piso em dB abaixo do topo da vista (VOCABULARIO): abaixo dele escuro (--slide), o topo
+    // = --spec (ADR-022).
+    const auto& p = temaDe(*this).p();
+    const float piso = vista_.contrasteDb;
+    const auto t0 = static_cast<float>(topo_);
+    juce::Image::BitmapData bd(raster_, juce::Image::BitmapData::writeOnly);
+    for (int y = 0; y < H; ++y)
+        for (int x = 0; x < W; ++x)
+        {
+            const float m = pool_[static_cast<std::size_t>(y) * static_cast<std::size_t>(W) + static_cast<std::size_t>(x)] - t0;
             const float a = std::clamp((m - piso) / -piso, 0.0f, 1.0f);
             bd.setPixelColour(x, y, p.slide.interpolatedWith(p.spec, a));
         }
-    }
 }
 
 void PainelLupa::calcularLente(std::int64_t fim)
@@ -1634,11 +1648,16 @@ std::vector<std::uint8_t> PainelLupa::pixelsPng(int& largura, int& altura)
         medianas_.clear();
     largura = r.quadros();
     altura = r.bins();
+    double topo = -1e300;
+    for (int b = 0; b < altura; ++b)
+        for (int q = 0; q < largura; ++q)
+            topo = std::max(topo, valorDb(b, q));
+    topo_ = largura > 0 && altura > 0 ? topo : 0.0;
     std::vector<std::uint8_t> px(static_cast<std::size_t>(std::max(largura, 0)) * static_cast<std::size_t>(std::max(altura, 0)));
     for (int y = 0; y < altura; ++y)
-        for (int q = 0; q < largura; ++q) // fileira 0 do PNG = frequência mais alta (AC-3)
+        for (int q = 0; q < largura; ++q) // fileira 0 do PNG = frequência mais alta (AC-3); dB relativo ao topo
             px[static_cast<std::size_t>(y) * static_cast<std::size_t>(largura) + static_cast<std::size_t>(q)] =
-                lupa::pixelDb(valorDb(altura - 1 - y, q), vista_.contrasteDb);
+                lupa::pixelDb(valorDb(altura - 1 - y, q) - topo_, vista_.contrasteDb);
     return px;
 }
 
@@ -1653,6 +1672,8 @@ std::vector<lupa::TextoPng> PainelLupa::metadadosPng()
     t.push_back({"CIPHRA:fs", std::to_string(juce::roundToInt(r.fs()))});
     t.push_back({"CIPHRA:contraste_db", std::to_string(juce::roundToInt(vista_.contrasteDb))});
     t.push_back({"CIPHRA:normalizar", vista_.normalizar ? "1" : "0"});
+    // dB do pixel = topo + Contraste·(1 − pixel/255) (com Normalizar, relativo à mediana de cada bin).
+    t.push_back({"CIPHRA:topo_db", num(topo_, 6)});
     t.push_back({"CIPHRA:chave", "N1=" + std::to_string(c.n1) + " m=" + std::to_string(c.m) + " f_lo=" + num(c.fLo, 3) +
                                      " R=" + std::to_string(c.linhas) + " c=" + num(cps, 3) + " delta=" + num(c.delta(), 6)});
     t.push_back({"CIPHRA:vista", "k_min=" + std::to_string(r.kMin()) + " bins=" + std::to_string(r.bins()) +

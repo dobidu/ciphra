@@ -17,7 +17,11 @@ Planos 05-01 a 05-05. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ
 | `EstadoUi.h` | Bloco `ui` do CPHS: "CPUI" + versão 1 + tema; bloco ausente ou inválido → Fósforo |
 | `ui/Tema.*` | Paletas Fósforo/Caderno (canvas `Main.dc.html`), fontes embutidas (OFL 1.1, `resources/fontes`, ADR-029) e o LookAndFeel |
 | `ui/Componentes.*` | Folha E5: knob, campo, barra, segmentado, interruptor, lista, indicador CHAVE, medidor, zona de soltar; attachments por ID, teclado de E7, acessibilidade |
-| `ui/Paineis.*`, `ui/Editores.cpp` | Cabeçalho, QUEDA, GOLPE, ROLO, LUPA (área reservada e medidores), TINTA, Avançado; `EditorCIPHRA` (960 × 600) e `EditorQ` (600 × 360). Timers na message thread: ROLO a 30 Hz, o resto a 10 Hz |
+| `lupa/Revelacao.*` | Revelação da LUPA (C++ puro): anel de 64 s, STFT Hann com hop N/4 na faixa e duração da vista, medianas por bin (plano 05-07) |
+| `lupa/Lente.h` | ρ de um trecho com qualquer N, como o Medidor ("nesta lente", ρ₁/ρ₂ do PNG) |
+| `lupa/ExportarPng.*` | PNG de 8 bits cinza com tEXt e CRC-32 da PNG spec (Exportar revelação, AC-L1) |
+| `lupa/ArquivoLupa.*` | LUPA sobre arquivo: leitura WAV/FLAC a 48 kHz e STFT/ρ numa thread de trabalho (AC-L2, ADR-030) |
+| `ui/Paineis.*`, `ui/Editores.cpp` | Cabeçalho, QUEDA, GOLPE, ROLO, LUPA (espectro, vista, modo arquivo, exportar; medidores), TINTA, Avançado; `EditorCIPHRA` (960 × 600) e `EditorQ` (600 × 360). Timers na message thread: ROLO a 30 Hz, o resto a 10 Hz |
 
 ## Cadeia do `processBlock`
 
@@ -54,8 +58,7 @@ Planos 05-01 a 05-05. Dois targets: `CIPHRA` (instrumento, Lavd/Cphr) e `CIPHRAQ
 
 | Item | Onde |
 |---|---|
-| LUPA, cargas de imagem e amostra, Exportar revelação | 05-07 |
-| Presets | 05-08 |
+| Cargas de imagem e amostra (F4/F5), presets | 05-08 (ADR-030) |
 | Redimensionar o editor | `[pendente]` (fora do 05-06) |
 
 **Medidor:** `AudioProcessor::editorBeingDeleted` não é virtual no JUCE 9.0.5 (`juce_AudioProcessor.h:1333`, conferido em 2026-12-25), então o desligamento fica no destrutor do editor. `[medido]` com o Medidor ligado, o `processBlock(512)` da Substituição custa o mesmo que desligado (≈ 110 µs médio nos dois, ruído de medida maior que a diferença; `test_plugin_medidor`).

@@ -1,7 +1,8 @@
 // capturas — imagens da documentação geradas pelo próprio plugin (pedido do Carlos, 2026-12-01).
 // Uso (Linux sem monitor): xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs
 // Grava: editor_*.png (editor E1 do CIPHRA, plano 05-06: Fósforo e Caderno tocando, Caos, transporte parado,
-// CHAVE inviável), revelacao_32s.f32 (32 s, Substituição padrão, uma nota por segundo, sem host)
+// CHAVE inviável), revelacao_lupa_{1..5}_fosforo.png e revelacao_lupa_5_caderno.png (plano 05-07: a sequência E2
+// da LUPA ao vivo, 1024 → 4096 → 16384 → Enquadrar (−24 dB) → Normalizar (−18 dB)), revelacao_32s.f32 (32 s, Substituição padrão, uma nota por segundo, sem host)
 // e tempo_26s.f32 (host a 120 BPM em 4/4, tinta.inicio = 3, tinta.loop, c = 5). Os .f32 são mono (canal L), 48 kHz;
 // tools/docs/figuras.py faz os espectrogramas.
 #include "CIPHRAProcessor.h"
@@ -108,7 +109,8 @@ bool gravarPng(const juce::Image& img, const juce::File& arq)
 
 // Toca `segundos` com o editor aberto (UI e Medidor ao vivo), no ritmo da FIFO do Medidor (o Medidor só existe
 // para tempo real), uma nota a cada 2 s; depois espera o Medidor publicar.
-void tocarComEditor(CIPHRAProcessor& p, ciphra::plugin::ui::EditorCIPHRA& e, double segundos, Playhead* ph)
+void tocarComEditor(CIPHRAProcessor& p, ciphra::plugin::ui::EditorCIPHRA& e, double segundos, Playhead* ph,
+                    bool ateOFim = false)
 {
     p.setPlayHead(ph);
     juce::AudioBuffer<float> buf(2, BLOCO);
@@ -122,7 +124,7 @@ void tocarComEditor(CIPHRAProcessor& p, ciphra::plugin::ui::EditorCIPHRA& e, dou
         midi.clear();
         midi.ensureSize(2048);
         const std::int64_t prox = ((s0 + 95999) / 96000) * 96000;
-        if (prox < s0 + BLOCO && prox + 105600 <= total && (ph == nullptr || ph->tocando)) // o último rolo termina antes
+        if (prox < s0 + BLOCO && (ateOFim || prox + 105600 <= total) && (ph == nullptr || ph->tocando)) // o último rolo termina antes
         {
             const juce::uint8 on[3] = {0x90, 60, 110};
             midi.addEvent(on, 3, static_cast<int>(prox - s0));
@@ -131,7 +133,10 @@ void tocarComEditor(CIPHRAProcessor& p, ciphra::plugin::ui::EditorCIPHRA& e, dou
         while (p.medidor().pendentes() > ciphra::medidor::Medidor::FIFO_N / 2)
             std::this_thread::sleep_for(std::chrono::milliseconds(2));
         if ((s0 / BLOCO) % 3 == 0)
+        {
             e.tique();
+            e.lupa().tique(); // sem message loop o timer da LUPA não roda: drena a FIFO aqui (512 pedaços = 2,7 s)
+        }
     }
     std::this_thread::sleep_for(std::chrono::milliseconds(1500));
     e.tique();
@@ -166,6 +171,51 @@ bool capturaE1(const juce::File& dir, const char* nome, ciphra::plugin::estadoui
     p.releaseResources();
     return ok;
 }
+// Sequência E2 (Revelacao.dc.html / Lupa.dc.html): 34 s tocando (uma nota a cada 2 s até o fim) com o editor aberto (a imagem padrão de 32 s sob a
+// Substituição padrão), depois um PNG do painel da LUPA por quadro.
+bool capturaE2(const juce::File& dir, ciphra::plugin::estadoui::Tema tema, bool soUltimo)
+{
+    CIPHRAProcessor p;
+    p.definirTema(tema);
+    p.setRateAndBufferSizeDetails(FS, BLOCO);
+    p.prepareToPlay(FS, BLOCO);
+    if (!esperarFundicao(p))
+        return false;
+    bool ok = true;
+    {
+        std::unique_ptr<juce::AudioProcessorEditor> ed(p.createEditor());
+        auto& e = dynamic_cast<ciphra::plugin::ui::EditorCIPHRA&>(*ed);
+        auto& l = e.lupa();
+        l.definirN(1024);
+        l.definirNormalizar(false);
+        l.definirContraste(-84.0f); // Lupa.dc.html: −84 dB nos quadros 1–4, −60 dB no 5 (com Normalizar)
+        tocarComEditor(p, e, 34.0, nullptr, true);
+        const std::string sufixo = tema == ciphra::plugin::estadoui::Tema::Fosforo ? "_fosforo.png" : "_caderno.png";
+        auto quadro = [&](int k) {
+            l.tique(true);
+            l.calcularLente();
+            l.atualizar();
+            const auto nome = "revelacao_lupa_" + std::to_string(k) + sufixo;
+            if (!soUltimo || k == 5)
+                ok = ok && gravarPng(l.createComponentSnapshot(l.getLocalBounds(), true, 1.0f), dir.getChildFile(nome));
+        };
+        quadro(1);
+        l.definirN(4096);
+        quadro(2);
+        l.definirN(16384);
+        quadro(3);
+        // Quadros 4 e 5: o canvas pede −84 e −60 dB, mas o Contraste conta do topo da vista (desvio D11) e a banda da
+        // TINTA do patch padrão tem ~30 dB de faixa (p5 −29 dB, medido): −24 e −18 mostram o rosto.
+        l.definirEnquadrar(true);
+        l.definirContraste(-24.0f);
+        quadro(4);
+        l.definirContraste(-18.0f);
+        l.definirNormalizar(true);
+        quadro(5);
+    }
+    p.releaseResources();
+    return ok;
+}
 } // namespace
 
 int main(int argc, char** argv)
@@ -192,6 +242,8 @@ int main(int argc, char** argv)
             !capturaE1(dir, "editor_parado.png", Tema::Fosforo, nullptr, true) ||
             !capturaE1(dir, "editor_inviavel.png", Tema::Fosforo, inviavel, false))
             return 1;
+        if (!capturaE2(dir, Tema::Fosforo, false) || !capturaE2(dir, Tema::Caderno, true))
+            return 4;
     }
     {
         CIPHRAProcessor p;

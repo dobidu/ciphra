@@ -244,6 +244,9 @@ public:
     void escolherExportar(); // FileChooser assíncrono (menu)
     // Matriz da vista em dB depois da normalização (se ligada): valor(b, q), b = 0 o mais grave.
     double valorDb(int bin, int quadro) const;
+    // Topo da escala: o máximo de valorDb na vista (VOCABULARIO "Contraste = piso em dB da vista": o desenho e o PNG
+    // vão de topo + Contraste, escuro, a topo, cheio). Atualizado em rasterizar() e pixelsPng().
+    double topoDb() const noexcept { return topo_; }
     const juce::Image& imagemEspectro() const noexcept { return raster_; }
     juce::Rectangle<int> areaEspectro() const noexcept { return espectro_.getBounds(); }
     std::uint64_t pedacosRecebidos() const noexcept { return recebidos_; }
@@ -280,6 +283,8 @@ private:
     bool sujo_ = true;
     juce::Image raster_;
     std::vector<float> medianas_;
+    std::vector<float> pool_; // máximos por pixel (rasterizar)
+    double topo_ = 0.0;
     juce::String avisoCorte_;
     // "Nesta lente" (ρ com o N atual)
     lupa::Rho lente_{};
