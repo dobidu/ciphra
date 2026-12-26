@@ -130,7 +130,7 @@ TEST_CASE("05-08 AC-4: programas do processor (nome, índice, aplicar)", "[plugi
     auto p = novo();
     REQUIRE(p->getNumPrograms() == 7);
     CHECK(p->getCurrentProgram() == 0);
-    const char* nomes[] = {"Padrão", "Positivo legível", "Entalhe", "Véu baixo", "Pincel", "Caos na mesa", "Rolo invertido"};
+    const char* nomes[] = {"Padrão", "Positivo lento", "Entalhe", "Véu baixo", "Pincel", "Caos na mesa", "Rolo invertido"};
     for (int i = 0; i < 7; ++i)
         CHECK(p->getProgramName(i) == juce::String::fromUTF8(nomes[i]));
     p->setCurrentProgram(2);

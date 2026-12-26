@@ -665,10 +665,26 @@ void ZonaSoltar::paint(juce::Graphics& g)
         g.drawText(detalhe_, x, getHeight() / 2 + 2, getWidth() - x - 6, 12, juce::Justification::centredLeft, true);
         return;
     }
-    g.drawText(nome_, x, 8, getWidth() - x - 6, 14, juce::Justification::centredLeft, true);
+    // C4 do 05-08 (plano 06-03): na zona estreita da TINTA (miniatura à esquerda) "Solte para escrever" e
+    // "⚠ arquivo ilegível (PNG/JPG)" não cabem numa linha a 12 px. Se o nome não couber, ele quebra em até 3 linhas a
+    // 11 px e o detalhe desce para 1 linha; nada de reticências no nome. [recomendação], sem fonte no canvas.
+    const int w = getWidth() - x - 6;
+    int yDetalhe = 26, linhasDetalhe = 2;
+    if (juce::GlyphArrangement::getStringWidth(g.getCurrentFont(), nome_) > static_cast<float>(w))
+    {
+        g.setFont(t.f(Papel::Numero, 11.0f));
+        // Estimativa de linhas pela largura a 11 px; a quebra por palavra perde ~1/3 de linha no pior caso.
+        const float largura = juce::GlyphArrangement::getStringWidth(g.getCurrentFont(), nome_);
+        const int linhas = largura > 1.5f * static_cast<float>(w) ? 3 : 2;
+        g.drawFittedText(nome_, x, 6, w, 14 * linhas, juce::Justification::topLeft, linhas, 1.0f);
+        yDetalhe = 8 + 14 * linhas;
+        linhasDetalhe = 1;
+    }
+    else
+        g.drawText(nome_, x, 8, w, 14, juce::Justification::centredLeft, true);
     g.setColour(p.ink2);
     g.setFont(t.f(Papel::Rotulo, 11.0f, 400));
-    g.drawFittedText(detalhe_, x, 26, getWidth() - x - 6, 28, juce::Justification::topLeft, 2);
+    g.drawFittedText(detalhe_, x, yDetalhe, w, 14 * linhasDetalhe, juce::Justification::topLeft, linhasDetalhe);
     g.drawText(dica_, x, getHeight() - 20, getWidth() - x - 6, 14, juce::Justification::centredLeft, true);
 }
 
