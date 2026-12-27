@@ -18,11 +18,11 @@ máquina real está marcado `[pendente]`.
 |---|---|---|
 | Windows | VST3, CLAP, Standalone | Windows 10 (1607) ou 11, 64 bits |
 | macOS | VST3, AU, CLAP, Standalone | macOS 11 ou mais novo; Apple Silicon e Intel no mesmo pacote |
-| Linux | VST3, CLAP, Standalone | x86_64, glibc 2.35 ou mais nova (Ubuntu 22.04, Debian 12, Fedora 36 ou mais novos) `[pendente]` |
+| Linux | VST3, CLAP, Standalone | x86_64, glibc 2.35 ou mais nova (Ubuntu 22.04, Debian 12, Fedora 36 ou mais novos) `[medido]` |
 
 Os mínimos de Windows e macOS seguem o JUCE 9.0.5 (README do JUCE, "Deployment Targets"); o do macOS é fixado em 11.0
-no `scripts/empacotar.sh`. O do Linux vem da distribuição onde o CI compila (Ubuntu 22.04) e é conferido no log da
-Release.
+no `scripts/empacotar.sh`. O do Linux vem da distribuição onde o CI compila (Ubuntu 22.04): o maior símbolo de glibc exigido é GLIBC_2.35
+(`objdump -T` no log do ensaio da Release, run 52172331014).
 
 ## 1. Baixar e conferir
 

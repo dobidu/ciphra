@@ -18,11 +18,11 @@ pelo GitHub", verified 2026-12-27). Anything not yet checked on a real machine i
 |---|---|---|
 | Windows | VST3, CLAP, Standalone | Windows 10 (1607) or 11, 64-bit |
 | macOS | VST3, AU, CLAP, Standalone | macOS 11 or newer; Apple Silicon and Intel in the same package |
-| Linux | VST3, CLAP, Standalone | x86_64, glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or newer) `[pending]` |
+| Linux | VST3, CLAP, Standalone | x86_64, glibc 2.35 or newer (Ubuntu 22.04, Debian 12, Fedora 36 or newer) `[measured]` |
 
 The Windows and macOS minimums follow JUCE 9.0.5 (JUCE README, "Deployment Targets"); macOS is pinned to 11.0 in
-`scripts/empacotar.sh`. The Linux one comes from the distribution the CI builds on (Ubuntu 22.04) and is checked in
-the Release log.
+`scripts/empacotar.sh`. The Linux one comes from the distribution the CI builds on (Ubuntu 22.04): the highest glibc symbol required is
+GLIBC_2.35 (`objdump -T` in the Release rehearsal log, run 52172331014).
 
 ## 1. Download and check
 

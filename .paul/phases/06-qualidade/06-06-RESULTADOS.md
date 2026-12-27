@@ -1,0 +1,27 @@
+# 06-06 — Resultados do CI e da Release (AC-1, AC-2)
+
+Registro por rodada (push → CI → classificação → correção). Ids dos runs em github.com/dobidu/ciphra/actions.
+
+## Rodada 0 — antes do plano (run 52059850309, `paul/06-05`, 2026-12-27)
+
+| SO | Resultado | Falha | Classificação |
+|---|---|---|---|
+| ubuntu-22.04 | 213/214 | `ciphra.t6.codec`: `ModuleNotFoundError: numpy` | CI (sem pacotes Python antes do ctest) |
+| macos-latest | 212/214 | `ciphra.t6.codec` (idem); `fundicao.04-05 AC-2`: publicação 135,7 ms > 80 ms | teste: teto sem fonte; o contrato (50 + 200 ms) foi cumprido |
+
+## Rodada 1 — run ci 52172331017, release 52172331014 (commit `71c167a`)
+
+| Job | Resultado | Falha | Classificação |
+|---|---|---|---|
+| build-ubuntu-22.04 | ✓ (23 min) | — | — |
+| validadores-ubuntu-22.04 | ✓ (21 min) | — | — |
+| tsan-ubuntu-22.04 | ✓ (7,5 min) | — | — |
+| pacote-ubuntu-22.04 (ensaio) | ✓ (19 min) | — | — |
+| build/validadores/pacote macos-14 | ✗ em 1 s | "The configuration 'macos-14-arm64-us-xl' is not supported" | CI: runner aposentado em 2026-11-02 (runner-images #13518) → `macos-15` |
+| build-windows-2022 | ✗ (26 min) | `std::aligned_alloc` (rt_alloc_guard.h), `M_PI` (test_plugin_portador), `__VERSION__` (bench) | code: portabilidade de testes/benchmark; o plugin compilou |
+| validadores-windows-2022 | ✗ | `__VERSION__` (bench entra no build) | code (idem) |
+| pacote-windows-2022 (ensaio) | ✗ na conferência | pacote gerado com a árvore completa; `dumpbin` não localizado | CI: caminho do dumpbin → `vswhere -find` |
+
+## Rodada 2 — run ci 52175987384, release 52175987406
+
+(em andamento)

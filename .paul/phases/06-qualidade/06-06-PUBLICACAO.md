@@ -47,6 +47,18 @@ Aplicar depois do checkpoint de decisão, pelo Carlos ou por mim com aprovação
    da fase) antes de anunciar o link aos amigos. Antes disso, os links `issues/new?template=…` caem no formulário
    genérico.
 
+## Estado em 2026-12-27 (depois da auditoria)
+
+O Carlos tornou o repositório **público** durante o APPLY, antes do checkpoint (passo 3 abaixo, feito por ele).
+Conferido por `gh` (só leitura):
+- visibilidade PUBLIC; branch padrão `main`; Issues ligadas; Wiki **ligada**; Discussions desligadas;
+- Actions: `GITHUB_TOKEN` só leitura (padrão) ✓; aprovação de workflows de PR de fork: só para quem contribui
+  pela primeira vez (padrão; proposta: todos os externos);
+- rótulos `beta`, `host`, `impressao` **não existem** (só os padrões, incluindo `bug`);
+- nenhum ruleset em `main`;
+- formulários e README novos ainda só em `paul/06-06`: em `main`, "New issue" mostra o formulário genérico e o README
+  antigo (em português, de 2026-12-01).
+
 ## Ordem sugerida no checkpoint
 
 1. Carlos aceita a ADR-035 e o risco de marca (ADR-020 emendada).
