@@ -46,6 +46,9 @@ public:
 #ifdef CIPHRA_RT_ALLOC_GUARD_IMPLEMENTACAO
 
 #include <cstdlib>
+#if defined(_WIN32)
+#include <malloc.h> // _aligned_malloc / _aligned_free
+#endif
 #include <new>
 
 // GCC ≥ 11 emite -Wmismatched-new-delete ao inlinar new/delete substituídos sobre malloc/free:
@@ -85,7 +88,22 @@ inline void* alocarAlinhado(std::size_t n, std::size_t alinhamento) noexcept
     if (alinhamento < sizeof(void*))
         alinhamento = sizeof(void*);
     const std::size_t arredondado = ((n == 0 ? 1 : n) + alinhamento - 1) / alinhamento * alinhamento;
+#if defined(_WIN32)
+    // O CRT da Microsoft não tem std::aligned_alloc (C11/C++17): _aligned_malloc, liberado por _aligned_free
+    // nas sobrecargas alinhadas de operator delete abaixo (plano 06-06, build MSVC).
+    return _aligned_malloc(arredondado, alinhamento);
+#else
     return std::aligned_alloc(alinhamento, arredondado);
+#endif
+}
+
+inline void liberarAlinhado(void* p) noexcept
+{
+#if defined(_WIN32)
+    _aligned_free(p);
+#else
+    std::free(p);
+#endif
 }
 } // namespace detalhe
 
@@ -138,12 +156,12 @@ void operator delete(void* p, std::size_t) noexcept { std::free(p); }
 void operator delete[](void* p, std::size_t) noexcept { std::free(p); }
 void operator delete(void* p, const std::nothrow_t&) noexcept { std::free(p); }
 void operator delete[](void* p, const std::nothrow_t&) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { std::free(p); }
-void operator delete(void* p, std::align_val_t, const std::nothrow_t&) noexcept { std::free(p); }
-void operator delete[](void* p, std::align_val_t, const std::nothrow_t&) noexcept { std::free(p); }
+void operator delete(void* p, std::align_val_t) noexcept { ciphra::teste::detalhe::liberarAlinhado(p); }
+void operator delete[](void* p, std::align_val_t) noexcept { ciphra::teste::detalhe::liberarAlinhado(p); }
+void operator delete(void* p, std::size_t, std::align_val_t) noexcept { ciphra::teste::detalhe::liberarAlinhado(p); }
+void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { ciphra::teste::detalhe::liberarAlinhado(p); }
+void operator delete(void* p, std::align_val_t, const std::nothrow_t&) noexcept { ciphra::teste::detalhe::liberarAlinhado(p); }
+void operator delete[](void* p, std::align_val_t, const std::nothrow_t&) noexcept { ciphra::teste::detalhe::liberarAlinhado(p); }
 
 #endif // CIPHRA_SANITIZER_SUBSTITUI_NEW
 

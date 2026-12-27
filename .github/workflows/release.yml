@@ -91,8 +91,9 @@ jobs:
               done ;;
             Windows)
               VSWHERE="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
-              VS=$("$VSWHERE" -latest -property installationPath)
-              DUMPBIN=$(find "$(cygpath -u "$VS")/VC/Tools/MSVC" -path "*Hostx64/x64/dumpbin.exe" | head -1)
+              DUMPBIN=$("$VSWHERE" -latest -products '*' -find 'VC\Tools\MSVC\**\bin\Hostx64\x64\dumpbin.exe' | head -1 | tr -d '\r')
+              DUMPBIN=$(cygpath -u "$DUMPBIN")
+              echo "dumpbin: $DUMPBIN"; [ -x "$DUMPBIN" ] || { echo "::error::dumpbin não encontrado"; exit 1; }
               for f in $(find "$D" -name "*.vst3" -type f) "$D"CIPHRA.exe "$D"CIPHRA.clap "$D"CIPHRA-Q.clap; do
                 echo "== $f"
                 "$DUMPBIN" /dependents "$f" | tee dep.txt | grep -i "\.dll"

@@ -38,6 +38,16 @@
 #include <pthread.h>
 #include <sched.h>
 #endif
+// Nome do compilador para o JSON: __VERSION__ é do GCC/clang; no MSVC, _MSC_FULL_VER (plano 06-06).
+#if defined(__VERSION__)
+#define CIPHRA_BENCH_COMPILADOR __VERSION__
+#elif defined(_MSC_FULL_VER)
+#define CIPHRA_BENCH_STR2(x) #x
+#define CIPHRA_BENCH_STR(x) CIPHRA_BENCH_STR2(x)
+#define CIPHRA_BENCH_COMPILADOR "MSVC " CIPHRA_BENCH_STR(_MSC_FULL_VER)
+#else
+#define CIPHRA_BENCH_COMPILADOR "desconhecido"
+#endif
 #if defined(__SSE__) || defined(__x86_64__)
 #include <xmmintrin.h>
 #define CIPHRA_BENCH_MXCSR 1
@@ -523,7 +533,7 @@ int main(int argc, char** argv)
           << std::thread::hardware_concurrency() << ", \"so\": \"" << escapar(versao) << "\", \"wsl\": " << (wsl ? "true" : "false")
           << ", \"governador\": \"" << escapar(lerLinha("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor", nullptr))
           << "\", \"afinidade_nucleo\": " << (afinidade ? nucleo : -1) << "},\n";
-        o << "  \"build\": {\"compilador\": \"" << escapar(__VERSION__) << "\", \"tipo\": \"" << CIPHRA_BUILD_TYPE << "\", \"flags\": \""
+        o << "  \"build\": {\"compilador\": \"" << escapar(CIPHRA_BENCH_COMPILADOR) << "\", \"tipo\": \"" << CIPHRA_BUILD_TYPE << "\", \"flags\": \""
           << escapar(CIPHRA_CXX_FLAGS) << "\"},\n";
         o << "  \"configuracao\": {\"tinta.linhas\": 128, \"tinta.modo\": \"Substituicao\", \"tinta.portador\": \"Ambos (ruido 0,25, semente 12345)\", "
              "\"queda.dt_min_ms\": 1, \"queda.restituicao\": 0.98, \"queda.duracao\": \"1/4 compasso (0,5 s a 120 BPM)\", "

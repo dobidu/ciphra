@@ -12,6 +12,7 @@
 #include "tinta/Escrita.h"
 
 #include <cmath>
+#include <numbers>
 #include <fstream>
 #include <tuple>
 #include <vector>
@@ -44,8 +45,8 @@ Estereo sidechainTeste(std::int64_t total)
     for (std::int64_t i = 0; i < total; ++i)
     {
         const double t = static_cast<double>(i) / FS;
-        sc[0][static_cast<std::size_t>(i)] = static_cast<float>(0.25 * std::sin(2 * M_PI * 440.0 * t)) + 0.05f * (rng.nextFloat() - 0.5f);
-        sc[1][static_cast<std::size_t>(i)] = static_cast<float>(0.15 * std::sin(2 * M_PI * 3300.0 * t)) + 0.05f * (rng.nextFloat() - 0.5f);
+        sc[0][static_cast<std::size_t>(i)] = static_cast<float>(0.25 * std::sin(2 * std::numbers::pi * 440.0 * t)) + 0.05f * (rng.nextFloat() - 0.5f);
+        sc[1][static_cast<std::size_t>(i)] = static_cast<float>(0.15 * std::sin(2 * std::numbers::pi * 3300.0 * t)) + 0.05f * (rng.nextFloat() - 0.5f);
     }
     return sc;
 }
