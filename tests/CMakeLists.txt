@@ -106,6 +106,7 @@ if(CIPHRA_BUILD_PLUGIN AND CIPHRA_BUILD_TOOLS)
         test_plugin_contratos.cpp
         test_plugin_codec.cpp
         test_plugin_clap.cpp
+        test_plugin_hosts.cpp
     )
     # Os módulos JUCE entram PRIVATE no CIPHRA: o teste usa os mesmos include dirs e definições
     # (JucePlugin_*, JUCE_MODULE_AVAILABLE_*) do shared code; os objetos vêm da lib estática.
@@ -133,6 +134,13 @@ if(CIPHRA_BUILD_PLUGIN AND CIPHRA_BUILD_TOOLS)
                  COMMAND sh ${PROJECT_SOURCE_DIR}/tools/codec/t6.sh $<TARGET_FILE:ciphra_tests_plugin>
                          ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/codec/t6_codec.py)
         set_tests_properties(ciphra.t6.codec PROPERTIES LABELS codec SKIP_RETURN_CODE 77 TIMEOUT 600)
+        # Plano 06-05 (AC-1): o patch do AC-Q7 do roteiro em host simulado grava o WAV de referência, e o analisador
+        # dos hosts reais (tools/hosts/analisar_loop.py) aprova a gravação limpa e reprova as sabotagens.
+        add_test(NAME ciphra.hosts.analisador
+                 COMMAND sh ${PROJECT_SOURCE_DIR}/tools/hosts/acq7.sh $<TARGET_FILE:ciphra_tests_plugin>
+                         ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/hosts/testar_analisador.py
+                         ${CMAKE_CURRENT_BINARY_DIR}/hosts)
+        set_tests_properties(ciphra.hosts.analisador PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
     endif()
 endif()
 

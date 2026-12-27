@@ -4,7 +4,8 @@
 #   bash scripts/empacotar.sh [--build-dir DIR] [--sem-build]
 #
 # Saída: out/beta/CIPHRA-<versão>-<so>-<arch>/ e out/beta/CIPHRA-<versão>-<so>-<arch>.zip, com o SHA-256 impresso.
-# Linux: verificado no 06-03. macOS e Windows: ramos escritos, [pendente] até o 06-05 (máquinas do Carlos).
+# Linux: verificado no 06-03. macOS (Terminal) e Windows (Git Bash, com o Visual Studio 2022): revistos no 06-05,
+# [pendente] até o Carlos rodar (docs/beta/ROTEIRO-06-05.md).
 # Sem notarização e sem identidade de assinatura (ADR-020): no macOS só assinatura ad hoc.
 set -euo pipefail
 
@@ -30,7 +31,7 @@ case "$(uname -s)" in
     *) echo "SO não suportado: $(uname -s)" >&2; exit 1 ;;
 esac
 ARCH="$(uname -m)"
-[ "$SO" = macos ] && ARCH=universal  # [pendente] 06-05: confirmar CMAKE_OSX_ARCHITECTURES
+[ "$SO" = macos ] && ARCH=universal  # CMAKE_OSX_ARCHITECTURES abaixo; conferir com lipo -archs (roteiro)
 
 ALVOS=(CIPHRA_VST3 CIPHRA_Standalone CIPHRAQ_VST3 CIPHRA_CLAP CIPHRAQ_CLAP)  # CLAP: plano 06-04 (ADR-012, ADR-034)
 [ "$SO" = macos ] && ALVOS+=(CIPHRA_AU CIPHRAQ_AU)
@@ -38,6 +39,11 @@ ALVOS=(CIPHRA_VST3 CIPHRA_Standalone CIPHRAQ_VST3 CIPHRA_CLAP CIPHRAQ_CLAP)  # C
 if [ "$COMPILAR" = 1 ]; then
     EXTRA=()
     [ "$SO" = macos ] && EXTRA+=(-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64")
+    # Windows: runtime do MSVC estático, para o tester não precisar do Visual C++ Redistributable [recomendação].
+    # O JUCE 9.0.5 segue a propriedade MSVC_RUNTIME_LIBRARY (JUCEModuleSupport.cmake); CMP0091 é NEW com
+    # cmake_minimum_required 3.25. Gerador: o padrão do CMake no Windows (Visual Studio, multiconfiguração), por
+    # isso --config Release no build e as pastas Release/ dos artefatos.
+    [ "$SO" = windows ] && EXTRA+=('-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded$<$<CONFIG:Debug>:Debug>')
     cmake -S "$RAIZ" -B "$BUILD" -DCMAKE_BUILD_TYPE=Release -DCIPHRA_BUILD_TESTS=OFF -DCIPHRA_BUILD_TOOLS=OFF \
         "${EXTRA[@]+"${EXTRA[@]}"}"
     cmake --build "$BUILD" --config Release --parallel --target "${ALVOS[@]}"
@@ -62,7 +68,7 @@ case "$SO" in
         copiar "$ART/CIPHRA_artefacts/Release/CLAP/CIPHRA.clap" "$DEST/"
         copiar "$ART/CIPHRAQ_artefacts/Release/CLAP/CIPHRA-Q.clap" "$DEST/"
         ;;
-    macos) # [pendente] 06-05
+    macos) # [pendente] até o roteiro do 06-05
         copiar "$ART/CIPHRA_artefacts/Release/VST3/CIPHRA.vst3" "$DEST/"
         copiar "$ART/CIPHRAQ_artefacts/Release/VST3/CIPHRA-Q.vst3" "$DEST/"
         copiar "$ART/CIPHRA_artefacts/Release/AU/CIPHRA.component" "$DEST/"
@@ -74,7 +80,7 @@ case "$SO" in
             codesign --force --deep -s - "$b"   # ad hoc (ADR-020: sem conta Apple Developer)
         done
         ;;
-    windows) # [pendente] 06-05
+    windows) # [pendente] até o roteiro do 06-05 (no Windows o .vst3 também é uma pasta)
         copiar "$ART/CIPHRA_artefacts/Release/VST3/CIPHRA.vst3" "$DEST/"
         copiar "$ART/CIPHRAQ_artefacts/Release/VST3/CIPHRA-Q.vst3" "$DEST/"
         copiar "$ART/CIPHRA_artefacts/Release/Standalone/CIPHRA.exe" "$DEST/"

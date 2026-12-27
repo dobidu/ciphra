@@ -125,14 +125,33 @@ Pulados e aviso, com o motivo:
 | `process-audio-denormals` (só CIPHRA-Q) | o CIPHRA-Q é MIDI FX sem entrada de áudio (ADR-027); no CIPHRA o teste passa |
 | `state-invalid-random` (aviso) | o `setStateInformation` do JUCE é `void`, e o wrapper devolve true sempre que lê bytes (l. 2486). O plugin descarta o blob sem quebrar (AC-4 do estado, `[estado]`) |
 
+## Hosts reais (plano 06-05)
+
+O AC-Q7 em host real é julgado sobre o áudio gravado, não a olho:
+- **Roteiro:** `docs/beta/ROTEIRO-06-05.md`. Traz o projeto de teste (120 BPM, loop de 1 compasso, gatilho
+  Transporte, L = 2 compassos, e = 0,95, sem variação, tinta desligada) e como gravar a saída de forma contínua em
+  Ableton Live, Reaper e GarageBand.
+- **Referência:** `tests/test_plugin_hosts.cpp` roda o mesmo patch no plugin inteiro contra um host simulado com
+  loop. Confere cada volta contra a forma fechada mais a reconstrução no salto (SPEC §3.1 e §3.5), a ±1 amostra, e
+  grava `referencia_loop_48000.wav` e `referencia_loop_44100.wav`.
+- **Analisador:** `tools/hosts/analisar_loop.py GRAVACAO.wav --referencia build/tests/hosts/referencia_loop_48000.wav`.
+  - Alinha as voltas pela correlação.
+  - Por volta, exige posição exata (Δ = 0) e resíduo ≤ −60 dB depois de ajustar o ganho.
+  - Exige ≥ 8 voltas julgadas e ganho constante.
+  - Reprova também volta sem sinal no meio da gravação.
+- **Autoteste (CTest `ciphra.hosts.analisador`):**
+  - aprova a referência quantizada em 24 bits, com atraso e −3 dB (−120,6 dB);
+  - reprova golpe duplicado, volta 1 ms fora, rajada no ponto de loop e volta muda;
+  - com o golpe mais fraco duplicado, o resíduo fica 39 dB acima do limiar `[medido]`.
+
 ## O que ainda não está coberto
 
 | Item | Plataforma | Plano |
 |---|---|---|
-| pluginval, VST3 validator e clap-validator no macOS e no Windows (os hashes dos zips só estão fixados para Linux; `Validators.cmake` avisa e pula) | macOS, Windows | 06-05 |
-| AU e `auval -v` | macOS | 06-05 |
+| pluginval, VST3 validator e clap-validator no macOS e no Windows: hashes fixados no 06-05, ainda não executados | macOS, Windows | 06-05 (roteiro) |
+| AU: pluginval sobre o `.component` e `auval -v` (alvos `ciphra.au.instalar.*`, `ciphra.pluginval.au.*`, `ciphra.auval.*`), ainda não executados | macOS | 06-05 (roteiro) |
 | CLAP num host real (Bitwig, Reaper); RT-33 do wrapper (sysex e entrada acima de 2048 B) | todas | 06-05 |
-| Hosts reais (AC-Q7 em ≥ 3 DAWs) | macOS, Windows | 06-05 |
+| Hosts reais (AC-Q7 em Live, Reaper e GarageBand): roteiro e analisador prontos, gravações pendentes | macOS, Windows | 06-05 (roteiro) |
 | Benchmark em macOS/Windows e em Linux sem hipervisor | macOS, Windows, Linux nativo | 06-05 |
 | CI | — | bloqueado (conta do GitHub Actions) |
 

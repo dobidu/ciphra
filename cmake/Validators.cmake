@@ -5,6 +5,10 @@
 #   ciphra.pluginval.CIPHRA / ciphra.pluginval.CIPHRA-Q        pluginval 1.0.4, nível 10, com o editor (xvfb no Linux)
 #   ciphra.vst3validator.CIPHRA / ciphra.vst3validator.CIPHRA-Q validator do VST3 SDK v3.8.1_build_84 (MIT)
 #   ciphra.clapvalidator.CIPHRA / ciphra.clapvalidator.CIPHRA-Q clap-validator 0.4.1 (plano 06-04; só com CIPHRA_CLAP)
+#   ciphra.pluginval.au.* / ciphra.auval.*  (macOS; plano 06-05) pluginval sobre o .component e auval -v
+#
+# Hashes de macOS e Windows: [medido] no 06-05 (2026-12-27) sobre os zips dos releases; os do clap-validator
+# conferem com o digest que o GitHub publica para cada asset (FONTES, "Validadores macOS/Windows (plano 06-05)").
 #
 # Os testes rodam sobre os .vst3 do build (JUCE_PLUGIN_ARTEFACT_FILE): reconstrua antes de chamar o ctest.
 
@@ -19,9 +23,16 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(_pv_zip "pluginval_Linux.zip")
     set(_pv_sha256 "c01c49d8063965c4c2dea8324468336768f5c9139e0b1caebde14c2400b55352") # [medido] 2026-12-26
     set(_pv_exe "pluginval")
+elseif(APPLE)
+    set(_pv_zip "pluginval_macOS.zip")
+    set(_pv_sha256 "3c4c533bda0c5059eea3ddaea752d757ee2025041f0f47e6bcb0e87f6082b29f") # [medido] 2026-12-27
+    set(_pv_exe "pluginval.app/Contents/MacOS/pluginval")
+elseif(WIN32)
+    set(_pv_zip "pluginval_Windows.zip")
+    set(_pv_sha256 "c08e61ce3b96db41636f8ec7e76f4c7e2c13ebdac7fa1b5a1f52b4f32ec715ab") # [medido] 2026-12-27
+    set(_pv_exe "pluginval.exe")
 else()
-    # macOS/Windows: hash não medido ainda (fase 06-04). Sem hash fixado não baixamos.
-    message(WARNING "CIPHRA_VALIDADORES: pluginval só tem hash fixado para Linux; alvos pluginval omitidos [pendente]")
+    message(WARNING "CIPHRA_VALIDADORES: pluginval sem hash fixado para ${CMAKE_SYSTEM_NAME}; alvos omitidos")
     set(_pv_zip "")
 endif()
 
@@ -83,11 +94,25 @@ set_target_properties(vst3sdk_validator PROPERTIES EXCLUDE_FROM_ALL FALSE)
 set(CIPHRA_CLAPVAL_VERSAO "0.4.1")
 set(CIPHRA_CLAP_VALIDATOR "")
 if(CIPHRA_CLAP)
+    # Conteúdo de cada zip [medido] 2026-12-27: Linux e macOS trazem um .tar.gz (no macOS o binário fica em
+    # binaries/); o do Windows traz o .exe direto.
+    set(_cv_dir "${_val_dir}/clap-validator-${CIPHRA_CLAPVAL_VERSAO}")
+    set(_cv_zip "")
     if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
         set(_cv_zip "clap-validator-0.4.1-127-g152b982-ubuntu-22.04.zip")
         set(_cv_sha256 "49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90") # F17, conferido em 2026-12-26
-        set(_cv_dir "${_val_dir}/clap-validator-${CIPHRA_CLAPVAL_VERSAO}")
-        if(NOT EXISTS "${_cv_dir}/clap-validator")
+        set(_cv_exe "${_cv_dir}/clap-validator")
+    elseif(APPLE)
+        set(_cv_zip "clap-validator-0.4.1-127-g152b982-macos-universal.zip")
+        set(_cv_sha256 "bbec8cd7d18274e549d5d8c12ece3cec54be966129388dd2e742b9957f2ba9f1") # [medido] 2026-12-27
+        set(_cv_exe "${_cv_dir}/binaries/clap-validator")
+    elseif(WIN32)
+        set(_cv_zip "clap-validator-0.4.1-127-g152b982-windows.zip")
+        set(_cv_sha256 "d935c3af0a45c3911ea2e900f4aa5d6709dac82bb485f0c4ce28648ab2cd0c10") # [medido] 2026-12-27
+        set(_cv_exe "${_cv_dir}/zip/clap-validator.exe")
+    endif()
+    if(_cv_zip)
+        if(NOT EXISTS "${_cv_exe}")
             file(DOWNLOAD
                 "https://github.com/free-audio/clap-validator/releases/download/${CIPHRA_CLAPVAL_VERSAO}/${_cv_zip}"
                 "${_val_dir}/${_cv_zip}"
@@ -99,14 +124,16 @@ if(CIPHRA_CLAP)
                 message(FATAL_ERROR "Download do clap-validator falhou: ${_cv_status}")
             endif()
             file(ARCHIVE_EXTRACT INPUT "${_val_dir}/${_cv_zip}" DESTINATION "${_cv_dir}/zip")
-            file(GLOB _cv_tar "${_cv_dir}/zip/*.tar.gz")
-            file(ARCHIVE_EXTRACT INPUT "${_cv_tar}" DESTINATION "${_cv_dir}")
-            file(CHMOD "${_cv_dir}/clap-validator" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ
-                 GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+            if(NOT WIN32)
+                file(GLOB _cv_tar "${_cv_dir}/zip/*.tar.gz")
+                file(ARCHIVE_EXTRACT INPUT "${_cv_tar}" DESTINATION "${_cv_dir}")
+                file(CHMOD "${_cv_exe}" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ
+                     GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+            endif()
         endif()
-        set(CIPHRA_CLAP_VALIDATOR "${_cv_dir}/clap-validator")
+        set(CIPHRA_CLAP_VALIDATOR "${_cv_exe}")
     else()
-        message(WARNING "CIPHRA_VALIDADORES: clap-validator só tem hash fixado para Linux; alvos omitidos [pendente 06-05]")
+        message(WARNING "CIPHRA_VALIDADORES: clap-validator sem hash fixado para ${CMAKE_SYSTEM_NAME}; alvos omitidos")
     endif()
 endif()
 
@@ -143,7 +170,30 @@ function(_ciphra_validar alvo nome)
             COMMAND ${_tela} "${CIPHRA_CLAP_VALIDATOR}" validate "${_clap}")
         set_tests_properties(ciphra.clapvalidator.${nome} PROPERTIES TIMEOUT 900 LABELS validadores)
     endif()
+    if(APPLE)
+        # AU (plano 06-05; AC-F1: pluginval em VST3 e AU no macOS, e auval). O auval só acha componentes
+        # registrados: o teste de instalação copia o .component para ~/Library/Audio/Plug-Ins/Components (pasta do
+        # usuário, a mesma do INSTALAR) e reinicia o AudioComponentRegistrar para o cache ver o bundle novo
+        # [pendente: confirmar no Mac do Carlos]. Tipo/subtipo/fabricante: JUCEUtils.cmake da 9.0.5
+        # (IS_MIDI_EFFECT → aumi, IS_SYNTH → aumu) e os códigos da ADR-002/ADR-027.
+        set(_au "$<GENEX_EVAL:$<TARGET_PROPERTY:${alvo}_AU,JUCE_PLUGIN_ARTEFACT_FILE>>")
+        set(_au_dest "$ENV{HOME}/Library/Audio/Plug-Ins/Components/${nome}.component")
+        add_test(NAME ciphra.au.instalar.${nome}
+            COMMAND /bin/sh -c "rm -rf \"$1\" && cp -R \"$0\" \"$1\" && (killall -9 AudioComponentRegistrar || true)"
+                    "${_au}" "${_au_dest}")
+        set_tests_properties(ciphra.au.instalar.${nome} PROPERTIES FIXTURES_SETUP au_${nome} LABELS validadores)
+        if(CIPHRA_PLUGINVAL)
+            add_test(NAME ciphra.pluginval.au.${nome}
+                COMMAND "${CIPHRA_PLUGINVAL}" --strictness-level 10 --validate-in-process
+                        --timeout-ms 300000 --output-dir "${_val_dir}/logs" --validate "${_au_dest}")
+            set_tests_properties(ciphra.pluginval.au.${nome} PROPERTIES TIMEOUT 1800 LABELS validadores
+                FIXTURES_REQUIRED au_${nome})
+        endif()
+        add_test(NAME ciphra.auval.${nome} COMMAND auval -v ${ARGN})
+        set_tests_properties(ciphra.auval.${nome} PROPERTIES TIMEOUT 900 LABELS validadores
+            FIXTURES_REQUIRED au_${nome})
+    endif()
 endfunction()
 
-_ciphra_validar(CIPHRA CIPHRA)
-_ciphra_validar(CIPHRAQ CIPHRA-Q)
+_ciphra_validar(CIPHRA CIPHRA aumu Cphr Lavd)
+_ciphra_validar(CIPHRAQ CIPHRA-Q aumi CphQ Lavd)
