@@ -22,6 +22,19 @@ Registro por rodada (push → CI → classificação → correção). Ids dos ru
 | validadores-windows-2022 | ✗ | `__VERSION__` (bench entra no build) | code (idem) |
 | pacote-windows-2022 (ensaio) | ✗ na conferência | pacote gerado com a árvore completa; `dumpbin` não localizado | CI: caminho do dumpbin → `vswhere -find` |
 
-## Rodada 2 — run ci 52175987384, release 52175987406
+## Rodada 2 — run ci 52175987384, release 52175987406 (commit `599204f`)
+
+| Job | Resultado | Falha | Classificação |
+|---|---|---|---|
+| build-ubuntu-22.04 / validadores / tsan | ✓ / ✓ / ✓ | — | — |
+| build-macos-15 | ✓ (7 min) | — | — |
+| validadores-macos-15 (pluginval, VST3 validator, clap-validator, auval) | ✓ (7 min) | — | — |
+| pacote-macos-15 (ensaio: universal, codesign ad hoc, minos 11.0) | ✓ (12 min) | — | — |
+| validadores-windows-2022 | ✓ (30 min) | — | — |
+| pacote-ubuntu-22.04 | ✓ | — | — |
+| build-windows-2022 | ✗ | `C1060: compiler is out of heap space` em test_fundicao/test_analise (TriploBuffer<ImageTable>, ~6 MB por instância) | CI: 4 projetos × /MP no runner; o mesmo código compila no plugin → `--parallel 2`, `CL_MPCount=2`, toolset x64 |
+| pacote-windows-2022 | ✗ na conferência | `dumpbin` do toolset 14.29 achado primeiro; o laço saiu sem mensagem (grep sem linha sob `pipefail`) | CI: toolset mais novo (`sort -V`), saída do dumpbin em arquivo e erro explícito |
+
+## Rodada 3
 
 (em andamento)

@@ -76,7 +76,15 @@ jobs:
         run: cmake -B build -G "Visual Studio 17 2022" -A x64 -DPython3_ROOT_DIR="${{ env.pythonLocation }}"
 
       - name: Compilar
-        run: cmake --build build --config ${{ env.BUILD_TYPE }} --parallel 4
+        shell: bash
+        # Windows: o C1060 (compilador sem heap, run 52175987384) veio de 4 projetos × /MP em paralelo no runner de 16 GB;
+        # limita a 2 projetos × 2 cl.exe e usa o toolset hospedado em x64 (plano 06-06).
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cmake --build build --config ${{ env.BUILD_TYPE }} --parallel 2 -- /p:CL_MPCount=2 /p:PreferredToolArchitecture=x64
+          else
+            cmake --build build --config ${{ env.BUILD_TYPE }} --parallel 4
+          fi
 
       - name: Testes
         run: ctest --test-dir build -C ${{ env.BUILD_TYPE }} --output-on-failure
@@ -136,7 +144,15 @@ jobs:
           cmake -B build-validacao -G "Visual Studio 17 2022" -A x64
           -DCIPHRA_VALIDADORES=ON -DCIPHRA_BUILD_TESTS=OFF -DCIPHRA_BUILD_TOOLS=OFF
       - name: Compilar
-        run: cmake --build build-validacao --config Release --parallel 4
+        shell: bash
+        # Windows: o C1060 (compilador sem heap, run 52175987384) veio de 4 projetos × /MP em paralelo no runner de 16 GB;
+        # limita a 2 projetos × 2 cl.exe e usa o toolset hospedado em x64 (plano 06-06).
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            cmake --build build-validacao --config Release --parallel 2 -- /p:CL_MPCount=2 /p:PreferredToolArchitecture=x64
+          else
+            cmake --build build-validacao --config Release --parallel 4
+          fi
       - name: Validar
         run: ctest --test-dir build-validacao -C Release --output-on-failure -R "ciphra\.(pluginval|vst3validator|clapvalidator|au|auval)\."
 
