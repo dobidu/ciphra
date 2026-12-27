@@ -1,22 +1,25 @@
 #!/usr/bin/env bash
 # Kit do beta (plano 06-03, AC-3): build Release e pacote ZIP do CIPHRA para o SO atual.
 #
-#   bash scripts/empacotar.sh [--build-dir DIR] [--sem-build]
+#   bash scripts/empacotar.sh [--build-dir DIR] [--sem-build] [--sufixo -beta.N]
 #
-# Saída: out/beta/CIPHRA-<versão>-<so>-<arch>/ e out/beta/CIPHRA-<versão>-<so>-<arch>.zip, com o SHA-256 impresso.
+# Saída: out/beta/CIPHRA-<versão><sufixo>-<so>-<arch>/ e out/beta/CIPHRA-<versão>-<so>-<arch>.zip, com o SHA-256 impresso.
 # Linux: verificado no 06-03. macOS (Terminal) e Windows (Git Bash, com o Visual Studio 2022): revistos no 06-05,
-# [pendente] até o Carlos rodar (docs/beta/ROTEIRO-06-05.md).
+# [pendente] até o Carlos rodar (docs/beta/ROTEIRO-06-05.md). Desde o 06-06 o CI roda este script nos 3 SOs
+# (.github/workflows/release.yml); o sufixo de pré-lançamento vem da tag (v0.9.0-beta.1 → --sufixo -beta.1).
 # Sem notarização e sem identidade de assinatura (ADR-020): no macOS só assinatura ad hoc.
 set -euo pipefail
 
 RAIZ="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 BUILD="$RAIZ/build-beta"
 COMPILAR=1
+SUFIXO=""
 while [ $# -gt 0 ]; do
     case "$1" in
         --build-dir) BUILD="$(cd "$(dirname "$2")" && pwd)/$(basename "$2")"; shift 2 ;;
         --sem-build) COMPILAR=0; shift ;;
-        -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
+        --sufixo) SUFIXO="$2"; shift 2 ;;
+        -h|--help) sed -n '2,11p' "$0"; exit 0 ;;
         *) echo "opção desconhecida: $1" >&2; exit 2 ;;
     esac
 done
@@ -31,6 +34,8 @@ case "$(uname -s)" in
     *) echo "SO não suportado: $(uname -s)" >&2; exit 1 ;;
 esac
 ARCH="$(uname -m)"
+case "$ARCH" in x86_64|amd64|AMD64) ARCH=x86_64 ;; esac
+[ "$SO" = windows ] && [ "$ARCH" = x86_64 ] && ARCH=x64  # nome usual no Windows (06-06)
 [ "$SO" = macos ] && ARCH=universal  # CMAKE_OSX_ARCHITECTURES abaixo; conferir com lipo -archs (roteiro)
 
 ALVOS=(CIPHRA_VST3 CIPHRA_Standalone CIPHRAQ_VST3 CIPHRA_CLAP CIPHRAQ_CLAP)  # CLAP: plano 06-04 (ADR-012, ADR-034)
@@ -50,7 +55,7 @@ if [ "$COMPILAR" = 1 ]; then
 fi
 
 ART="$BUILD/src/plugin"
-NOME="CIPHRA-$VERSAO-$SO-$ARCH"
+NOME="CIPHRA-$VERSAO$SUFIXO-$SO-$ARCH"
 DEST="$RAIZ/out/beta/$NOME"
 rm -rf "$DEST" "$DEST.zip"
 mkdir -p "$DEST/licencas"

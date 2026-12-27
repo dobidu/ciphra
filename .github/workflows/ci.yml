@@ -1,5 +1,5 @@
-# CI mínimo do CIPHRA — plano 00-02 (base 17 §6; skill plugin-test-harness, passo 6).
-# Sem codesign, notarização, validadores de formato nem secrets: isso é da fase 06.
+# CI do CIPHRA — plano 00-02 (base 17 §6; skill plugin-test-harness, passo 6), revisto no 06-06:
+# matriz Linux/macOS/Windows, validadores de formato nos 3 sistemas, sem secrets (sem assinatura: ADR-020, ADR-035).
 name: ci
 
 on:
@@ -12,6 +12,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 env:
   CPM_SOURCE_CACHE: ${{ github.workspace }}/.cpm-cache
   BUILD_TYPE: RelWithDebInfo
@@ -23,17 +26,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-22.04, macos-latest]
+        os: [ubuntu-22.04, macos-14, windows-2022]
     steps:
       - uses: actions/checkout@v4
 
       # Pacotes de JUCE 9.0.5 "docs/Linux Dependencies.md" (FONTES F12). Sem webkit/curl:
-      # o alvo define JUCE_WEB_BROWSER=0 e JUCE_USE_CURL=0.
+      # o alvo define JUCE_WEB_BROWSER=0 e JUCE_USE_CURL=0. ffmpeg: AC-T6 (06-03).
       - name: Dependências Linux
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build libasound2-dev libjack-jackd2-dev \
+          sudo apt-get install -y ninja-build ffmpeg libasound2-dev libjack-jackd2-dev \
             libfreetype-dev libfontconfig1-dev \
             libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev \
             libxrandr-dev libxrender-dev libxi-dev \
@@ -41,43 +44,101 @@ jobs:
 
       - name: Dependências macOS
         if: runner.os == 'macOS'
-        run: brew install ninja
+        run: brew install ninja ffmpeg
+
+      - name: Dependências Windows
+        if: runner.os == 'Windows'
+        run: choco install ffmpeg -y --no-progress
+
+      # Python antes da configuração: o CMake fixa o interpretador (find_package(Python3)) usado pelos testes
+      # t6.codec, hosts.analisador e png_check. Versões iguais às do venv de referência (STATE, Continuidade).
+      - name: Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pacotes Python
+        run: python -m pip install --quiet "numpy==1.26.4" "scipy==1.17.1"
 
       - name: Cache do CPM
         uses: actions/cache@v4
         with:
           path: .cpm-cache
-          key: cpm-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'cmake/CPM.cmake') }}
+          key: cpm-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'cmake/*.cmake') }}
 
-      - name: Configurar
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }}
+      - name: Configurar (Ninja)
+        if: runner.os != 'Windows'
+        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} -DPython3_ROOT_DIR="${{ env.pythonLocation }}"
+
+      # Windows: gerador Visual Studio (multiconfiguração), como no scripts/empacotar.sh.
+      - name: Configurar (Visual Studio)
+        if: runner.os == 'Windows'
+        run: cmake -B build -G "Visual Studio 17 2022" -A x64 -DPython3_ROOT_DIR="${{ env.pythonLocation }}"
 
       - name: Compilar
-        run: cmake --build build -j 4
+        run: cmake --build build --config ${{ env.BUILD_TYPE }} --parallel 4
 
       - name: Testes
-        run: ctest --test-dir build --output-on-failure
+        run: ctest --test-dir build -C ${{ env.BUILD_TYPE }} --output-on-failure
 
       # Compara pela tolerância do MANIFEST (base 17 §2): o hash muda entre builds do numpy
       # (Debian × pip) mesmo no Linux; diferença medida ≤ 1,2e-12 nos moldes Caos (00-02).
-      - name: Python
-        if: runner.os == 'Linux'
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
       - name: Golden files (--check, por tolerância)
         if: runner.os == 'Linux'
-        run: |
-          python3 -m pip install --quiet "numpy==1.26.4" "scipy==1.17.1"
-          python3 reference/gen_golden.py --check
+        run: python reference/gen_golden.py --check
 
       - name: Artefatos
         uses: actions/upload-artifact@v4
         with:
           name: CIPHRA-${{ matrix.os }}
-          path: build/src/plugin/CIPHRA_artefacts/${{ env.BUILD_TYPE }}/
+          path: |
+            build/src/plugin/CIPHRA_artefacts/${{ env.BUILD_TYPE }}/
+            build/src/plugin/CIPHRAQ_artefacts/${{ env.BUILD_TYPE }}/
+          retention-days: 14
           if-no-files-found: error
+
+  # Validadores de formato (planos 06-01, 06-04, 06-05): pluginval 1.0.4 nível 10, validator do VST3 SDK,
+  # clap-validator 0.4.1 e, no macOS, auval + pluginval do AU. Downloads com SHA-256 fixado em cmake/Validators.cmake.
+  validadores:
+    name: validadores-${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, macos-14, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependências Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build xvfb libasound2-dev libjack-jackd2-dev \
+            libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev \
+            libxrandr-dev libxrender-dev libxi-dev \
+            libegl-dev libglu1-mesa-dev mesa-common-dev
+      - name: Dependências macOS
+        if: runner.os == 'macOS'
+        run: brew install ninja
+      - name: Cache do CPM
+        uses: actions/cache@v4
+        with:
+          path: .cpm-cache
+          key: cpm-val-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'cmake/*.cmake') }}
+      - name: Configurar (Ninja)
+        if: runner.os != 'Windows'
+        run: >
+          cmake -B build-validacao -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DCIPHRA_VALIDADORES=ON -DCIPHRA_BUILD_TESTS=OFF -DCIPHRA_BUILD_TOOLS=OFF
+      - name: Configurar (Visual Studio)
+        if: runner.os == 'Windows'
+        run: >
+          cmake -B build-validacao -G "Visual Studio 17 2022" -A x64
+          -DCIPHRA_VALIDADORES=ON -DCIPHRA_BUILD_TESTS=OFF -DCIPHRA_BUILD_TOOLS=OFF
+      - name: Compilar
+        run: cmake --build build-validacao --config Release --parallel 4
+      - name: Validar
+        run: ctest --test-dir build-validacao -C Release --output-on-failure -R "ciphra\.(pluginval|vst3validator|clapvalidator|au|auval)\."
 
   tsan:
     name: tsan-ubuntu-22.04
@@ -90,7 +151,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: .cpm-cache
-          key: cpm-tsan-${{ hashFiles('CMakeLists.txt', 'cmake/CPM.cmake') }}
+          key: cpm-tsan-${{ hashFiles('CMakeLists.txt', 'cmake/*.cmake') }}
       - name: Configurar (núcleo + testes, sem plugin)
         run: >
           CC=clang CXX=clang++ cmake -B build-tsan -G Ninja -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }}
@@ -105,58 +166,3 @@ jobs:
           if grep -q "WARNING: ThreadSanitizer" build-tsan/Testing/Temporary/LastTest.log; then
             echo "::error::ThreadSanitizer reportou data race"; exit 1
           fi
-
-  # Spike S1 (plano 00-02, decisão "a"): o alvo CLAP fica fora do build principal até a ADR-012.
-  # clap-validator 0.4.1 = FONTES F17.
-  # Informativo: o esqueleto não tem estado nem parâmetros (fase 05), então os testes
-  # state-reproducibility e param-conversions do validador falham por projeto (FONTES S1).
-  clap-spike:
-    name: clap-spike-${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    continue-on-error: true
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-22.04
-            asset: "*ubuntu-22.04.zip"
-          - os: macos-latest
-            asset: "*macos-universal.zip"
-    steps:
-      - uses: actions/checkout@v4
-      - name: Dependências Linux
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y ninja-build libasound2-dev libjack-jackd2-dev \
-            libfreetype-dev libfontconfig1-dev \
-            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev \
-            libxrandr-dev libxrender-dev libxi-dev \
-            libegl-dev libglu1-mesa-dev mesa-common-dev
-      - name: Dependências macOS
-        if: runner.os == 'macOS'
-        run: brew install ninja
-      - name: Cache do CPM
-        uses: actions/cache@v4
-        with:
-          path: .cpm-cache
-          key: cpm-clap-${{ runner.os }}-${{ hashFiles('spikes/clap/CMakeLists.txt', 'cmake/CPM.cmake') }}
-      - name: Compilar spike CLAP
-        run: |
-          cmake -S spikes/clap -B build-spike-clap -G Ninja -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }}
-          cmake --build build-spike-clap --target CIPHRA_spike_CLAP -j 4
-      - name: Baixar clap-validator 0.4.1
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p clapval && cd clapval
-          gh release download 0.4.1 -R free-audio/clap-validator -p "${{ matrix.asset }}"
-          unzip -q -o ./*.zip
-          for t in ./*.tar.gz; do [ -f "$t" ] && tar xzf "$t"; done
-          find . -type f -name clap-validator -exec chmod +x {} \;
-          find . -type f -name clap-validator
-      - name: Validar
-        run: |
-          V=$(find clapval -type f -name clap-validator | head -1)
-          "$V" --version || true
-          "$V" validate "build-spike-clap/CIPHRA_spike_artefacts/${{ env.BUILD_TYPE }}/CLAP/CIPHRA spike.clap"

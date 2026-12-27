@@ -1,0 +1,134 @@
+# Release do beta (plano 06-06, AC-2; skill plugin-test-harness, passo 6).
+# Tag vX.Y.Z[-sufixo] → 3 ZIPs (scripts/empacotar.sh) + SHA256SUMS.txt numa Release de pré-lançamento.
+# Ensaio (só gera os ZIPs como artefatos, sem publicar): disparo manual, ou push numa branch paul/** que mude o
+# empacotamento (o workflow_dispatch só aparece quando o arquivo está na branch padrão).
+# Sem assinatura nem notarização (ADR-020, ADR-035): no macOS só ad hoc; sem secrets.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+    branches: ["paul/**"]
+    paths:
+      - .github/workflows/release.yml
+      - scripts/empacotar.sh
+      - scripts/versao_da_tag.sh
+      - scripts/notas_da_versao.sh
+  workflow_dispatch:
+    inputs:
+      ensaio:
+        description: "Só gerar os pacotes (não publica)"
+        type: boolean
+        default: true
+      tag:
+        description: "Tag simulada no ensaio (para o nome e a conferência de versão)"
+        type: string
+        default: "v0.9.0-beta.0"
+
+permissions:
+  contents: read
+
+env:
+  CPM_SOURCE_CACHE: ${{ github.workspace }}/.cpm-cache
+
+jobs:
+  versao:
+    name: versao
+    runs-on: ubuntu-22.04
+    outputs:
+      tag: ${{ steps.v.outputs.tag }}
+      sufixo: ${{ steps.v.outputs.sufixo }}
+    steps:
+      - uses: actions/checkout@v4
+      # A versão da tag tem de ser igual à do CMakeLists.txt; senão falha antes de compilar.
+      - id: v
+        env:
+          TAG_IN: ${{ github.ref_type == 'tag' && github.ref_name || inputs.tag || 'v0.9.0-beta.0' }}
+        run: bash scripts/versao_da_tag.sh "$TAG_IN" >> "$GITHUB_OUTPUT"
+
+  pacote:
+    name: pacote-${{ matrix.os }}
+    needs: versao
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        os: [ubuntu-22.04, macos-14, windows-2022]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dependências Linux
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libjack-jackd2-dev \
+            libfreetype-dev libfontconfig1-dev \
+            libx11-dev libxcomposite-dev libxcursor-dev libxext-dev libxinerama-dev \
+            libxrandr-dev libxrender-dev libxi-dev \
+            libegl-dev libglu1-mesa-dev mesa-common-dev
+      - name: Cache do CPM
+        uses: actions/cache@v4
+        with:
+          path: .cpm-cache
+          key: cpm-rel-${{ runner.os }}-${{ hashFiles('CMakeLists.txt', 'cmake/*.cmake') }}
+      - name: Empacotar
+        shell: bash
+        run: bash scripts/empacotar.sh --sufixo "${{ needs.versao.outputs.sufixo }}"
+      - name: Conferências do pacote
+        shell: bash
+        run: |
+          D=$(ls -d out/beta/CIPHRA-*/ | head -1)
+          echo "== árvore"; find "$D" -maxdepth 2 | sort
+          case "$RUNNER_OS" in
+            macOS)
+              for b in "$D"*.vst3 "$D"*.component "$D"*.clap "$D"*.app; do
+                echo "== $b"
+                bin=$(find "$b/Contents/MacOS" -type f | head -1)
+                lipo -archs "$bin"
+                lipo -archs "$bin" | grep -q arm64 && lipo -archs "$bin" | grep -q x86_64
+                codesign -dv "$b" 2>&1 | grep -E "Signature|Identifier"
+              done ;;
+            Windows)
+              VSWHERE="/c/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
+              VS=$("$VSWHERE" -latest -property installationPath)
+              DUMPBIN=$(find "$(cygpath -u "$VS")/VC/Tools/MSVC" -path "*Hostx64/x64/dumpbin.exe" | head -1)
+              for f in $(find "$D" -name "*.vst3" -type f) "$D"CIPHRA.exe "$D"CIPHRA.clap "$D"CIPHRA-Q.clap; do
+                echo "== $f"
+                "$DUMPBIN" /dependents "$f" | tee dep.txt | grep -i "\.dll"
+                if grep -qiE "vcruntime|msvcp" dep.txt; then echo "::error::$f depende do VC++ Redistributable"; exit 1; fi
+              done ;;
+            Linux)
+              for f in $(find "$D" -name "*.so" -type f) "$D"CIPHRA "$D"CIPHRA.clap "$D"CIPHRA-Q.clap; do
+                echo "== $f"; ldd "$f" | awk '{print $1}' | sort
+              done
+              echo "== glibc mínima"; objdump -T "$D"CIPHRA | grep -o "GLIBC_[0-9.]*" | sort -uV | tail -1 ;;
+          esac
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacote-${{ matrix.os }}
+          path: out/beta/*.zip
+          retention-days: 14
+          if-no-files-found: error
+
+  publicar:
+    name: publicar
+    needs: [versao, pacote]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS e notas
+        run: |
+          cd dist && sha256sum *.zip > SHA256SUMS.txt && cat SHA256SUMS.txt && cd ..
+          bash scripts/notas_da_versao.sh "${{ needs.versao.outputs.tag }}" CHANGELOG.md > notas.md
+          cat notas.md
+      - name: Criar a Release (pré-lançamento)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.versao.outputs.tag }}
+        run: gh release create "$TAG" --prerelease --title "CIPHRA ${TAG#v}" --notes-file notas.md dist/*.zip dist/SHA256SUMS.txt

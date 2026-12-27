@@ -169,3 +169,13 @@ if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
     target_compile_options(ciphra_tests_golpe PRIVATE -Wno-mismatched-new-delete)
     target_compile_options(ciphra_tests_fundicao PRIVATE -Wno-mismatched-new-delete)
 endif()
+
+# Plano 06-06 (AC-2): a tag da Release tem de bater com project(CIPHRA VERSION ...); tag divergente falha.
+find_program(CIPHRA_BASH bash)
+if(CIPHRA_BASH)
+    add_test(NAME ciphra.release.versao_igual
+             COMMAND ${CIPHRA_BASH} ${PROJECT_SOURCE_DIR}/scripts/versao_da_tag.sh v${PROJECT_VERSION}-beta.1)
+    add_test(NAME ciphra.release.versao_divergente
+             COMMAND ${CIPHRA_BASH} ${PROJECT_SOURCE_DIR}/scripts/versao_da_tag.sh v99.0.0)
+    set_tests_properties(ciphra.release.versao_divergente PROPERTIES WILL_FAIL TRUE)
+endif()

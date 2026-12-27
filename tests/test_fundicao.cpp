@@ -292,8 +292,12 @@ TEST_CASE("04-05 AC-2: rajada coalescida em 1 construção, debounce de 50 ms, l
                                                       << atrasoMs << " ms depois do último pedido; pior pedir+bombear "
                                                       << piorPedirUs << " µs");
     CHECK(atrasoMs >= 50.0);
-    // Polling de 5 ms: até 2 períodos + construção; folga de 20 ms para o agendador do SO (WSL).
-    CHECK(atrasoMs <= 50.0 + 2 * 5.0 + 20.0);
+    // Teto = contrato: debounce de 50 ms + espera máxima de 200 ms (decisão do 04-05, STATE 2026-11-07).
+    // O valor típico (polling de 5 ms: 50 + 2·5 + folga) fica como aviso: no runner macOS do GitHub o agendador
+    // mediu 135,7 ms (run 52059850309, 06-06), sem violar o contrato.
+    CHECK(atrasoMs <= 50.0 + 200.0);
+    if (atrasoMs > 50.0 + 2 * 5.0 + 20.0)
+        WARN("[medido] publicação acima do típico de 80 ms (agendador do SO): " << atrasoMs << " ms");
 }
 
 TEST_CASE("04-05 AC-2: parar com pedidos pendentes termina sem deadlock", "[fundicao]")
