@@ -35,6 +35,15 @@ Registro por rodada (push → CI → classificação → correção). Ids dos ru
 | build-windows-2022 | ✗ | `C1060: compiler is out of heap space` em test_fundicao/test_analise (TriploBuffer<ImageTable>, ~6 MB por instância) | CI: 4 projetos × /MP no runner; o mesmo código compila no plugin → `--parallel 2`, `CL_MPCount=2`, toolset x64 |
 | pacote-windows-2022 | ✗ na conferência | `dumpbin` do toolset 14.29 achado primeiro; o laço saiu sem mensagem (grep sem linha sob `pipefail`) | CI: toolset mais novo (`sort -V`), saída do dumpbin em arquivo e erro explícito |
 
-## Rodada 3
+## Rodada 3 — run ci 52179821048, release 52179820973
+
+| Job | Resultado | Falha | Classificação |
+|---|---|---|---|
+| Linux (build, validadores, tsan, pacote) | ✓ | — | — |
+| macOS 15 (build, validadores, pacote) | ✓ (pacote 51 min, fila de runner arm64) | — | — |
+| build/validadores windows-2022 | ✗ em 1–3 min | `MSB1008: Only one project can be specified`: o Git Bash (MSYS) converteu `/p:…` em caminho | CI → opções com `-p:` |
+| pacote-windows-2022 | ✗ na conferência | `LNK1181: cannot open input file 'C:\Program Files\Git\nologo'` (mesma conversão) | CI → `-nologo -dependents` |
+
+## Rodada 4
 
 (em andamento)

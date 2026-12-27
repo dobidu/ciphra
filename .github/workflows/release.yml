@@ -96,7 +96,7 @@ jobs:
               echo "dumpbin: $DUMPBIN"; [ -x "$DUMPBIN" ] || { echo "::error::dumpbin não encontrado"; exit 1; }
               for f in $(find "$D" -name "*.vst3" -type f) "$D"CIPHRA.exe "$D"CIPHRA.clap "$D"CIPHRA-Q.clap; do
                 echo "== $f"
-                "$DUMPBIN" /nologo /dependents "$f" > dep.txt || { cat dep.txt; echo "::error::dumpbin falhou em $f"; exit 1; }
+                "$DUMPBIN" -nologo -dependents "$f" > dep.txt || { cat dep.txt; echo "::error::dumpbin falhou em $f"; exit 1; }
                 grep -i "\.dll" dep.txt || true
                 if grep -qiE "vcruntime|msvcp" dep.txt; then echo "::error::$f depende do VC++ Redistributable"; exit 1; fi
               done ;;
