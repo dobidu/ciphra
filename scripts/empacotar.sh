@@ -32,7 +32,7 @@ esac
 ARCH="$(uname -m)"
 [ "$SO" = macos ] && ARCH=universal  # [pendente] 06-05: confirmar CMAKE_OSX_ARCHITECTURES
 
-ALVOS=(CIPHRA_VST3 CIPHRA_Standalone CIPHRAQ_VST3)
+ALVOS=(CIPHRA_VST3 CIPHRA_Standalone CIPHRAQ_VST3 CIPHRA_CLAP CIPHRAQ_CLAP)  # CLAP: plano 06-04 (ADR-012, ADR-034)
 [ "$SO" = macos ] && ALVOS+=(CIPHRA_AU CIPHRAQ_AU)
 
 if [ "$COMPILAR" = 1 ]; then
@@ -59,6 +59,8 @@ case "$SO" in
         copiar "$ART/CIPHRA_artefacts/Release/VST3/CIPHRA.vst3" "$DEST/"
         copiar "$ART/CIPHRAQ_artefacts/Release/VST3/CIPHRA-Q.vst3" "$DEST/"
         copiar "$ART/CIPHRA_artefacts/Release/Standalone/CIPHRA" "$DEST/"
+        copiar "$ART/CIPHRA_artefacts/Release/CLAP/CIPHRA.clap" "$DEST/"
+        copiar "$ART/CIPHRAQ_artefacts/Release/CLAP/CIPHRA-Q.clap" "$DEST/"
         ;;
     macos) # [pendente] 06-05
         copiar "$ART/CIPHRA_artefacts/Release/VST3/CIPHRA.vst3" "$DEST/"
@@ -66,7 +68,9 @@ case "$SO" in
         copiar "$ART/CIPHRA_artefacts/Release/AU/CIPHRA.component" "$DEST/"
         copiar "$ART/CIPHRAQ_artefacts/Release/AU/CIPHRA-Q.component" "$DEST/"
         copiar "$ART/CIPHRA_artefacts/Release/Standalone/CIPHRA.app" "$DEST/"
-        for b in "$DEST"/*.vst3 "$DEST"/*.component "$DEST"/*.app; do
+        copiar "$ART/CIPHRA_artefacts/Release/CLAP/CIPHRA.clap" "$DEST/"      # bundle no macOS
+        copiar "$ART/CIPHRAQ_artefacts/Release/CLAP/CIPHRA-Q.clap" "$DEST/"
+        for b in "$DEST"/*.vst3 "$DEST"/*.component "$DEST"/*.app "$DEST"/*.clap; do
             codesign --force --deep -s - "$b"   # ad hoc (ADR-020: sem conta Apple Developer)
         done
         ;;
@@ -74,6 +78,8 @@ case "$SO" in
         copiar "$ART/CIPHRA_artefacts/Release/VST3/CIPHRA.vst3" "$DEST/"
         copiar "$ART/CIPHRAQ_artefacts/Release/VST3/CIPHRA-Q.vst3" "$DEST/"
         copiar "$ART/CIPHRA_artefacts/Release/Standalone/CIPHRA.exe" "$DEST/"
+        copiar "$ART/CIPHRA_artefacts/Release/CLAP/CIPHRA.clap" "$DEST/"
+        copiar "$ART/CIPHRAQ_artefacts/Release/CLAP/CIPHRA-Q.clap" "$DEST/"
         ;;
 esac
 
@@ -103,6 +109,14 @@ LICENCAS=(
     "opusfile.txt:$M/juce_audio_formats/codecs/opus/opusfile/COPYING"
     "libopusenc.txt:$M/juce_audio_formats/codecs/opus/libopusenc/COPYING"
     "VST3_SDK.txt:$M/juce_audio_processors_headless/format_types/VST3_SDK/LICENSE.txt"
+)
+# CLAP (plano 06-04): clap-juce-extensions, clap e clap-helpers, todos MIT (FONTES "CLAP (plano 06-04)").
+CJE_SRC="$(sed -n 's/^clap-juce-extensions_SOURCE_DIR:[A-Z]*=//p' "$BUILD/CMakeCache.txt" | head -1)"
+[ -d "$CJE_SRC" ] || CJE_SRC="$BUILD/_deps/clap-juce-extensions-src"
+LICENCAS+=(
+    "clap-juce-extensions.txt:$CJE_SRC/LICENSE.md"
+    "clap.txt:$CJE_SRC/clap-libs/clap/LICENSE"
+    "clap-helpers.txt:$CJE_SRC/clap-libs/clap-helpers/LICENSE"
 )
 [ "$SO" = macos ] && LICENCAS+=("AudioUnitSDK.txt:$M/juce_audio_plugin_client/AU/AudioUnitSDK/LICENSE.txt")
 for par in "${LICENCAS[@]}"; do

@@ -2,7 +2,8 @@
 
 > **Beta fechado, por convite (ADR-020).** O CIPHRA 0.9.0 traz:
 > - a cadeia inteira (QUEDA, GOLPE, TINTA) com os 42 parâmetros automatizáveis;
-> - MIDI out (no VST3 e no AU), sidechain como portador e tempo da tinta;
+> - formatos VST3, AU (macOS), CLAP e Standalone (CLAP aprovado no clap-validator, plano 06-04);
+> - MIDI out (no VST3, no AU e no CLAP), sidechain como portador e tempo da tinta;
 > - estado salvo com a sessão;
 > - o editor próprio, nos temas Fósforo e Caderno;
 > - a LUPA, ao vivo e sobre arquivo, e a Exportar revelação;
@@ -61,7 +62,7 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **Compressor, limitador e EQ depois do CIPHRA:** efeito sobre a tinta **[pendente]**, a medir. Um notch estreito na banda remove as linhas que atingir.
 - **Sem realimentação forte:** não ligue a saída do CIPHRA de volta na própria entrada com ganho acima de −3 dB (envio com feedback). A Substituição diverge nesse laço `[medido]` (05-02). Se isso acontecer, uma guarda de segurança silencia o bloco e reinicia a tinta quando a saída passa de +18 dBFS (ADR-025): você ouve cortes, não um estouro. Com o laço a −3 dB ou menos, fica estável.
 - **Sidechain como portador:** ligue o barramento de entrada "Sidechain" no host e ponha `tinta.portador` em Sidechain. A imagem é escrita no áudio que chega pelo sidechain, e a voz interna fica muda (os golpes seguem no MIDI out). Em Ambos, voz e sidechain são somados (ADR-024). Com o sidechain desligado, o portador Sidechain fica em silêncio.
-- **MIDI out:** cada golpe vira note-on e note-off na amostra seguinte ("one-shot"). Golpes do gatilho Transporte usam a nota 36 (C1); sem BPM do host, 120 (ADR-024). **O Standalone não tem MIDI out** (ADR-032): para mandar os golpes como notas, use o VST3 ou o AU num host.
+- **MIDI out:** cada golpe vira note-on e note-off na amostra seguinte ("one-shot"). Golpes do gatilho Transporte usam a nota 36 (C1); sem BPM do host, 120 (ADR-024). **O Standalone não tem MIDI out** (ADR-032): para mandar os golpes como notas, use o VST3, o AU ou o CLAP num host.
 - **Estado:** a sessão guarda todos os parâmetros, a imagem e a amostra do usuário sem perda (float32 comprimido, ADR-023). Recarregar dá a mesma saída, amostra por amostra.
 
 ## A janela (plano 05-06)
@@ -121,7 +122,7 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 
 ## CIPHRA-Q (só MIDI)
 O CIPHRA-Q é o QUEDA sem som: o rolo físico vira notas MIDI para tocar qualquer bateria ou sampler.
-- **Instalação:** VST3 (aparece como efeito com MIDI out); no macOS, também AU MIDI FX.
+- **Instalação:** VST3 (aparece como efeito com MIDI out) e CLAP (categoria note-effect); no macOS, também AU MIDI FX.
 - **Ligação:** ponha o CIPHRA-Q antes do sampler e mande notas para ele (gatilho Nota) ou deixe o transporte tocar (gatilho Transporte, nota 36).
 - **Parâmetros:** os mesmos de QUEDA, mais MIDI out, Bypass e Fileiras R. Fileiras R controla a resolução vertical da MESA na superfície Caos; a MESA usa a imagem padrão até a carga de imagem.
 - **Bypass:** as notas que estavam soando recebem note-off; nenhuma fica presa.

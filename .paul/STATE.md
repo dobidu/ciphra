@@ -5,7 +5,7 @@
 ## Posição no loop
 - Milestone: **M3 — Beta fechado** · Fase: **05-plugin** (1 de 2 no M3), 8 planos (ADR-024): 05-01 a 05-06 ✅ (`PLAN ✓ → APPLY ✓ → UNIFY ✓`; SUMMARY do 05-06 em `phases/05-plugin/05-06-SUMMARY.md`; capturas aprovadas pelo Carlos em 2026-12-25). **05-07** (LUPA ao vivo, Exportar revelação PNG, LUPA sobre arquivo; AC-L1/L2) `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/05-plugin/05-07-SUMMARY.md`; capturas E2 e D11 aprovados pelo Carlos em 2026-12-26). **05-08** (cargas F4/F5 + presets de fábrica, AC-F3; ADR-031) `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/05-plugin/05-08-SUMMARY.md`; checkpoint aprovado pelo Carlos em 2026-12-26). **Fase 05 ✅ concluída em 2026-12-26** (8/8; RT da fase em `05-08-RT-REPORT.md`, aprovado com S3).
 - Fase **06-qualidade** (2 de 2 no M3), 5 planos (4 aprovados pelo Carlos em 2026-12-26; o CLAP entrou no checkpoint do 06-01): 06-01 validadores e contratos → 06-02 benchmark AC-P1 → 06-03 AC-T6 e kit do beta → 06-04 CLAP + clap-validator → 06-05 hosts reais, validadores macOS/Windows e gate M3. **06-01** ✅ `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/06-qualidade/06-01-SUMMARY.md`): pluginval nível 10 e VST3 validator 4/4 no Linux; contratos de process; RT-21 (ADR-032 aceita), RT-26, RT-27 em parte. **06-02** ✅ `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/06-qualidade/06-02-SUMMARY.md`): CIPHRA_bench; AC-P1 aprovada pelo custo intrínseco (42,2–42,7 µs, 6,4 % do prazo; ADR-033, opção (c) do checkpoint); bruto 143,6–179,9 µs informativo, conferência em Linux nativo no 06-05. **06-03** ✅ `PLAN ✓ → APPLY ✓ → UNIFY ✓` (SUMMARY em `phases/06-qualidade/06-03-SUMMARY.md`): AC-T6 normativo no plugin (quedas de ρ₁ 0,007 MP3 / 0,012 AAC 128k); presets C1/C2/C4 fechados ("Positivo lento", "Positivo"); kit do beta 0.9.0 (empacotar.sh, ZIP Linux com pluginval 10 SUCCESS, INSTALAR, licenças, USAGE v1.0).
-- Loop: `PLAN ──▶ APPLY ──▶ UNIFY` `✓ ○ ○` — PLAN do 06-04 criado (CLAP nos dois alvos, IDs cc.npiq.*, clap-validator, RT do wrapper, CLAP no kit), aguardando aprovação.
+- Loop: `PLAN ──▶ APPLY ──▶ UNIFY` `✓ ◐ ○` — APPLY do 06-04: 3/3 tarefas feitas (clap-validator 0 falhas nos dois alvos; ctest 212/212; validadores 6/6; ZIP com .clap), checkpoint pendente.
 - Fase 04 (acoplamentos) ✅ concluída em 2026-12-01: 04-01 a 04-07 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/04-acoplamentos/04-0{1..7}-SUMMARY.md`; revisão RT da fase em `04-05-RT-REPORT.md` (aprovado com S3; o 04-07 não toca `process()`); Margem e escuta em `04-07-MARGEM.md`. Evidência só local (Linux 116/116, TSan local 116/116): CI parado. M1 e M2 completos.
 - Fase 03 (golpe) ✅ concluída em 2026-11-06: 03-01, 03-02 e 03-03 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/03-golpe/03-0{1,2,3}-SUMMARY.md`; revisão RT da fase em `phases/03-golpe/03-03-RT-REPORT.md` (aprovado com S3). Evidência só local (Linux 80/80, TSan local 80/80): CI parado.
 - Progresso: M2 [██████████] 100% (fases 03 e 04, 10 planos). **Gate M2 aprovado pelo Carlos em 2026-12-01 (ADR-021)**: AC-T4 ✓; AC-E1a reprova e AC-E1b detecta (16/16), e a tinta da Substituição padrão foi declarada audível; recalibração no M5. M3 [████████░░] 77% (fase 05 completa; fase 06: 3/5 planos).
@@ -13,7 +13,7 @@
 - Fase 02 (tinta) ✅ concluída em 2026-11-06: 02-01 e 02-02 com `PLAN ✓ → APPLY ✓ → UNIFY ✓`. SUMMARYs em `phases/02-tinta/02-0{1,2}-SUMMARY.md`; revisão RT da fase em `phases/02-tinta/02-02-RT-REPORT.md` (aprovado com S3).
 - Progresso: M1 [██████████] 100% (3/3 fases, 6/6 planos)
 - Gate M1: AC-Q1–Q4, Q7, Q8 verdes em Linux/macOS (AC-Q7 contra host simulado); RT do QUEDA sem S1/S2. AC-T1, T2, T3 verdes (CI run 42167507080). Revisão RT da fase 02 aprovada com S3 (`02-02-RT-REPORT.md`, com o checklist do gate). **Gate M1 aprovado pelo Carlos em 2026-11-06**; issue 00-01 C2 fechada sem ADR.
-- Próxima ação única: aprovar o PLAN do 06-04 → `/paul:apply .paul/phases/06-qualidade/06-04-PLAN.md`. Em paralelo, o Carlos destrava o CI.
+- Próxima ação única: checkpoint do 06-04 (Carlos: resultado do clap-validator, RT-33 de terceiro), depois `/paul:unify`. Em paralelo, o Carlos destrava o CI.
 
 ## Git
 - Último commit da fase em `main`: `0ac1bb9` feat(05-plugin) (fast-forward de `paul/05-08` em 2026-12-26; local, sem push; sem CI). Antes: `d93cd21` feat(04-acoplamentos). `main` e as branches `paul/04-01` a `paul/05-08` estão no remoto (push de 2026-12-26). A fase 05 fica em branches encadeadas (`paul/05-01` → … → `paul/05-05`) até ser integrada em `main` por fast-forward.
@@ -21,9 +21,9 @@
 
 ## Continuidade
 - Última sessão: 2026-12-26 — 06-03 (PLAN + APPLY + UNIFY); antes, 06-02 (PLAN + APPLY + UNIFY, ADR-033); antes, 06-01 (PLAN + APPLY + UNIFY); antes, 05-08 (PLAN + APPLY + UNIFY) e fechamento da fase 05; antes, 05-07 (PLAN + APPLY + UNIFY). Antes, 2026-12-25 — 05-05 (APPLY + UNIFY) e 05-06 (PLAN + APPLY + UNIFY). Antes, 2026-12-01 — 04-07, gate M2 (ADR-021), ADR-022 a 026, planos 05-01, 05-02 e 05-03 fechados; documentação revista (README com capturas geradas pelo plugin, USAGE v0.3).
-- Parou em: PLAN do 06-04 criado (branch `paul/06-04`, a partir de `paul/06-03`; sem push).
-- Próxima ação: aprovar o PLAN → `/paul:apply .paul/phases/06-qualidade/06-04-PLAN.md`.
-- Arquivo de retomada: `.paul/phases/06-qualidade/06-04-PLAN.md`.
+- Parou em: checkpoint do APPLY do 06-04 (branch `paul/06-04`; sem push).
+- Próxima ação: resposta do Carlos no checkpoint → `/paul:unify .paul/phases/06-qualidade/06-04-PLAN.md`.
+- Arquivo de retomada: `.paul/phases/06-qualidade/06-04-APPLY-LOG.md`.
 - Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0; Pillow pelo matplotlib); `out/` fora do git; golden: restaurar `queda_caos_seed*` de HEAD ao regenerar e juntar o MANIFEST **preservando as notas** (`nota_*`); imagens do README: `xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs && python3 tools/docs/figuras.py`.
 - Branch atual: `paul/06-04` (fase 05 integrada em `main`). Estratégia de git: uma branch por plano, `paul/<fase>-<plano>`; fase integrada em `main` por fast-forward.
 
@@ -59,7 +59,7 @@
 | 06-03 | ~3h | 3/3 + checkpoint (1 DONE_WITH_CONCERNS: Véu −12 dB = padrão, resolvido no checkpoint; 6 desvios D1–D6; pluginval 10 no ZIP; CI não rodou) |
 
 ## Decisões acumuladas
-Ver `docs/DECISIONS.md`. Propostas: 007. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020 (com emenda do 04-07), 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032, 033.
+Ver `docs/DECISIONS.md`. Propostas: 007. Aceitas: 001, 002, 003, 004, 005, 006, 008, 009, 010, 011, 012 (condicionada; clap-validator passa no Linux, 06-04), 013, 014 (no Positivo), 015, 016, 017, 018, 019, 020 (com emenda do 04-07), 021, 022, 023, 024, 025, 026, 027, 028, 029, 030, 031, 032, 033, 034.
 
 | Decisão | Fase | Impacto |
 |---|---|---|
@@ -152,6 +152,8 @@ Ver `docs/DECISIONS.md`. Propostas: 007. Aceitas: 001, 002, 003, 004, 005, 006, 
 | ✓ RT-20 (05-04: note-offs liberados em bypass) e avisos de compilação (05-04: 0 avisos; errata dos planos 05-01 a 05-03) | 05-04 |
 | ✓ RT-26 fechado no 06-01 (CIPHRA-Q 14,87 → 3,34 MB) | 06 |
 | ✓ RT-21 (Standalone: MidiBuffer não reservado pelo JUCE): MIDI out desligado no Standalone (ADR-032, aceita no checkpoint do 06-01) | 06 |
+| RT-33 (S2, wrapper CLAP): sysex de entrada e entrada acima de 2048 B alocam no clap-juce-extensions; conferir em host real e relatar ao projeto [pendente] | 06-05 |
+| CLAP no macOS/Windows (build, clap-validator com hash fixado) e num host CLAP real (Bitwig/Reaper) | 06-05 |
 | Sidechain com ponteiro nulo de verdade (base 20 B5): inalcançável no processBlock (D3 do 06-01); conferir em host real [pendente] | 06-05 |
 | Conferência da ADR-033: p99,9 bruto do caso AC-P1 num Linux sem hipervisor; se reprovar com o intrínseco aprovando, volta ao Carlos antes do gate M3 | 06-05 |
 | Kit do beta macOS/Windows: pacotes, AU, `xattr` de quarentena, aviso do Windows, modo 777 no ZIP (06-03 D5) [pendente] | 06-05 |

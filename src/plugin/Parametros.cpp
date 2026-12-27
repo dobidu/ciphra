@@ -63,8 +63,64 @@ std::unique_ptr<AudioParameterFloat> flutuante(const char* id, const char* nome,
     NormalisableRange<float> r(lo, hi);
     if (centro > lo && centro < hi)
         r.setSkewForCentre(centro);
-    return std::make_unique<AudioParameterFloat>(pid(id), u8(nome), r, padrao,
-                                                 AudioParameterFloatAttributes().withLabel(u8(unidade)));
+    // Plano 06-04 (param-conversions do clap-validator): sem interval o JUCE mostra 7 casas
+    // (juce_AudioParameterFloat.cpp:54), mais do que um float guarda a 20 kHz, e valor → texto → valor → texto
+    // não fecha. Casas pela magnitude da faixa, abaixo da resolução do float em todo o intervalo [recomendação].
+    const float m = std::max(std::abs(lo), std::abs(hi));
+    const int casas = m >= 1000.0f ? 1 : (m >= 10.0f ? 2 : 3);
+    auto texto = [casas](float v, int comprimento) {
+        const juce::String t(v, casas);
+        return comprimento > 0 ? t.substring(0, comprimento) : t;
+    };
+    return std::make_unique<AudioParameterFloat>(
+        pid(id), u8(nome), r, padrao,
+        AudioParameterFloatAttributes().withLabel(u8(unidade)).withStringFromValueFunction(texto));
+}
+
+// Inversa do texto de queda.duracao ("c compasso / m ms"), plano 06-04. O ms é contínuo e inversível
+// (20·200^u, PARAMS); os compassos são 7 passos de u. A volta parte do ms e mantém u no passo mostrado: assim
+// valor → texto → valor → texto fecha também perto da borda de um passo (o ms arredondado pode cair do outro
+// lado). Texto só com "ms" ou só com "compasso" (digitado no host) também é aceito. Message thread.
+float duracaoDeTexto(const juce::String& t)
+{
+    const auto uDeMs = [](double ms) {
+        return static_cast<float>(std::log(std::clamp(ms, 20.0, 4000.0) / 20.0) / std::log(200.0));
+    };
+    const auto passoDeCompassos = [](double c) {
+        int melhor = 0;
+        for (int p = 1; p < DURACAO_PASSOS; ++p)
+            if (std::abs(std::log(std::max(c, 1e-6) / DURACAO_COMPASSOS[p]))
+                < std::abs(std::log(std::max(c, 1e-6) / DURACAO_COMPASSOS[melhor])))
+                melhor = p;
+        return melhor;
+    };
+    const auto passoDeU = [](float u) {
+        return std::clamp(static_cast<int>(std::lround(static_cast<double>(u) * (DURACAO_PASSOS - 1))), 0,
+                          DURACAO_PASSOS - 1);
+    };
+    const int barra = t.indexOfChar('/');
+    const bool temCompasso = t.contains("compasso");
+    const bool temMs = t.containsIgnoreCase("ms");
+    if (!temMs)
+    {
+        if (temCompasso)
+            return static_cast<float>(passoDeCompassos(t.getDoubleValue())) / (DURACAO_PASSOS - 1);
+        return std::clamp(t.getFloatValue(), 0.0f, 1.0f);
+    }
+    float u = uDeMs((barra >= 0 ? t.substring(barra + 1) : t).getDoubleValue());
+    if (temCompasso && barra >= 0)
+    {
+        const int alvo = passoDeCompassos(t.getDoubleValue());
+        if (passoDeU(u) != alvo)
+        {
+            // Salta para a borda do passo do lado de u e ajusta por ULP até entrar (lround: meio sobe).
+            const bool abaixo = passoDeU(u) < alvo;
+            u = static_cast<float>((alvo + (abaixo ? -0.5 : 0.5)) / (DURACAO_PASSOS - 1));
+            for (int i = 0; i < 64 && passoDeU(u) != alvo; ++i)
+                u = std::nextafter(u, abaixo ? 2.0f : -1.0f);
+        }
+    }
+    return u;
 }
 
 std::unique_ptr<AudioParameterInt> inteiro(const char* id, const char* nome, int lo, int hi, int padrao)
@@ -100,7 +156,8 @@ std::vector<std::unique_ptr<juce::RangedAudioParameter>> criarParametros()
         };
         l.add(std::make_unique<AudioParameterFloat>(
             pid(id::quedaDuracao), u8("Duração L"), NormalisableRange<float>(0.0f, 1.0f), DURACAO_PADRAO_U,
-            AudioParameterFloatAttributes().withStringFromValueFunction(texto)));
+            AudioParameterFloatAttributes().withStringFromValueFunction(texto).withValueFromStringFunction(
+                [](const juce::String& t) { return duracaoDeTexto(t); })));
     }
     l.add(booleano(id::quedaSync, "Sincronizar", true));
     l.add(flutuante(id::quedaRestituicao, "Restituição e", 0.05f, 0.98f, 0.80f, ""));

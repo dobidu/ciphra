@@ -32,6 +32,9 @@ O CIPHRA é distribuído sob a **GPLv3** (`LICENSE`, ADR-001). Este arquivo list
 | libopusenc | 0.3 | BSD-3-Clause | opus-codec.org | `licencas/libopusenc.txt` |
 | VST3 SDK (wrapper VST3) | 3.8.0 | MIT | github.com/steinbergmedia/vst3sdk | `licencas/VST3_SDK.txt` |
 | AudioUnitSDK (só macOS, AU) | 1.1.0 | Apache-2.0 | github.com/apple/AudioUnitSDK | `licencas/AudioUnitSDK.txt` (pacote macOS) |
+| clap-juce-extensions (só nos `.clap`) | commit `b37119e` (2026-12-24) | MIT | github.com/free-audio/clap-juce-extensions | `licencas/clap-juce-extensions.txt` |
+| CLAP (só nos `.clap`) | 1.2.10 | MIT | github.com/free-audio/clap | `licencas/clap.txt` |
+| clap-helpers (só nos `.clap`) | commit `a380c97` | MIT | github.com/free-audio/clap-helpers | `licencas/clap-helpers.txt` |
 
 ## Fontes da interface (ADR-029)
 
@@ -53,6 +56,7 @@ O CIPHRA é distribuído sob a **GPLv3** (`LICENSE`, ADR-001). Este arquivo list
 - **Ferramentas de teste e validação**, que não são distribuídas:
   - Catch2 (BSL-1.0);
   - pluginval 1.0.4 (GPLv3);
+  - clap-validator 0.4.1;
   - o VST3 SDK v3.8.1 do validator;
   - ffmpeg.
 - **Bibliotecas do sistema** (ALSA, X11, freetype etc. no Linux; frameworks da Apple; Windows SDK). O Standalone liga a
@@ -63,7 +67,7 @@ O CIPHRA é distribuído sob a **GPLv3** (`LICENSE`, ADR-001). Este arquivo list
 Lista de licenças da FSF (gnu.org/licenses/license-list.html), lida em 2026-12-26 (docs/FONTES.md):
 - [fato] **Compatíveis com a GPL, pela FSF:**
   - Apache-2.0: "compatible with version 3 of the GNU GPL", mas não com a GPLv2;
-  - zlib, Modified BSD (BSD-3-Clause), Expat (MIT) e ISC;
+  - zlib, Modified BSD (BSD-3-Clause), Expat (MIT, que cobre clap, clap-helpers e clap-juce-extensions) e ISC;
   - IJG, com a condição de documentar as mudanças.
 - [fato] **AGPLv3 (JUCE):** pela FSF, não é estritamente compatível com a GPLv3. A seção 13 das duas licenças permite
   combinar módulos sob cada uma num mesmo programa, e é essa a base da ADR-001.

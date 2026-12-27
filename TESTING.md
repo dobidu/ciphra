@@ -1,4 +1,4 @@
-# TESTING — CIPHRA (v1.2, planos 06-01 a 06-03)
+# TESTING — CIPHRA (v1.3, planos 06-01 a 06-04)
 
 Como testar o CIPHRA localmente e o que cada nível valida. Os critérios estão em `docs/ACCEPTANCE.md`; as versões das
 ferramentas, com a data de verificação, estão em `docs/FONTES.md`. Skill aplicada: plugin-test-harness (base 17).
@@ -14,7 +14,7 @@ evidência desde a fase 03 é local (Linux, WSL2). O `ci.yml` não roda os valid
 | T2 golden | saída do C++ contra os oráculos Python (`reference/*.py`), com tolerância declarada no MANIFEST | `ctest` + `gen_golden.py --check` | AC-T2, AC-T3, AC-T4 |
 | T3 propriedades e contratos | n = 0, sem canais, bloco variável (1–512 contra 512, ≤ 1e-6 rel., MIDI igual), in-place, sidechain fora do contrato, nos dois processors e a 44,1/48/96 kHz | `ctest` (`[contratos]`, `[process]`) | AC-RT2 |
 | T4 tempo real | 0 alocação em `processBlock` (contador de `operator new`, `tests/rt_alloc_guard.h`); data races (TSan); revisão RT por fase | `ctest`, build TSan, `*-RT-REPORT.md` | AC-RT1, AC-RT3 |
-| T5 validadores | pluginval nível 10 com o editor; validator do VST3 SDK | `ctest -L validadores` (opt-in) | AC-F1 (parte Linux) |
+| T5 validadores | pluginval nível 10 com o editor; validator do VST3 SDK; clap-validator | `ctest -L validadores` (opt-in) | AC-F1 (parte Linux) |
 | T2b codec | AC-T6 normativo: render do plugin no preset Padrão (32 s), MP3/AAC 128k pelo ffmpeg, queda de ρ₁ ≤ 0,05 (oráculo `analise_ref`) | `ctest` (`ciphra.t6.codec`, rótulo `codec`; ~5 s; SKIP sem ffmpeg/libmp3lame) | AC-T6 |
 | T6 benchmark | p50/p99/p99,9 por bloco na configuração máxima (64/256/1024 × 44,1/48/96 kHz), custo intrínseco do caso AC-P1, FTZ ligado/desligado no núcleo | `CIPHRA_bench` (fumaça no `ctest`; rodada completa manual) | AC-P1, AC-RT4 (informativo) |
 
@@ -99,6 +99,7 @@ bash scripts/empacotar.sh --sem-build # só reempacota um build-beta existente
 |---|---|---|
 | `ciphra.pluginval.CIPHRA`, `ciphra.pluginval.CIPHRA-Q` | pluginval 1.0.4 (zip oficial, SHA-256 fixado) | `--strictness-level 10 --validate-in-process --timeout-ms 300000`, com os testes de editor (`xvfb-run -a`) |
 | `ciphra.vst3validator.CIPHRA`, `ciphra.vst3validator.CIPHRA-Q` | `validator` do VST3 SDK v3.8.1_build_84 (MIT), construído por ExternalProject | padrão (47 testes) |
+| `ciphra.clapvalidator.CIPHRA`, `ciphra.clapvalidator.CIPHRA-Q` | clap-validator 0.4.1 (zip oficial, SHA-256 fixado; só com `CIPHRA_CLAP=ON`, o padrão) | `validate` sobre o `.clap`, fora do processo (padrão), 44 testes |
 
 - O nível é 10, sem exceções e sem `--skip-gui-tests`.
 - O pluginval 2.0 está em beta: a troca fica para quando ele sair estável (FONTES).
@@ -106,13 +107,31 @@ bash scripts/empacotar.sh --sem-build # só reempacota um build-beta existente
   - "Plugin state restoration" do pluginval, por causa do normalizado bruto de bool/choice;
   - "Program 000: has no name" no validator, no CIPHRA-Q.
 
+### clap-validator (plano 06-04)
+[medido] 2026-12-26, Linux:
+- CIPHRA: 34 passaram, 0 falharam, 1 aviso, 9 pulados.
+- CIPHRA-Q: 33 passaram, 0 falharam, 1 aviso, 10 pulados.
+
+No primeiro passe o `param-conversions` falhou nos dois. Foi corrigido no código e é coberto por `[clap]`, nos dois executáveis do adaptador (06-04-APPLY-LOG).
+
+Pulados e aviso, com o motivo:
+
+| Teste | Motivo |
+|---|---|
+| `preset-discovery-crawl`, `-descriptor-consistency`, `-load` | o wrapper não implementa a fábrica `clap.preset-discovery-factory/2`; os presets de fábrica são programas do JUCE (ADR-031) |
+| `process-audio-double-out-of-place`, `-in-place` | sem áudio de 64 bits (`supportsDoublePrecisionProcessing` = false); o núcleo é float com estado em double onde precisa (SPEC §5) |
+| `process-note-wildcard` | sem porta de nota com o dialeto CLAP: o wrapper declara MIDI (l. 1106) porque o processor não implementa as extensões de nota do clap-juce-extensions |
+| `layout-audio-ports-activation`, `layout-audio-ports-config`, `layout-configurable-audio-ports` | extensões opcionais não implementadas pelo wrapper; o layout vem do JUCE |
+| `process-audio-denormals` (só CIPHRA-Q) | o CIPHRA-Q é MIDI FX sem entrada de áudio (ADR-027); no CIPHRA o teste passa |
+| `state-invalid-random` (aviso) | o `setStateInformation` do JUCE é `void`, e o wrapper devolve true sempre que lê bytes (l. 2486). O plugin descarta o blob sem quebrar (AC-4 do estado, `[estado]`) |
+
 ## O que ainda não está coberto
 
 | Item | Plataforma | Plano |
 |---|---|---|
-| pluginval e VST3 validator no macOS e no Windows (o hash do zip do pluginval só está fixado para Linux; `Validators.cmake` avisa e pula) | macOS, Windows | 06-05 |
+| pluginval, VST3 validator e clap-validator no macOS e no Windows (os hashes dos zips só estão fixados para Linux; `Validators.cmake` avisa e pula) | macOS, Windows | 06-05 |
 | AU e `auval -v` | macOS | 06-05 |
-| CLAP e clap-validator (entra no beta, decisão do checkpoint do 06-01; se não passar, sai da v1, ADR-012) | todas | 06-04 |
+| CLAP num host real (Bitwig, Reaper); RT-33 do wrapper (sysex e entrada acima de 2048 B) | todas | 06-05 |
 | Hosts reais (AC-Q7 em ≥ 3 DAWs) | macOS, Windows | 06-05 |
 | Benchmark em macOS/Windows e em Linux sem hipervisor | macOS, Windows, Linux nativo | 06-05 |
 | CI | — | bloqueado (conta do GitHub Actions) |

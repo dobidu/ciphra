@@ -4,6 +4,7 @@
 #
 #   ciphra.pluginval.CIPHRA / ciphra.pluginval.CIPHRA-Q        pluginval 1.0.4, nível 10, com o editor (xvfb no Linux)
 #   ciphra.vst3validator.CIPHRA / ciphra.vst3validator.CIPHRA-Q validator do VST3 SDK v3.8.1_build_84 (MIT)
+#   ciphra.clapvalidator.CIPHRA / ciphra.clapvalidator.CIPHRA-Q clap-validator 0.4.1 (plano 06-04; só com CIPHRA_CLAP)
 #
 # Os testes rodam sobre os .vst3 do build (JUCE_PLUGIN_ARTEFACT_FILE): reconstrua antes de chamar o ctest.
 
@@ -77,6 +78,38 @@ endif()
 # Constrói junto com o "all" quando CIPHRA_VALIDADORES=ON.
 set_target_properties(vst3sdk_validator PROPERTIES EXCLUDE_FROM_ALL FALSE)
 
+# ---- clap-validator (plano 06-04) ---------------------------------------------------------------------------
+# 0.4.1 é o release mais novo (2026-07-22; FONTES F17). O zip traz um .tar.gz com o binário.
+set(CIPHRA_CLAPVAL_VERSAO "0.4.1")
+set(CIPHRA_CLAP_VALIDATOR "")
+if(CIPHRA_CLAP)
+    if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+        set(_cv_zip "clap-validator-0.4.1-127-g152b982-ubuntu-22.04.zip")
+        set(_cv_sha256 "49edadcfb407ea0dd946ce418300e853fbd2660fa4b0d00e4f19ff8eef24ad90") # F17, conferido em 2026-12-26
+        set(_cv_dir "${_val_dir}/clap-validator-${CIPHRA_CLAPVAL_VERSAO}")
+        if(NOT EXISTS "${_cv_dir}/clap-validator")
+            file(DOWNLOAD
+                "https://github.com/free-audio/clap-validator/releases/download/${CIPHRA_CLAPVAL_VERSAO}/${_cv_zip}"
+                "${_val_dir}/${_cv_zip}"
+                EXPECTED_HASH SHA256=${_cv_sha256}
+                TLS_VERIFY ON
+                STATUS _cv_status)
+            list(GET _cv_status 0 _cv_codigo)
+            if(NOT _cv_codigo EQUAL 0)
+                message(FATAL_ERROR "Download do clap-validator falhou: ${_cv_status}")
+            endif()
+            file(ARCHIVE_EXTRACT INPUT "${_val_dir}/${_cv_zip}" DESTINATION "${_cv_dir}/zip")
+            file(GLOB _cv_tar "${_cv_dir}/zip/*.tar.gz")
+            file(ARCHIVE_EXTRACT INPUT "${_cv_tar}" DESTINATION "${_cv_dir}")
+            file(CHMOD "${_cv_dir}/clap-validator" PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ
+                 GROUP_EXECUTE WORLD_READ WORLD_EXECUTE)
+        endif()
+        set(CIPHRA_CLAP_VALIDATOR "${_cv_dir}/clap-validator")
+    else()
+        message(WARNING "CIPHRA_VALIDADORES: clap-validator só tem hash fixado para Linux; alvos omitidos [pendente 06-05]")
+    endif()
+endif()
+
 # ---- testes --------------------------------------------------------------------------------------------------
 # Headless no Linux: xvfb-run -a dá um display ao editor (pluginval com testes de GUI; base 17 §5).
 set(_tela "")
@@ -103,6 +136,13 @@ function(_ciphra_validar alvo nome)
     add_test(NAME ciphra.vst3validator.${nome}
         COMMAND ${_tela} "${CIPHRA_VST3_VALIDATOR}" "${_vst3}")
     set_tests_properties(ciphra.vst3validator.${nome} PROPERTIES TIMEOUT 900 LABELS validadores)
+    if(CIPHRA_CLAP_VALIDATOR)
+        # Fora do processo (padrão do validador): uma falha do plugin não derruba o validador.
+        set(_clap "$<GENEX_EVAL:$<TARGET_PROPERTY:${alvo}_CLAP,JUCE_PLUGIN_ARTEFACT_FILE>>")
+        add_test(NAME ciphra.clapvalidator.${nome}
+            COMMAND ${_tela} "${CIPHRA_CLAP_VALIDATOR}" validate "${_clap}")
+        set_tests_properties(ciphra.clapvalidator.${nome} PROPERTIES TIMEOUT 900 LABELS validadores)
+    endif()
 endfunction()
 
 _ciphra_validar(CIPHRA CIPHRA)

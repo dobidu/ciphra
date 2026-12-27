@@ -160,3 +160,14 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
     set_source_files_properties(CIPHRAQProcessor.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wpedantic")
 endif()
 
+
+# ---- CLAP (ADR-012, ADR-034; plano 06-04): os IDs são fixos depois do release, como os códigos da ADR-002.
+# Palavras-chave de clap_juce_extensions_plugin conferidas em cmake/ do commit fixado (FONTES "CLAP (plano 06-04)").
+if(CIPHRA_CLAP)
+    clap_juce_extensions_plugin(TARGET CIPHRA
+        CLAP_ID "cc.npiq.ciphra"
+        CLAP_FEATURES instrument drum-machine stereo)
+    clap_juce_extensions_plugin(TARGET CIPHRAQ
+        CLAP_ID "cc.npiq.ciphra-q"
+        CLAP_FEATURES note-effect)
+endif()

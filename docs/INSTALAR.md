@@ -8,11 +8,11 @@ Beta por convite (ADR-020). O pacote traz:
   (`THIRD-PARTY-LICENSES.md` e a pasta `licencas/`).
 
 **Formatos por sistema:**
-- **macOS:** VST3, AU e Standalone;
-- **Windows:** VST3 e Standalone;
-- **Linux:** VST3 e Standalone.
+- **macOS:** VST3, AU, CLAP e Standalone;
+- **Windows:** VST3, CLAP e Standalone;
+- **Linux:** VST3, CLAP e Standalone.
 
-CLAP entra no beta se passar no clap-validator (plano 06-04).
+O CLAP passou no clap-validator 0.4.1 no Linux (plano 06-04, ADR-012). No macOS e no Windows ele é conferido no 06-05.
 
 ## Onde copiar
 
@@ -25,8 +25,19 @@ Os caminhos do VST3 vêm da documentação da Steinberg ("Plug-in Locations", VS
 | Windows | `%LOCALAPPDATA%\Programs\Common\VST3\` | `C:\Program Files\Common Files\VST3\` | — |
 | Linux | `~/.vst3/` | `/usr/lib/vst3/` ou `/usr/local/lib/vst3/` | — |
 
-O caminho do AU no macOS é `[recomendação]` (base 17 §7) e será conferido no 06-05. Depois de copiar, peça ao host
-para procurar plugins de novo, ou reinicie o host.
+O caminho do AU no macOS é `[recomendação]` (base 17 §7) e será conferido no 06-05.
+
+Os caminhos do CLAP vêm da busca padrão escrita no próprio CLAP (`include/clap/entry.h`, CLAP 1.2.10, `docs/FONTES.md`).
+O host também procura nas pastas da variável `CLAP_PATH`. Copie `CIPHRA.clap` e `CIPHRA-Q.clap`. No macOS eles são
+pacotes (pastas), como o `.vst3`; no Linux e no Windows são arquivos.
+
+| Sistema | CLAP (só o seu usuário) | CLAP (todos os usuários) |
+|---|---|---|
+| macOS | `~/Library/Audio/Plug-Ins/CLAP/` | `/Library/Audio/Plug-Ins/CLAP/` |
+| Windows | `%LOCALAPPDATA%\Programs\Common\CLAP\` | `%COMMONPROGRAMFILES%\CLAP\` |
+| Linux | `~/.clap/` | `/usr/lib/clap/` |
+
+Depois de copiar, peça ao host para procurar plugins de novo, ou reinicie o host.
 
 ## macOS: assinatura ad hoc, sem notarização
 
@@ -36,6 +47,7 @@ bloqueia arquivos baixados com o atributo de quarentena. Para liberar, depois de
 ```bash
 xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/CIPHRA.vst3 ~/Library/Audio/Plug-Ins/VST3/CIPHRA-Q.vst3
 xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/CIPHRA.component ~/Library/Audio/Plug-Ins/Components/CIPHRA-Q.component
+xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/CLAP/CIPHRA.clap ~/Library/Audio/Plug-Ins/CLAP/CIPHRA-Q.clap
 xattr -dr com.apple.quarantine /caminho/para/CIPHRA.app
 ```
 
@@ -45,7 +57,7 @@ e abra o host de novo. Este passo e o anterior são `[pendente]`: serão conferi
 ## Windows
 
 O Windows pode avisar que o `CIPHRA.exe` (Standalone) é de editor desconhecido, porque o beta não tem assinatura de
-código. Use "Mais informações → Executar assim mesmo". O VST3 não passa por esse aviso. `[pendente]` 06-05.
+código. Use "Mais informações → Executar assim mesmo". O VST3 e o CLAP não passam por esse aviso. `[pendente]` 06-05.
 
 ## Linux
 
@@ -65,7 +77,7 @@ distribuição de desktop elas já estão instaladas. Para o Standalone usar JAC
 
 Mande para o Carlos:
 - o sistema e o host, com as versões;
-- o formato (VST3, AU ou Standalone);
+- o formato (VST3, AU, CLAP ou Standalone);
 - os passos para reproduzir;
 - se possível, a sessão salva ou o preset usado.
 

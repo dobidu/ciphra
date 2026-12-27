@@ -14,6 +14,7 @@ option(CIPHRA_BUILD_PLUGIN "Constrói o alvo de plugin (requer JUCE)" ON)
 option(CIPHRA_BUILD_TESTS "Constrói os testes Catch2" ON)
 option(CIPHRA_BUILD_TOOLS "Constrói as ferramentas offline (tools/render)" ON)
 option(CIPHRA_TSAN "Compila núcleo e testes com ThreadSanitizer (clang/gcc)" OFF)
+option(CIPHRA_CLAP "Formato CLAP via clap-juce-extensions (ADR-012, ADR-034; plano 06-04)" ON)
 option(CIPHRA_VALIDADORES "Alvos CTest do pluginval e do validator do VST3 SDK (rede na configuração; plano 06-01)" OFF)
 
 # Versões pinadas e verificadas: docs/FONTES.md (F12–F14).
@@ -50,6 +51,18 @@ if(CIPHRA_BUILD_PLUGIN)
         GITHUB_REPOSITORY juce-framework/JUCE
         GIT_TAG ${CIPHRA_JUCE_TAG}
     )
+    if(CIPHRA_CLAP)
+        # HEAD de main em 2026-12-26 (sem tag recente; a 0.26.0 é de 2022). Traz CLAP 1.2.10, CI com JUCE 9 e
+        # o rescan de parâmetros depois de carregar estado. Licença MIT. FONTES "CLAP (plano 06-04)".
+        CPMAddPackage(
+            NAME clap-juce-extensions
+            GITHUB_REPOSITORY free-audio/clap-juce-extensions
+            GIT_TAG b37119e4ddf7da3cc386370ae51831c6b37c0333
+            GIT_SUBMODULES "clap-libs/clap" "clap-libs/clap-helpers"
+            DOWNLOAD_ONLY YES
+        )
+        add_subdirectory(${clap-juce-extensions_SOURCE_DIR} ${CMAKE_BINARY_DIR}/clap-juce-extensions EXCLUDE_FROM_ALL)
+    endif()
     add_subdirectory(src/plugin)
     if(CIPHRA_BUILD_TOOLS)
         add_subdirectory(tools/docs) # capturas do README (roda o plugin)
