@@ -1,0 +1,81 @@
+# Plano 06-06 (AC-4). Schema: "Syntax for issue forms" (docs.github.com, FONTES). `required` só vale em repo público.
+name: "Bug"
+description: "Algo deu errado (travou, barulho, ajuste perdido) / Something went wrong (crash, noise, lost settings)"
+title: "[bug] "
+labels: ["bug", "beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado! Escreva em português ou inglês. Uma issue por problema.
+        Thanks! Write in English or Portuguese. One issue per problem.
+  - type: input
+    id: versao
+    attributes:
+      label: "Versão do CIPHRA / CIPHRA version"
+      description: "Menu ☰ → Sobre / ☰ menu → About (ex.: 0.9.0-beta.1)"
+    validations:
+      required: true
+  - type: dropdown
+    id: so
+    attributes:
+      label: "Sistema / Operating system"
+      options:
+        - Windows
+        - macOS (Apple Silicon)
+        - macOS (Intel)
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: so_versao
+    attributes:
+      label: "Versão do sistema / OS version"
+      placeholder: "Windows 11 23H2 · macOS 15.2 · Ubuntu 24.04"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: "DAW e versão / DAW and version"
+      placeholder: "Ableton Live 12.1 · REAPER 7.28 · Standalone"
+    validations:
+      required: true
+  - type: dropdown
+    id: formato
+    attributes:
+      label: "Formato / Format"
+      multiple: true
+      options:
+        - VST3
+        - AU
+        - CLAP
+        - Standalone
+        - CIPHRA-Q
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: "Passos para reproduzir / Steps to reproduce"
+      placeholder: |
+        1. Abri o preset ... / Loaded preset ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: "O que esperava e o que aconteceu / Expected vs. what happened"
+    validations:
+      required: true
+  - type: input
+    id: audio
+    attributes:
+      label: "Taxa e buffer de áudio / Sample rate and buffer size"
+      placeholder: "48 kHz, 256"
+  - type: textarea
+    id: anexos
+    attributes:
+      label: "Anexos / Attachments"
+      description: "Relatório de crash, captura de tela, sessão (ZIP). Sem material com direitos de terceiros. / Crash report, screenshot, session (ZIP). No third-party copyrighted material."

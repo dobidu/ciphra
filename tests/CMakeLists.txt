@@ -179,3 +179,11 @@ if(CIPHRA_BASH)
              COMMAND ${CIPHRA_BASH} ${PROJECT_SOURCE_DIR}/scripts/versao_da_tag.sh v99.0.0)
     set_tests_properties(ciphra.release.versao_divergente PROPERTIES WILL_FAIL TRUE)
 endif()
+
+# Plano 06-06 (AC-3, AC-4): pares PT/EN dos docs do tester, links internos e issue forms (PyYAML; sem ele, SKIP).
+find_package(Python3 COMPONENTS Interpreter)
+if(Python3_Interpreter_FOUND)
+    add_test(NAME ciphra.docs.pares COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/docs/conferir_docs.py pares links)
+    add_test(NAME ciphra.docs.formularios COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/docs/conferir_docs.py formularios)
+    set_tests_properties(ciphra.docs.formularios PROPERTIES SKIP_RETURN_CODE 77)
+endif()

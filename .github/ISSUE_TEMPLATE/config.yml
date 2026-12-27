@@ -1,0 +1,9 @@
+# Plano 06-06 (AC-4): sem issue em branco; links para os guias. Só vale na branch padrão (docs do GitHub, FONTES).
+blank_issues_enabled: false
+contact_links:
+  - name: "Guia do testador / Tester guide"
+    url: https://github.com/dobidu/ciphra/blob/main/docs/beta/GUIA-DO-TESTADOR.md
+    about: "O que testar e como contar (PT). English: docs/beta/TESTER-GUIDE.en.md"
+  - name: "Instalação / Installation"
+    url: https://github.com/dobidu/ciphra/blob/main/docs/INSTALL.en.md
+    about: "Problemas para instalar? Veja a seção de problemas comuns / See the common problems section."

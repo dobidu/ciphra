@@ -44,6 +44,9 @@ ALVOS=(CIPHRA_VST3 CIPHRA_Standalone CIPHRAQ_VST3 CIPHRA_CLAP CIPHRAQ_CLAP)  # C
 if [ "$COMPILAR" = 1 ]; then
     EXTRA=()
     [ "$SO" = macos ] && EXTRA+=(-DCMAKE_OSX_ARCHITECTURES="arm64;x86_64")
+    # macOS mínimo: sem isto o binário herda a versão do macOS que compila (macos-14 no CI). O JUCE 9.0.5 aceita
+    # macOS 10.11 (README do JUCE, "Deployment Targets"); 11.0 = primeiro com Apple Silicon [recomendação] (06-06).
+    [ "$SO" = macos ] && EXTRA+=(-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0)
     # Windows: runtime do MSVC estático, para o tester não precisar do Visual C++ Redistributable [recomendação].
     # O JUCE 9.0.5 segue a propriedade MSVC_RUNTIME_LIBRARY (JUCEModuleSupport.cmake); CMP0091 é NEW com
     # cmake_minimum_required 3.25. Gerador: o padrão do CMake no Windows (Visual Studio, multiconfiguração), por
@@ -99,6 +102,12 @@ copiar "$RAIZ/LICENSE" "$DEST/LICENSE.txt"
 copiar "$RAIZ/THIRD-PARTY-LICENSES.md" "$DEST/"
 copiar "$RAIZ/docs/INSTALAR.md" "$DEST/"
 copiar "$RAIZ/docs/USAGE.md" "$DEST/"
+# Plano 06-06: docs em inglês e guias do testador (pares PT/EN; ADR-035). Os links internos apontam para o repositório.
+copiar "$RAIZ/docs/INSTALL.en.md" "$DEST/"
+copiar "$RAIZ/docs/USAGE.en.md" "$DEST/"
+copiar "$RAIZ/docs/beta/GUIA-DO-TESTADOR.md" "$DEST/"
+copiar "$RAIZ/docs/beta/TESTER-GUIDE.en.md" "$DEST/"
+copiar "$RAIZ/CHANGELOG.md" "$DEST/"
 JUCE_SRC="$(sed -n 's/^JUCE_SOURCE_DIR:[A-Z]*=//p' "$BUILD/CMakeCache.txt" | head -1)"
 [ -d "$JUCE_SRC" ] || JUCE_SRC="$BUILD/_deps/juce-src"
 M="$JUCE_SRC/modules"

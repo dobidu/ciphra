@@ -59,6 +59,34 @@ def editor(entrada, saida):
             os.path.join(saida, nome + ".png"), optimize=True)
     Image.open(os.path.join(entrada, "editor_fosforo.png")).convert("RGB").save(
         os.path.join(saida, "editor.png"), optimize=True)
+    # Plano 06-06: superfície Caos (USAGE) e a "anatomia da janela" numerada, neutra de idioma (a legenda fica no texto
+    # do USAGE.md / USAGE.en.md, na mesma ordem).
+    Image.open(os.path.join(entrada, "editor_caos.png")).convert("RGB").save(
+        os.path.join(saida, "editor_caos.png"), optimize=True)
+    anotar_editor(os.path.join(entrada, "editor_fosforo.png"), os.path.join(saida, "editor_anotado.png"))
+
+
+# Marcadores da anatomia (coordenadas no editor E1 de 960 × 600 px do capturas.cpp): número → (x, y).
+# 1 preset · 2 CHAVE · 3 saída, MIDI out, CPU, Bypass · 4 menu · 5 QUEDA · 6 GOLPE · 7 ROLO · 8 LUPA · 9 medidores · 10 TINTA
+MARCADORES = {1: (122, 22), 2: (262, 22), 3: (550, 22), 4: (912, 22), 5: (18, 60), 6: (18, 458),
+              7: (276, 58), 8: (276, 268), 9: (308, 532), 10: (744, 60)}
+
+
+def anotar_editor(origem, destino):
+    from PIL import ImageDraw, ImageFont
+    im = Image.open(origem).convert("RGB")
+    esc = 2  # desenha em 2x para o círculo sair liso
+    im = im.resize((im.width * esc, im.height * esc), Image.LANCZOS)
+    d = ImageDraw.Draw(im)
+    fonte = os.path.join(os.path.dirname(__file__), "..", "..", "resources", "fontes", "ibm-plex-mono",
+                         "IBMPlexMono-Medium.ttf")
+    f = ImageFont.truetype(fonte, 15 * esc)
+    r = 12 * esc
+    for n, (x, y) in MARCADORES.items():
+        cx, cy = x * esc, y * esc
+        d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=(245, 162, 91), outline=(12, 14, 13), width=2 * esc)
+        d.text((cx, cy), str(n), font=f, fill=(12, 14, 13), anchor="mm")
+    im.save(destino, optimize=True)
 
 
 def lupa(entrada, saida):

@@ -1,6 +1,8 @@
-# CIPHRA — Uso (manual do beta, v1.0 · CIPHRA 0.9.0)
+# CIPHRA — Uso (manual do beta, v1.1 · CIPHRA 0.9.0)
 
-> **Beta fechado, por convite (ADR-020).** O CIPHRA 0.9.0 traz:
+**[English](USAGE.en.md)** · Português
+
+> **Beta 0.9.0, pré-lançamento (ADR-020, ADR-035).** O CIPHRA 0.9.0 traz:
 > - a cadeia inteira (QUEDA, GOLPE, TINTA) com os 42 parâmetros automatizáveis;
 > - formatos VST3, AU (macOS), CLAP e Standalone (CLAP aprovado no clap-validator, plano 06-04);
 > - MIDI out (no VST3, no AU e no CLAP), sidechain como portador e tempo da tinta;
@@ -15,6 +17,17 @@
 ## Em uma frase
 Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quique vira um golpe. O som dos golpes carrega uma imagem que só aparece num espectrograma com janela de 16384 pontos.
 
+## Primeiro som
+1. **Numa DAW:** crie uma faixa de instrumento com o CIPHRA (ou ponha o CIPHRA-Q antes do seu sampler, veja "CIPHRA-Q").
+   **Sem DAW:** abra o Standalone (`CIPHRA.exe`, `CIPHRA.app` ou `CIPHRA`); no botão **Options** → **Audio/MIDI
+   Settings** escolha a saída de áudio e a entrada MIDI (um teclado MIDI). O Standalone toca com notas MIDI; sem teclado
+   MIDI, use o plugin numa DAW.
+2. Toque uma nota: um rolo começa (gatilho padrão = Nota). Com o gatilho em Transporte, o rolo começa sozinho a cada
+   compasso quando a DAW toca.
+3. Troque de preset no cabeçalho (ver "Presets").
+4. Clique no indicador da CHAVE no cabeçalho: a LUPA vai para N = 16384 com Enquadrar, e a imagem padrão aparece em
+   alguns segundos de rolo tocando (ver "A LUPA").
+
 ## Fluxo básico
 1. **GOLPE:** carregue uma amostra curta de caixa ou hat (até 2,73 s a 48 kHz), ou desligue a voz e use o MIDI out com o seu sampler.
    - A amostra é preparada em níveis por oitava para tocar afinada sem aliasing audível.
@@ -23,7 +36,7 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
    - **Peso** muda a energia dos golpes (velocity e brilho), não o tempo (ADR-004).
 3. **Quantização:** 0 = física pura; 0,7 = quase-swing; 1 = grade. Golpes que caem a menos de **Piso de intervalo** (3 ms) se fundem.
 4. **Inverter:** o rolo acelera e termina no tempo do alvo.
-5. **Superfície Caos:** a bola quica numa caixa cujo piso é a imagem (**MESA**).
+5. **Superfície Caos** (a janela com Caos: [`img/editor_caos.png`](img/editor_caos.png)): a bola quica numa caixa cujo piso é a imagem (**MESA**).
    - Colunas claras são piso alto e quique vivo; escuras, piso baixo e golpe morto (`queda.mesa_amp`, `queda.mesa_beta`).
    - **Deriva** dá o empurrão lateral; **Zonas** dividem a largura para escolher variações.
    - O mesmo conjunto de semente e imagem dá sempre o mesmo rolo.
@@ -66,6 +79,12 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **Estado:** a sessão guarda todos os parâmetros, a imagem e a amostra do usuário sem perda (float32 comprimido, ADR-023). Recarregar dá a mesma saída, amostra por amostra.
 
 ## A janela (plano 05-06)
+
+![A janela do CIPHRA com as áreas numeradas](img/editor_anotado.png)
+
+1 preset · 2 indicador da CHAVE · 3 Saída, MIDI out, CPU e Bypass · 4 menu ☰ · 5 QUEDA · 6 GOLPE · 7 ROLO ·
+8 LUPA · 9 medidores · 10 TINTA
+
 - **Cabeçalho:** indicador da CHAVE (N1 e δ; tracejado com ⚠ quando a combinação é inviável), ganho de Saída, MIDI out, CPU (proporção do tempo do bloco; ⚠ acima de 70 %), Bypass, o seletor de **preset** de fábrica (ver "Presets") e o menu (tema Fósforo/Caderno, Sobre).
 - **QUEDA, GOLPE, TINTA:** os controles principais; **Avançado ▸** abre os outros parâmetros da seção (os 42 ficam a um clique). Na superfície Caos aparecem Deriva, Relevo da mesa e Mesa → restituição.
 - **ROLO:** a trajetória do corpo no rolo atual, os golpes e a linha do tempo na grade; os quatro quadrados mostram quantos rolos estão soando. Com o transporte parado, o último rolo fica esmaecido sob o aviso.
@@ -75,6 +94,12 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **Tema:** salvo com a sessão; não é automatizável.
 
 ## A LUPA (plano 05-07)
+
+![LUPA: 1024, 4096, a CHAVE, Enquadrar, Normalizar por fileira](img/revelacao_lupa.png)
+
+*Da esquerda para a direita: N = 1024 e 4096 (só o rolo), a CHAVE (a banda da TINTA acende), Enquadrar e Normalizar
+por fileira (a imagem aparece).*
+
 - **N:** 1024, 4096, a CHAVE (N1; marcada "CHAVE") e 32768. Com N comum o rolo fica na frente e a imagem some ("FORA DE FOCO"); na CHAVE ela aparece. Clicar no indicador da CHAVE no cabeçalho vai direto para N1 com Enquadrar, e o indicador fica "ativo".
 - **↕ Enquadrar** (só com N ≥ N1): mostra só a banda da TINTA (f_lo − δ até f_hi + δ) pela duração da imagem (colunas ÷ colunas/s), até 64 s; acima disso aparece o aviso e a vista mostra os últimos 64 s.
 - **Contraste:** quantos dB abaixo do ponto mais forte da vista ainda aparecem (−120 a −12 dB); o resto fica escuro. Para ler a imagem enquadrada, −18 a −30 dB costumam bastar.
@@ -90,6 +115,9 @@ Toque uma nota (ou deixe o transporte tocar): um corpo cai e quica, e cada quiqu
 - **Só 48 kHz:** a CHAVE vale a 48 kHz, então arquivos em outra taxa são recusados com "A CHAVE vale a 48 kHz: reamostre o arquivo" (ADR-030). WAV e FLAC de 16 ou 24 bits inteiros ou float32; estéreo vira a média dos canais.
 
 ## Carregar imagem (TINTA; plano 05-08, ADR-031)
+
+![Cargas: recorte, imagem grande, colunas demais, portador fraco, amostra carregada](img/cargas.png)
+
 - **Arraste** um PNG ou JPG para a zona da imagem no painel TINTA, ou use **Escolher arquivo…**. Durante o arraste a zona mostra "Solte para escrever" com o nome e o tamanho.
 - A imagem vira tons de cinza pela luminância Rec. 709 (Y = 0,2126 R + 0,7152 G + 0,0722 B, sobre os valores do arquivo; transparência = preto). A fileira de baixo da imagem vai para a frequência mais grave.
 - **Recorte:** escolha 64, 96 ou 128 fileiras; as colunas seguem a proporção (C = largura × fileiras ÷ altura, até 1024). O quadro mostra as colunas, a banda (f₀–f_{R−1}) e a duração (C ÷ colunas/s). **Escrever** troca a imagem e põe `tinta.linhas` nas fileiras escolhidas; **Cancelar** (ou Esc) não muda nada.
@@ -134,3 +162,20 @@ A Ocultação (ρ₂) mede só o espectrograma comum. No modo padrão, a tinta m
 
 ## O que a CHAVE não é
 Não é criptografia: qualquer pessoa que tente janelas longas encontra a imagem. É um segredo de ofício, no espírito do B-side "Equation".
+
+## Glossário
+Os nomes abaixo aparecem na interface e ficam iguais em todos os idiomas (`docs/VOCABULARIO.md`).
+
+| Nome | O que é |
+|---|---|
+| QUEDA | O corpo que cai e quica; gera o rolo (tempos e intensidades dos golpes) |
+| GOLPE | O som de cada quique: a voz interna que toca a amostra |
+| TINTA | A imagem escrita em linhas espectrais finas no som |
+| CHAVE | A janela de análise (N1 = 16384 a 48 kHz) que resolve as linhas e revela a imagem |
+| LUPA | O espectrograma da janela, ao vivo ou sobre arquivo |
+| MESA | A imagem usada como piso em que o corpo quica (superfície Caos) |
+| PINCEL | O rolo controlando o nível da tinta (modo Positivo) |
+| VÉU | O nível da tinta relativo ao portador (modo Positivo) |
+| FUNDIÇÃO | A thread que prepara moldes, imagens e amostras fora do áudio |
+| Legibilidade / Ocultação | ρ₁ (imagem com a CHAVE) e ρ₂ (imagem no espectrograma comum) |
+| Margem | Margem de mascaramento: quanto a tinta passa do limiar de audibilidade |

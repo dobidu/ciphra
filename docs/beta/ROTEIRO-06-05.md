@@ -1,12 +1,22 @@
 # Roteiro do plano 06-05 — validadores, kit e hosts reais (macOS, Windows, Linux nativo)
 
-Versão 1.0, 2026-12-27. Para o Carlos rodar nas três máquinas: Mac Apple Silicon, PC Windows e Linux sem hipervisor.
+Versão 1.1, 2026-12-27 (revista no plano 06-06). Para o Carlos rodar nas três máquinas: Mac Apple Silicon, PC Windows e Linux sem hipervisor.
 Cada parte é independente. Pode mandar uma máquina por vez: cada lote que chega já é analisado.
 
 **Legenda.**
 - `[fato]`: conferido no repositório ou no header da versão fixada.
 - `[pendente]`: passo de host ou de sistema que não pude provar daqui. Se a tela for diferente do que está escrito,
   anote o que viu e siga. Isso também é resultado.
+
+**Mudança do 06-06 (distribuição pelo GitHub).** O CI agora compila, testa e valida nos três sistemas e gera os
+pacotes (`.github/workflows/ci.yml`, `release.yml`; resultados em `.paul/phases/06-qualidade/06-06-RESULTADOS.md`).
+Por isso, no Mac e no Windows:
+- **§2.2/§3.2 (build e testes) e §2.3/§3.3 (validadores) viram opcionais:** o CI já roda. Faça só se quiser conferir
+  na sua máquina, ou se o CI falhar num ponto que só a máquina real explica.
+- **§2.4/§3.4 (pacote):** use o ZIP da Release (ou do ensaio, link no RESULTADOS) em vez de compilar. O build local
+  com `scripts/empacotar.sh` fica como alternativa.
+- **Continuam só com você:** instalar como tester (§2.5/§3.5: Gatekeeper, SmartScreen), hosts reais (§2.6/§3.6, §4,
+  §5) e o benchmark em Linux nativo (§1).
 
 **Antes de começar** (todas as máquinas):
 - Código: `git fetch && git checkout paul/06-05`. A branch precisa estar no GitHub: o push é feito antes de você
@@ -68,7 +78,7 @@ cmake -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
 cmake --build build -j 2>&1 | tee retorno-06-05/mac/build.log
 ctest --test-dir build --output-on-failure 2>&1 | tee retorno-06-05/mac/ctest.log
 ```
-- É a primeira vez que o projeto compila no Mac desde a fase 03. O CI está parado.
+- Opcional desde o 06-06: o CI compila e testa no macOS (macos-15).
 - Aviso ou falha aqui é resultado: mande o log inteiro, não corrija.
 
 ### 2.3 Validadores (AC-F1 no macOS)

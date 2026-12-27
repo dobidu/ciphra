@@ -190,6 +190,32 @@ Pesquisa por subagente (só leitura) e leitura nesta sessão das páginas citada
 - **Comportamento do loop no plugin:** o salto reconstrói os rolos a partir do PPQ atual (SPEC §3.5 item 3). Com L maior que o loop, a volta é a união do rolo do compasso com a cauda do rolo do compasso anterior. `[medido]` em `tests/test_plugin_hosts.cpp`: 83 golpes por volta, a ±1 amostra do modelo, em 48 e 44,1 kHz e em 3 padrões de bloco.
 - **Hosts (Ableton Live, Reaper, GarageBand):** menus, roteamento, gravação contínua com loop e taxas aceitas, como estão no `docs/beta/ROTEIRO-06-05.md`, são `[pendente]` até o Carlos rodar. Nenhuma documentação de host foi lida neste plano.
 
+## Distribuição pelo GitHub (plano 06-06), verificado em 2026-12-27
+
+Pesquisa por subagente (só leitura) e conferência local; usada no INSTALAR/INSTALL.en, nos guias do testador, nos
+formulários de issue e nos workflows. "NÃO ACHADO" = sem fonte oficial; o texto correspondente está `[pendente]` ou
+`[recomendação]`.
+
+| Tema | Fonte | O que sustenta |
+|---|---|---|
+| Gatekeeper, macOS 15 | Apple, "Safely open apps on your Mac", support.apple.com/en-us/102445; Apple Developer News 2024-08-06 (developer.apple.com/news/?id=saqachfa) | Ajustes do Sistema → Privacidade e Segurança → "Abrir Mesmo Assim"; desde o Sequoia, Control-clique → Abrir não contorna o Gatekeeper |
+| Quarentena em bundles de plugin extraídos de ZIP | NÃO ACHADO (Apple Platform Security só fala do rastreio de origem, sem o atributo) | `xattr -dr com.apple.quarantine` = `[recomendação]` (fontes de terceiros: eclecticlight.co) |
+| Mark of the Web, Desbloquear | Microsoft Learn, `Unblock-File` (PowerShell 7.6): remove o Zone.Identifier, igual ao "Desbloquear" das Propriedades | Desbloquear o ZIP antes de extrair. A herança da marca pelos arquivos extraídos: NÃO ACHADO na Microsoft (SANS ISC, Sophos) |
+| SmartScreen "Mais informações → Executar assim mesmo" | Microsoft Learn descreve o aviso de reputação, não os botões: NÃO ACHADO | Texto `[pendente]` |
+| SHA-256 | Microsoft Learn, `Get-FileHash` (padrão SHA256, saída em maiúsculas) | Conferência no Windows. `shasum -a 256` / `sha256sum -c`: man pages, não lidas nesta pesquisa |
+| Ableton Live 12 | ableton.com/en/live-manual/12/using-plug-ins/ | Settings → Plug-Ins: "Use VST3 Plug-In System Folders", "Use Audio Units", Rescan (Alt/Option = refazer tudo); manual sem CLAP |
+| REAPER | Guia do usuário (dlx.reaper.fm/userguide), lido por trechos | Preferences → Plug-ins → VST → Re-scan / Clear cache and re-scan; LV2/CLAP; CLAP desde 6.71 (parcial → `[pendente]`) |
+| Bitwig Studio 5 | bitwig.com/userguide/latest (dashboard) | Settings → Locations → Plug-in Locations; CLAP e "Prefer CLAP over VST"; botão de nova busca não documentado |
+| FL Studio 2024.1+ | image-line.com, manual "basics_externalplugins" | Options → Manage plugins → Verify plugins → Find installed plugins; CLAP desde 2024.1; busca por modo (nativo/Rosetta) |
+| Cubase 14/15 | steinberg.help, Cubase Pro 14.0 "VST Plug-in Manager" | Studio → VST Plug-in Manager → Rescan All (15: "Scan for new and blocked plug-ins") |
+| Logic Pro | support.apple.com/en-us/122179 e guia do Logic (lgcp9e26ef17) | Plug-in Manager → Reset & Rescan Selection → Full Audio Unit Reset. GarageBand: NÃO ACHADO |
+| Issue forms | docs.github.com: "Syntax for issue forms", "Syntax for GitHub's form schema", "Configuring issue templates" | Chaves name/description/body; tipos; `validations.required` só em repositório público; `config.yml` só vale na branch padrão |
+| Runners do GitHub Actions | github.com/actions/runner-images (README; anúncios #13518, #14254, #15456; Windows2022-Readme) | `macos-14` aposentado em 2026-11-02 → `macos-15`; `ubuntu-22.04` encerra em 2027-04-17; `windows-2022` com VS 2022 17.14, Git Bash, Chocolatey e CMake 3.31.6 |
+| Visibilidade e Actions | docs.github.com: "Setting repository visibility"; "Managing GitHub Actions settings for a repository" | Consequências de tornar público (código, forks, logs do Actions); aprovação de workflows de PR de fork; GITHUB_TOKEN só leitura por padrão |
+| Mínimos de sistema | README do JUCE 9.0.5 (`build/_deps/juce-src/README.md`, "Deployment Targets", l.105–109) | macOS 10.11, Windows 10 1607, Linux distribuições correntes; o pacote fixa macOS 11.0 (`empacotar.sh`) |
+| Dependências no Linux | `ldd` local (06-06) e `juce_XSymbols_linux.h` l.668 | Plugin liga em fontconfig/freetype; Standalone também em libasound; X11 aberto por `DynamicLibrary` |
+| Botão Options do Standalone | `juce_StandaloneFilterWindow.h` l.655, l.835 | "Options" → "Audio/MIDI Settings..." |
+
 ## Pendentes de leitura (não citar como fato até ler)
 - M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.

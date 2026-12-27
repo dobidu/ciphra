@@ -1,0 +1,51 @@
+# Plano 06-06 (AC-4): impressões de uso e escuta (sem dado pessoal). Informativo para o M5 (AC-E1 tem protocolo próprio).
+name: "Impressões / Impressions"
+description: "O que achou do som, do uso, ideias / What you thought of the sound, the workflow, ideas"
+title: "[impressão] "
+labels: ["impressao", "beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Nada aqui é obrigatório além da versão. Opiniões curtas também valem.
+        Nothing here is required except the version. Short opinions are welcome too.
+  - type: input
+    id: versao
+    attributes:
+      label: "Versão do CIPHRA / CIPHRA version"
+    validations:
+      required: true
+  - type: input
+    id: contexto
+    attributes:
+      label: "Onde usou / Where you used it"
+      placeholder: "Live 12 no Windows, fones / Live 12 on Windows, headphones"
+  - type: dropdown
+    id: tinta_audivel
+    attributes:
+      label: "Você ouviu a tinta (o timbre da banda de ~3–3,8 kHz mudar)? / Could you hear the ink (timbre change around 3–3.8 kHz)?"
+      options:
+        - "Não reparei / Did not notice"
+        - "Só comparando com a tinta desligada / Only comparing with ink off"
+        - "Sim, claramente / Yes, clearly"
+  - type: dropdown
+    id: imagem_legivel
+    attributes:
+      label: "A imagem ficou legível na LUPA com a CHAVE? / Was the image readable in the LUPA with the CHAVE?"
+      options:
+        - "Sim / Yes"
+        - "Só com Enquadrar e Normalizar / Only with Enquadrar and Normalizar"
+        - "Não / No"
+        - "Não testei / Did not test"
+  - type: textarea
+    id: som
+    attributes:
+      label: "O som e os rolos / The sound and the rolls"
+  - type: textarea
+    id: uso
+    attributes:
+      label: "A janela e o uso (o que confundiu?) / The window and workflow (what was confusing?)"
+  - type: textarea
+    id: ideias
+    attributes:
+      label: "Ideias / Ideas"

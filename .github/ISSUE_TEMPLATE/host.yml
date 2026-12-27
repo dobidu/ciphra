@@ -1,0 +1,78 @@
+# Plano 06-06 (AC-4): relato de host; o teste de loop alimenta o AC-Q7 como informativo (ADR-020: o gate M3 segue pela
+# evidência do Carlos). Schema: docs.github.com (FONTES).
+name: "Relato de host / Host report"
+description: "Como o CIPHRA se comportou na sua DAW, mesmo que tudo tenha funcionado / How CIPHRA behaved in your DAW, even if all worked"
+title: "[host] <DAW> <versão/version> · <sistema/OS>"
+labels: ["host", "beta"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Este relato ajuda a saber em quais DAWs o CIPHRA funciona. O teste de loop está no guia do testador.
+        This report tells us which DAWs CIPHRA works in. The loop test is in the tester guide.
+  - type: input
+    id: versao
+    attributes:
+      label: "Versão do CIPHRA / CIPHRA version"
+    validations:
+      required: true
+  - type: input
+    id: so
+    attributes:
+      label: "Sistema e versão / OS and version"
+      placeholder: "macOS 15.2 (Apple Silicon)"
+    validations:
+      required: true
+  - type: input
+    id: host
+    attributes:
+      label: "DAW e versão / DAW and version"
+    validations:
+      required: true
+  - type: dropdown
+    id: formato
+    attributes:
+      label: "Formato testado / Format tested"
+      multiple: true
+      options:
+        - VST3
+        - AU
+        - CLAP
+        - CIPHRA-Q (VST3)
+        - CIPHRA-Q (AU)
+        - CIPHRA-Q (CLAP)
+    validations:
+      required: true
+  - type: checkboxes
+    id: funciona
+    attributes:
+      label: "O que funcionou / What worked"
+      description: "Marque o que deu certo / Tick what worked"
+      options:
+        - label: "A DAW encontrou e carregou o plugin / The DAW found and loaded the plugin"
+        - label: "A janela abriu e respondeu / The window opened and responded"
+        - label: "Notas tocaram rolos / Notes played rolls"
+        - label: "Automação de parâmetro funcionou / Parameter automation worked"
+        - label: "O projeto salvo reabriu igual / The saved project reopened the same"
+        - label: "MIDI out chegou a outro instrumento / MIDI out reached another instrument"
+        - label: "Render/bounce soou igual à reprodução / Render/bounce sounded the same as playback"
+  - type: dropdown
+    id: loop
+    attributes:
+      label: "Teste de loop (guia do testador) / Loop test (tester guide)"
+      options:
+        - "Não fiz / Not done"
+        - "Todas as voltas iguais / All passes identical"
+        - "Voltas diferentes (buraco, golpe duplicado) / Passes differ (gap, doubled hit)"
+    validations:
+      required: true
+  - type: input
+    id: audio
+    attributes:
+      label: "Taxa e buffer de áudio / Sample rate and buffer size"
+      placeholder: "48 kHz, 256"
+  - type: textarea
+    id: notas
+    attributes:
+      label: "Observações e anexos / Notes and attachments"
+      description: "Problemas, telas, o WAV do teste de loop em ZIP. / Problems, screenshots, the loop-test WAV zipped."
