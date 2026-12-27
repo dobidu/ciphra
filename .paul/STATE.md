@@ -21,7 +21,7 @@
 
 ## Continuidade
 - Última sessão: 2026-12-27 — PLAN do 06-05; antes, 2026-12-26 — 06-04 (PLAN + APPLY + UNIFY); antes, 06-03 (PLAN + APPLY + UNIFY); antes, 06-02 (PLAN + APPLY + UNIFY, ADR-033); antes, 06-01 (PLAN + APPLY + UNIFY); antes, 05-08 (PLAN + APPLY + UNIFY) e fechamento da fase 05; antes, 05-07 (PLAN + APPLY + UNIFY). Antes, 2026-12-25 — 05-05 (APPLY + UNIFY) e 05-06 (PLAN + APPLY + UNIFY). Antes, 2026-12-01 — 04-07, gate M2 (ADR-021), ADR-022 a 026, planos 05-01, 05-02 e 05-03 fechados; documentação revista (README com capturas geradas pelo plugin, USAGE v0.3).
-- Parou em: checkpoint humano do 06-05, depois da Task 1 (branch `paul/06-05`; sem push).
+- Parou em: checkpoint humano do 06-05, depois da Task 1 (branch `paul/06-05`; push de paul/06-01 a 06-05 em 2026-12-27).
 - Próxima ação: receber as saídas do roteiro (retorno-06-05/<maquina>/) e seguir para a Task 2.
 - Arquivo de retomada: `.paul/phases/06-qualidade/06-05-APPLY-LOG.md` (e `docs/beta/ROTEIRO-06-05.md`).
 - Contexto: venv Python em `~/.venvs/ciphra` (fora do repo; numpy 1.26.4, scipy 1.17.1, pyloudnorm 0.2.0; Pillow pelo matplotlib); `out/` fora do git; golden: restaurar `queda_caos_seed*` de HEAD ao regenerar e juntar o MANIFEST **preservando as notas** (`nota_*`); imagens do README: `xvfb-run -a ./build/tools/docs/ciphra_capturas --saida out/docs && python3 tools/docs/figuras.py`.
