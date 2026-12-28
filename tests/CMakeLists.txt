@@ -133,14 +133,16 @@ if(CIPHRA_BUILD_PLUGIN AND CIPHRA_BUILD_TOOLS)
         add_test(NAME ciphra.t6.codec
                  COMMAND sh ${PROJECT_SOURCE_DIR}/tools/codec/t6.sh $<TARGET_FILE:ciphra_tests_plugin>
                          ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/codec/t6_codec.py)
-        set_tests_properties(ciphra.t6.codec PROPERTIES LABELS codec SKIP_RETURN_CODE 77 TIMEOUT 600)
+        set_tests_properties(ciphra.t6.codec PROPERTIES LABELS codec SKIP_RETURN_CODE 77 TIMEOUT 600
+                             ENVIRONMENT PYTHONUTF8=1) # Windows: print com ρ/Δ em cp1252 (run 52191862673)
         # Plano 06-05 (AC-1): o patch do AC-Q7 do roteiro em host simulado grava o WAV de referência, e o analisador
         # dos hosts reais (tools/hosts/analisar_loop.py) aprova a gravação limpa e reprova as sabotagens.
         add_test(NAME ciphra.hosts.analisador
                  COMMAND sh ${PROJECT_SOURCE_DIR}/tools/hosts/acq7.sh $<TARGET_FILE:ciphra_tests_plugin>
                          ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/hosts/testar_analisador.py
                          ${CMAKE_CURRENT_BINARY_DIR}/hosts)
-        set_tests_properties(ciphra.hosts.analisador PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300)
+        set_tests_properties(ciphra.hosts.analisador PROPERTIES SKIP_RETURN_CODE 77 TIMEOUT 300
+                             ENVIRONMENT PYTHONUTF8=1) # Windows: print com ρ/Δ em cp1252 (run 52191862673)
     endif()
 endif()
 
@@ -194,6 +196,18 @@ if(WIN32)
                  ciphra_tests_analise ciphra_tests_medidor ciphra_tests_render ciphra_tests_plugin ciphra_tests_q)
         if(TARGET ${alvo})
             target_sources(${alvo} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/utf8.manifest)
+        endif()
+    endforeach()
+endif()
+
+# MSVC: pilha de 8 MB nos executáveis de teste (igual ao padrão do Linux). Os testes de estado criam até 3
+# CIPHRAProcessor (~570 KB cada) como variáveis locais, o que estoura a pilha padrão de 1 MB do Windows (run 52191862673).
+# Os hosts criam o processador no heap (createPluginFilter), então o plugin não depende disto.
+if(MSVC)
+    foreach(alvo ciphra_tests ciphra_tests_queda ciphra_tests_tinta ciphra_tests_golpe ciphra_tests_fundicao
+                 ciphra_tests_analise ciphra_tests_medidor ciphra_tests_render ciphra_tests_plugin ciphra_tests_q)
+        if(TARGET ${alvo})
+            target_link_options(${alvo} PRIVATE /STACK:8388608)
         endif()
     endforeach()
 endif()

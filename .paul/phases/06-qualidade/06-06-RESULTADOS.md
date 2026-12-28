@@ -56,6 +56,15 @@ Registro por rodada (push → CI → classificação → correção). Ids dos ru
 Conferência do pacote Windows (dumpbin): `CIPHRA.exe` e os plugins dependem só de DLLs do sistema (KERNEL32, USER32,
 GDI32, SHELL32, ole32…), sem vcruntime/msvcp `[medido]`.
 
-## Rodada 5
+## Rodada 5 — run ci 52191862673 (manifesto UTF-8)
+
+| Job | Resultado | Falha | Classificação |
+|---|---|---|---|
+| Linux, macOS 15, validadores Windows | ✓ | — | — |
+| build-windows-2022 | ✗ 212/218 | (a) 3 testes `plugin.AC-4` de estado: `SIGSEGV - Stack overflow` | teste: 3 `CIPHRAProcessor` locais (~570 KB cada, `sizeof` medido) > pilha padrão de 1 MB do MSVC; hosts criam no heap → `/STACK:8388608` nos testes |
+| | | (b) `fundicao.04-05 AC-2`: publicação 313 ms > 250 ms | teste: 20× `sleep_for(1ms)` dentro do atraso medido; no Windows cada um dura ~15,6 ms (20 × 15,6 ≈ 313) → espera ativa de 1 ms. Código da FUNDIÇÃO correto |
+| | | (c) `ciphra.t6.codec`, `ciphra.hosts.analisador`: `UnicodeEncodeError` (cp1252) no `print` com ρ₁/Δ | ambiente de teste → `PYTHONUTF8=1` nos dois testes |
+
+## Rodada 6
 
 (em andamento)

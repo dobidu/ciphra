@@ -267,11 +267,16 @@ TEST_CASE("04-05 AC-2: rajada coalescida em 1 construção, debounce de 50 ms, l
             }
         }
         ultimo = Relogio::now();
-        // Bombear até a fila aceitar o pendente (um bloco a cada ~1 ms).
+        // Bombear até a fila aceitar o pendente (um bloco a cada ~1 ms). Espera ativa, como no laço acima: no Windows
+        // sleep_for(1ms) dura ~15,6 ms (resolução do timer) e os 20 blocos viravam ~313 ms dentro do atraso medido
+        // (run 52191862673, plano 06-06).
         for (int k = 0; k < 20; ++k)
         {
             b.f.bombear();
-            std::this_thread::sleep_for(1ms);
+            const auto fimBloco = Relogio::now() + 1ms;
+            while (Relogio::now() < fimBloco)
+            {
+            }
         }
         depois = teste::alocacoesRt();
     }
