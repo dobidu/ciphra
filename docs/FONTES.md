@@ -217,6 +217,7 @@ formulários de issue e nos workflows. "NÃO ACHADO" = sem fonte oficial; o text
 | Botão Options do Standalone | `juce_StandaloneFilterWindow.h` l.655, l.835 | "Options" → "Audio/MIDI Settings..." |
 
 ## Pendentes de leitura (não citar como fato até ler)
+- Microsoft Learn, "Use UTF-8 code pages in Windows apps" (`activeCodePage` no manifesto): usado em `tests/utf8.manifest` (06-06); validado pelo resultado do CI Windows, página não relida nesta sessão.
 - M. R. Schroeder (1970), texto integral (ver "Fases de Schroeder" acima) — `institucional`.
 - E. Zwicker, H. Fastl, *Psychoacoustics: Facts and Models* — mascaramento simultâneo e temporal — `paga`.
 - ISO/IEC 11172-3, anexo de modelos psicoacústicos — `paga`; necessário se o VÉU virar modelo de mascaramento real.

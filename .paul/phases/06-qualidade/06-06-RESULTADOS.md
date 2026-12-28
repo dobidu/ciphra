@@ -44,6 +44,18 @@ Registro por rodada (push → CI → classificação → correção). Ids dos ru
 | build/validadores windows-2022 | ✗ em 1–3 min | `MSB1008: Only one project can be specified`: o Git Bash (MSYS) converteu `/p:…` em caminho | CI → opções com `-p:` |
 | pacote-windows-2022 | ✗ na conferência | `LNK1181: cannot open input file 'C:\Program Files\Git\nologo'` (mesma conversão) | CI → `-nologo -dependents` |
 
-## Rodada 4
+## Rodada 4 — run ci 52185807709, release 52185807677 (commit desta rodada: opções com `-`)
+
+| Job | Resultado | Falha | Classificação |
+|---|---|---|---|
+| Linux, macOS 15 (build, validadores, tsan) | ✓ | — | — |
+| validadores-windows-2022 | ✓ | — | — |
+| **release (ensaio) nos 3 SOs** | **✓** (pacote macOS 49 min, Linux 18 min, Windows 14 min) | — | — |
+| build-windows-2022 | ✗ 56/218 | 162 testes: `No test cases matched` com o filtro em "?" (nomes com acento; argv em ANSI) | CI/ambiente: manifesto `activeCodePage` UTF-8 nos executáveis de teste (`tests/utf8.manifest`) |
+
+Conferência do pacote Windows (dumpbin): `CIPHRA.exe` e os plugins dependem só de DLLs do sistema (KERNEL32, USER32,
+GDI32, SHELL32, ole32…), sem vcruntime/msvcp `[medido]`.
+
+## Rodada 5
 
 (em andamento)

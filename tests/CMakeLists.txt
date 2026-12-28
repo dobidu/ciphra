@@ -187,3 +187,13 @@ if(Python3_Interpreter_FOUND)
     add_test(NAME ciphra.docs.formularios COMMAND ${Python3_EXECUTABLE} ${PROJECT_SOURCE_DIR}/tools/docs/conferir_docs.py formularios)
     set_tests_properties(ciphra.docs.formularios PROPERTIES SKIP_RETURN_CODE 77)
 endif()
+
+# Windows: manifesto com code page ativa UTF-8 em todo executável de teste (nomes de teste com acento; plano 06-06).
+if(WIN32)
+    foreach(alvo ciphra_tests ciphra_tests_queda ciphra_tests_tinta ciphra_tests_golpe ciphra_tests_fundicao
+                 ciphra_tests_analise ciphra_tests_medidor ciphra_tests_render ciphra_tests_plugin ciphra_tests_q)
+        if(TARGET ${alvo})
+            target_sources(${alvo} PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/utf8.manifest)
+        endif()
+    endforeach()
+endif()

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- Code page ativa UTF-8 nos executáveis de teste (Windows 10 1903+): sem isto o argv chega em ANSI e os
+     filtros do Catch2 com acento ("Guarda de alocação…") não casam com nenhum teste (run 52185807709, plano 06-06).
+     Microsoft Learn, "Use UTF-8 code pages in Windows apps" (activeCodePage). -->
+<assembly manifestVersion="1.0" xmlns="urn:schemas-microsoft-com:asm.v1">
+  <application xmlns="urn:schemas-microsoft-com:asm.v3">
+    <windowsSettings>
+      <activeCodePage xmlns="http://schemas.microsoft.com/SMI/2019/WindowsSettings">UTF-8</activeCodePage>
+    </windowsSettings>
+  </application>
+</assembly>
