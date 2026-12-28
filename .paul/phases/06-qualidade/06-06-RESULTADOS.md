@@ -65,6 +65,32 @@ GDI32, SHELL32, ole32…), sem vcruntime/msvcp `[medido]`.
 | | | (b) `fundicao.04-05 AC-2`: publicação 313 ms > 250 ms | teste: 20× `sleep_for(1ms)` dentro do atraso medido; no Windows cada um dura ~15,6 ms (20 × 15,6 ≈ 313) → espera ativa de 1 ms. Código da FUNDIÇÃO correto |
 | | | (c) `ciphra.t6.codec`, `ciphra.hosts.analisador`: `UnicodeEncodeError` (cp1252) no `print` com ρ₁/Δ | ambiente de teste → `PYTHONUTF8=1` nos dois testes |
 
-## Rodada 6
+## Rodada 6 — run ci 52195015326 (commit da rodada 5): **verde nos 3 SOs**
 
-(em andamento)
+| Job | ubuntu-22.04 | macos-15 | windows-2022 |
+|---|---|---|---|
+| build + ctest | ✓ 218/218, golden 45 arquivos / 0 divergência | ✓ 218/218 | ✓ 218/218 |
+| validadores | ✓ 6/6 | ✓ 12/12 (inclui AU: `auval`, pluginval sobre o `.component`) | ✓ 6/6 |
+| tsan | ✓ | — | — |
+
+O `release.yml` não rodou nesta rodada (o filtro de caminhos só dispara quando o empacotamento muda); o último ensaio
+(run 52185807677, rodada 4) é verde nos 3 SOs e as mudanças depois dele foram só em testes.
+
+## Conteúdo dos ZIPs do ensaio (run 52185807677, `gh run download`)
+
+| ZIP | Tamanho | Conteúdo na raiz |
+|---|---|---|
+| `CIPHRA-0.9.0-beta.0-windows-x64.zip` | 24 MB | `CIPHRA.exe`, `CIPHRA.vst3/`, `CIPHRA.clap`, `CIPHRA-Q.vst3/`, `CIPHRA-Q.clap`, docs PT/EN, `CHANGELOG.md`, `LICENSE.txt`, `THIRD-PARTY-LICENSES.md`, `licencas/` |
+| `CIPHRA-0.9.0-beta.0-macos-universal.zip` | 54 MB | `CIPHRA.app`, `.vst3`, `.component`, `.clap` (CIPHRA e CIPHRA-Q, com `_CodeSignature`), mesmos docs e licenças |
+| `CIPHRA-0.9.0-beta.0-linux-x86_64.zip` | 24 MB | `CIPHRA` (Standalone), `.vst3`, `.clap` (CIPHRA e CIPHRA-Q), mesmos docs e licenças |
+
+Observação: os `.md` dentro do ZIP citam `img/…` relativos e as imagens não vão no pacote; offline, o texto fica sem as
+figuras (no GitHub elas aparecem). `[recomendação]` aceitável para o beta.
+
+## Pendências `[pendente]` que ficam para o Carlos
+
+- SmartScreen "Mais informações → Executar assim mesmo": sem fonte oficial (INSTALAR §2).
+- Rótulos e caminhos de menu de DAW não lidos na fonte: GarageBand (nova busca de AU), REAPER (CLAP, leitura parcial).
+- Limite de anexo de issue (~25 MB) e WAV puro não aceito: sem fonte lida (guias do testador).
+- Capturas de instalação por SO/DAW (Gatekeeper, Desbloquear, listas de plugins): só podem vir das máquinas do Carlos.
+- Instalar a partir de um ZIP do ensaio numa máquina limpa de cada SO (roteiro 06-05).

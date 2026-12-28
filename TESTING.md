@@ -1,10 +1,27 @@
-# TESTING — CIPHRA (v1.3, planos 06-01 a 06-04)
+# TESTING — CIPHRA (v1.4, planos 06-01 a 06-06)
 
 Como testar o CIPHRA localmente e o que cada nível valida. Os critérios estão em `docs/ACCEPTANCE.md`; as versões das
 ferramentas, com a data de verificação, estão em `docs/FONTES.md`. Skill aplicada: plugin-test-harness (base 17).
 
-**Estado do CI.** [fato] O GitHub Actions está em `startup_failure` desde 2026-11-06 (STATE, Bloqueios). Toda a
-evidência desde a fase 03 é local (Linux, WSL2). O `ci.yml` não roda os validadores e não foi mexido no 06-01.
+**Estado do CI.** [medido] Desde o 06-06 o GitHub Actions roda nos 3 sistemas (run 52195015326, 2026-12-27, tudo verde):
+
+| Workflow / job | ubuntu-22.04 | macos-15 (arm64) | windows-2022 (MSVC) |
+|---|---|---|---|
+| `ci.yml` build: compilação + ctest (218 testes, inclui `ciphra.t6.codec` com ffmpeg) | ✓ + golden `--check` | ✓ | ✓ |
+| `ci.yml` validadores: pluginval nível 10, VST3 validator, clap-validator (CIPHRA e CIPHRA-Q) | ✓ (xvfb) | ✓ + AU (pluginval e `auval`) | ✓ |
+| `ci.yml` tsan: núcleo sob ThreadSanitizer (clang) | ✓ | — | — |
+| `release.yml` pacote (`scripts/empacotar.sh`): ZIP + conferências | ✓ `ldd`, GLIBC ≤ 2.35 | ✓ universal, codesign ad hoc, minos 11.0 | ✓ `dumpbin`: sem VC++ Redistributable |
+
+O `release.yml` roda em ensaio (sem publicar) em push de `paul/**` que mexa no empacotamento ou por `workflow_dispatch`;
+numa tag `v*` publica uma Release `prerelease` com os 3 ZIPs e `SHA256SUMS.txt` (notas tiradas do `CHANGELOG.md`). A
+tag precisa bater com `project(CIPHRA VERSION …)` (`scripts/versao_da_tag.sh`, testes `ciphra.release.*`). As rodadas
+e o que cada falha ensinou estão em `.paul/phases/06-qualidade/06-06-RESULTADOS.md`.
+
+Particularidades do Windows (só nos testes): pilha de 8 MB e manifesto UTF-8 (`tests/utf8.manifest`) nos executáveis
+de teste; `PYTHONUTF8=1` nos testes em Python; opções do MSBuild/dumpbin com `-` (o Git Bash converte `/x` em caminho).
+
+**Documentação.** `ciphra.docs.pares` confere que cada documento do tester tem as mesmas seções em PT e EN e que os
+links relativos existem; `ciphra.docs.formularios` valida os formulários de issue (pula sem PyYAML).
 
 ## Níveis
 
@@ -148,11 +165,8 @@ O AC-Q7 em host real é julgado sobre o áudio gravado, não a olho:
 
 | Item | Plataforma | Plano |
 |---|---|---|
-| pluginval, VST3 validator e clap-validator no macOS e no Windows: hashes fixados no 06-05, ainda não executados | macOS, Windows | 06-05 (roteiro) |
-| AU: pluginval sobre o `.component` e `auval -v` (alvos `ciphra.au.instalar.*`, `ciphra.pluginval.au.*`, `ciphra.auval.*`), ainda não executados | macOS | 06-05 (roteiro) |
 | CLAP num host real (Bitwig, Reaper); RT-33 do wrapper (sysex e entrada acima de 2048 B) | todas | 06-05 |
 | Hosts reais (AC-Q7 em Live, Reaper e GarageBand): roteiro e analisador prontos, gravações pendentes | macOS, Windows | 06-05 (roteiro) |
 | Benchmark em macOS/Windows e em Linux sem hipervisor | macOS, Windows, Linux nativo | 06-05 |
-| CI | — | bloqueado (conta do GitHub Actions) |
 
 Leitor de tela real (NVDA/VoiceOver) e janelas grandes em Sonic Visualiser/Audacity seguem como pendências do STATE.
