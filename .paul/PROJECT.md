@@ -1,6 +1,6 @@
 # PROJECT — CIPHRA
 
-**Tipo.** Software (plugin de áudio C++20/JUCE 9.0.5; VST3, AU, CLAP condicionado (ADR-012), Standalone). **Licença.** GPLv3 (ADR-001). **Repositório.** github.com/dobidu/ciphra (privado).
+**Tipo.** Software (plugin de áudio C++20/JUCE 9.0.5; VST3, AU, CLAP condicionado (ADR-012), Standalone). **Licença.** GPLv3 (ADR-001). **Repositório.** github.com/dobidu/ciphra (público desde 2026-12-27, ADR-035; Releases em /releases).
 **Dono.** Carlos Eduardo Batista (CI/UFPB, LAViD). **Criado em.** 2026-11-04.
 **Documentos normativos.** `docs/VOCABULARIO.md` (congelado) · `docs/SPEC.md` · `docs/PARAMS.md` · `docs/ACCEPTANCE.md` · `docs/DECISIONS.md` · `docs/FONTES.md`. UI/UX: `docs/ui/README.md` (proposta Claude Design, snapshot em `docs/ui/canvas/`).
 
@@ -74,7 +74,7 @@ Deslocamento de formantes independente (ADR-005); modelo psicoacústico completo
 | clap-juce-extensions incompatível com JUCE 9 | baixa (S1: compila em Linux e macOS) | baixo | clap-validator obrigatório na fase 06; se falhar, CLAP sai da v1 (ADR-012) |
 | Colisão de nome/marca CIPHRA | baixa (F18) | médio | Busca formal USPTO/EUIPO/INPI antes do release público |
 | Perda de agudos em pitch-up pelos níveis de oitava | média | baixo | escuta exploratória no AC-E1 (`explora_pitch12.wav`); níveis de meia oitava se incomodar |
-| CI do GitHub Actions parado (conta) | — | médio | TSan e Linux locais; destravar billing/limite |
+| CI do GitHub Actions parado (conta) | resolvido (06-06) | médio | CI verde em Linux/macOS/Windows com validadores e Release por tag (run 52195015326) |
 | Precisão dos BP de alto Q (Q ≈ 930) | baixa (04-01: −218,9 dB contra o oráculo; 0 subnormais) | médio | double; anti-denormal por limiar; AC-RT4 ✓ |
 | Realimentação externa diverge (banco +2,71 dB na borda) | confirmada (05-02) | médio | Guarda de segurança (ADR-025); USAGE avisa; correção do banco no M5 |
 | Codecs com perdas apagam a tinta | baixa (AC-T6: queda de ρ₁ ≤ 0,013 em MP3/AAC 128k) | médio | documentar FLAC como meio canônico; AC-T6 normativo no M3 |
